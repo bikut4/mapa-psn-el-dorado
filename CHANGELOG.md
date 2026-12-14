@@ -1,5 +1,14 @@
 # Historial
 
+## v63
+- Los aviones se dibujan con el tamaño estándar de su categoría OACI (B 22 m, C 35 m, D 48 m,
+  E 62 m, F 78 m), así el tamaño del icono dice de un vistazo qué categoría es. La silueta sigue
+  siendo la del tipo.
+- La categoría sale del avión elegido, de la asignada a esa posición o del tamaño más corriente que
+  admite, en ese orden.
+- En Capas → Apariencia se puede cambiar a «Real por tipo» para volver a la envergadura exacta de
+  cada modelo.
+
 ## v62
 - Apartado «🎨 Apariencia y tamaños» en Capas: tamaño de letra (85–135 %), transparencia de los
   menús, y ancho y alto de los menús, con botón para volver a lo de fábrica. Se recuerda entre

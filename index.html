@@ -1046,6 +1046,11 @@ html{font-size:calc(100% * var(--ui-fs,1))}
 .ap-row span{flex:none;width:122px}
 .ap-row input[type=range]{flex:1;accent-color:#0284c7;min-width:70px}
 .ap-row b{flex:none;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.ap-seg{flex:1;display:flex;gap:4px}
+.ap-seg button{flex:1;border:0;background:#0f172a0f;border-radius:9px;padding:7px 6px;font-weight:800;font-size:.74rem;color:#0f172a}
+.ap-seg button.on{background:var(--navy);color:#fff}
+body.dark-mode .ap-seg button{background:#374151;color:#f3f4f6}
+body.dark-mode .ap-seg button.on{background:#38bdf8;color:#0f172a}
 body.dark-mode .ap-row{color:#e2e8f0}
 /* ===== v55: panel compacto, secciones y tamaños ===== */
 .ocu-panel .lp-body{padding:9px 11px}
@@ -1598,6 +1603,8 @@ body.hud-off .modo-row{display:none}
   <div class="lp-head"><b>🗂 Capas del mapa</b><button class="lp-x" id="lpClose" aria-label="Cerrar">✕</button></div>
   <div class="lp-body">
     <details class="ocu-sec" id="apBox"><summary>🎨 Apariencia y tamaños</summary>
+      <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
+      <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
       <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
       <div class="ap-row"><span>Transparencia</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
       <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
@@ -1931,6 +1938,16 @@ const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,
  'E70':26.0,'E90':28.7,'EM2':20.0,'ER3':20.0,'ER4':20.0,'CR7':23.2,'CR19':21.2,'100':28.1,'CS2':35.1,'70M':28.1,
  'CN1':15.9,'CN2':15.9,'BE1':17.6,'BE2':17.6,'C90':15.3,'H25':16.6,'LJ4':13.3,'DC3':29.0,'SWM':14.1,'C17':51.8,'IL7':50.5};
 const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
+/* v63: envergadura estándar de cada categoría OACI, para que el tamaño del icono diga la categoría */
+const ENV_STD={B:22,C:35,D:48,E:62,F:78};
+var APTAM='cat';   /* 'cat' = tamaño estándar por categoría, 'real' = envergadura exacta */
+function catDeAvion(id,modelo){
+  if(modelo){const c=catOf(modelo);if(c&&ENV_STD[c])return c;}
+  const sc=state.scenarioAssign&&state.scenarioAssign[id];
+  if(sc&&ENV_STD[sc])return sc;
+  if(state.selected.includes(id)&&state.cat&&ENV_STD[state.cat])return state.cat;
+  return catTipica(id);
+}
 const ENV_FAC=1.14;   /* la silueta no llena todo el recuadro */
 function envergDe(modelo,cat){
   if(modelo&&ENVERG[modelo])return ENVERG[modelo];
@@ -2592,14 +2609,18 @@ function buildMap(){
 /* v58: tamaño del icono, a escala real sobre el mapa */
 function tamNodo(id,modelo){
   const p=P[id];const f=PSZ[id]||1;
-  const cat=modelo?null:catTipica(id);
-  const av=avDe(modelo,cat||p.max);
+  const cat=catDeAvion(id,modelo);
+  const av=avDe(modelo,modelo?null:cat);
   const sym=avSymbol(av.k);
   const hx=av.d._hx||av.d.b/2, hy=av.d._hy||av.d.l/2;
-  if(window.__geoOn)return{w:2*hx*SC*f,h:2*hy*SC*f,sym,env:av.d.b*SC*f};
-  const base=(SIZE[modelo?(catOf(modelo)||p.max):catTipica(id)]||42)*f;
-  const esc=base/av.d.b;
-  return{w:2*hx*esc,h:2*hy*esc,sym,env:base};
+  /* por categoría: la silueta conserva su forma pero mide lo estándar de su categoría */
+  const porCat=APTAM!=='real';
+  const env=porCat?(ENV_STD[cat]||av.d.b):av.d.b;
+  const esc=env/av.d.b;
+  if(window.__geoOn)return{w:2*hx*esc*SC*f,h:2*hy*esc*SC*f,sym,env:env*SC*f,cat};
+  const base=(SIZE[cat]||42)*f;
+  const e2=base/av.d.b;
+  return{w:2*hx*e2,h:2*hy*e2,sym,env:base,cat};
 }
 function sizeNode(id,dim){
   const n=nodes[id];if(!n||!dim||!isFinite(dim.w)||dim.w<=4)return;
@@ -6286,7 +6307,7 @@ const LIN_PC=()=>matchMedia('(pointer:fine) and (min-width:1024px)').matches;
 /* v55: tamaños ajustables de la línea del tiempo y del menú */
 /* v62: apariencia general */
 const APK='psn_v62_ap';
-let AP={fs:100,op:93,w:430,h:72};
+let AP={fs:100,op:93,w:430,h:72,tam:'cat'};
 try{const t=JSON.parse(localStorage.getItem(APK)||'null');if(t)AP=Object.assign(AP,t);}catch(e){}
 function aplicaAp(){
   const r=document.documentElement.style;
@@ -6297,6 +6318,8 @@ function aplicaAp(){
   const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
   const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
   p('apFs',AP.fs);p('apOp',AP.op);p('apW',AP.w);p('apH',AP.h);
+  APTAM=AP.tam||'cat';
+  document.querySelectorAll('#apTam button').forEach(b=>b.classList.toggle('on',b.dataset.t===APTAM));
   t('apFsV',AP.fs+' %');t('apOpV',(100-AP.op)+' %');t('apWV',AP.w+' px');t('apHV',AP.h+' %');
   try{if(typeof linBarPos==='function')linBarPos();}catch(e){}
 }
@@ -6306,7 +6329,12 @@ setTimeout(()=>{
     const e=$(id);if(!e)return;
     e.oninput=()=>{AP[k]=+e.value;guardaAp();};
   });
-  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72};guardaAp();toast('Apariencia de fábrica.');};
+  document.querySelectorAll('#apTam button').forEach(b=>b.onclick=()=>{
+    AP.tam=b.dataset.t;guardaAp();
+    try{for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}catch(e){}
+    toast(AP.tam==='real'?'Aviones con su envergadura real.':'Aviones con el tamaño estándar de su categoría.');
+  });
+  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
   aplicaAp();
 },0);
 const TAMK='psn_v55_tam';
