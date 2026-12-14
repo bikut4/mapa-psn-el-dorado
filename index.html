@@ -1058,6 +1058,15 @@ body.dens-compacta .icon-btn{width:38px;height:38px}
 body.dens-compacta .sec-sel,body.dens-compacta .modo-row button{height:34px;font-size:.76rem}
 body.dens-compacta .modo-row{padding:3px}
 body.dens-compacta .legend-strip,body.dens-compacta .sug-strip{display:none}
+/* v69: en compacta, la barra de arriba muestra iconos, no nombres */
+body.dens-compacta .icon-btn.pill .plbl{display:none}
+body.dens-compacta .icon-btn.pill{width:40px;min-width:40px;padding:0;justify-content:center;gap:0}
+body.dens-compacta .modo-row .mlbl{display:none}
+body.dens-compacta .modo-row button{flex:none;width:44px;font-size:1rem}
+body.dens-compacta .modo-row{flex:none;width:auto;align-self:flex-start}
+body.dens-compacta .sec-sel{max-width:none;padding:0 11px}
+body.dens-compacta .lin-src button .slbl{display:none}
+body.dens-compacta .quick-row{gap:5px}
 body.dens-comoda .icon-btn.pill{height:48px;font-size:.92rem;padding:0 16px}
 body.dens-comoda .icon-btn{width:50px;height:50px;font-size:1.15rem}
 body.dens-comoda .sec-sel{height:46px;font-size:.92rem}
@@ -1337,8 +1346,8 @@ body.hud-off .modo-row{display:none}
 <!-- HUD Superior -->
 <div class="hud">
   <div class="modo-row" id="modoRow">
-    <button data-m="restr" class="on">⚠ Restricciones</button>
-    <button data-m="ocu">🛩 Ocupación</button>
+    <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
+    <button data-m="ocu" title="Ocupación" aria-label="Ocupación">🛩<span class="mlbl"> Ocupación</span></button>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -1635,7 +1644,7 @@ body.hud-off .modo-row{display:none}
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
-  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on">📡 Medido (18 h)</button><button data-s="oper">🗓 Operación del día</button></div>
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Operación del día</span></button></div>
   <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
   <div class="lin-ticks" id="linTicks"></div>
@@ -4193,7 +4202,11 @@ function markSector(key){
   const s=$('secSel');if(!s)return;
   const k=SECFOCUS;
   s.classList.toggle('solo',!!(k&&k.length));
-  s.textContent=!k||!k.length?'🗺 Todo el aeropuerto':(k.length===1?SECTOR_NAMES[k[0]]:k.length+' sectores');
+  const corto=document.body.classList.contains('dens-compacta');
+  const CORTOS={espin_norte:'Esp. norte',norte:'M. norte',sur:'Esp. sur',rem_norte:'Rem. norte',rem_sur:'Rem. sur',t2:'T2',carga:'Carga',manto:'Manto',recinto:'GRE'};
+  s.textContent=!k||!k.length?(corto?'🗺':'🗺 Todo el aeropuerto')
+    :(k.length===1?(corto?CORTOS[k[0]]||SECTOR_NAMES[k[0]]:SECTOR_NAMES[k[0]]):k.length+(corto?'':' sectores'));
+  s.title=!k||!k.length?'Todo el aeropuerto':(k.length===1?SECTOR_NAMES[k[0]]:k.length+' sectores elegidos');
   const m=$('secMenu');
   if(m)m.querySelectorAll('input[type=checkbox]').forEach(c=>{c.checked=!!(k&&k.includes(c.value));});
 }
@@ -6730,6 +6743,7 @@ function aplicaAp(){
   document.querySelectorAll('#apDens button').forEach(b=>b.classList.toggle('on',b.dataset.d===dn));
   t('apFsV',AP.fs+' %');t('apOpV',(100-AP.op)+' %');t('apWV',AP.w+' px');t('apHV',AP.h+' %');
   try{if(typeof linBarPos==='function')linBarPos();}catch(e){}
+  try{if(typeof markSector==='function')markSector();}catch(e){}
 }
 function guardaAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}aplicaAp();}
 setTimeout(()=>{
@@ -6744,7 +6758,7 @@ setTimeout(()=>{
   });
   document.querySelectorAll('#apDens button').forEach(b=>b.onclick=()=>{
     AP.dens=b.dataset.d;guardaAp();
-    try{if(typeof syncDock==='function')syncDock();}catch(e){}
+    try{if(typeof syncDock==='function')syncDock();if(typeof markSector==='function')markSector();}catch(e){}
     toast(b.dataset.d==='compacta'?'Controles compactos: más mapa a la vista.':b.dataset.d==='comoda'?'Controles cómodos: botones y letra más grandes.':'Controles en tamaño normal.');
   });
   const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};

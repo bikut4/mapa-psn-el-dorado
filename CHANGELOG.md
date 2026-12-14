@@ -1,5 +1,12 @@
 # Historial
 
+## v69
+- En densidad Compacta la barra de arriba muestra solo iconos: los botones de Lista de PSN,
+  Filtros, Mapa real, Capas, Editar restricciones, Ocupación y Máx. ocupación quedan cuadrados de
+  40 px, las dos pestañas se reducen a ⚠ y 🛩, y el selector de sectores abrevia («Esp. sur»,
+  «M. norte», «T2») o muestra solo 🗺 cuando está todo el aeropuerto.
+- Cada botón conserva su nombre en el tooltip y en la etiqueta de accesibilidad.
+
 ## v68
 - Pestaña «⭐ Sugeridas» en el editor de restricciones: posiciones sugeridas por aerolínea, tamaño
   de avión, modelo o tipo de vuelo (nacional, internacional, puente aéreo, carga), con prioridad
