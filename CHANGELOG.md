@@ -1,5 +1,10 @@
 # Historial
 
+## v64
+- Arreglado: la E15 del mapa (que representa a E15, E15A, E15B, E15C y E15D) no cambiaba de tamaño
+  ni de silueta al elegir una variante. Ahora toma la categoría, el avión y el tamaño de la
+  variante en uso, con su círculo de plataforma al tamaño que corresponde.
+
 ## v63
 - Los aviones se dibujan con el tamaño estándar de su categoría OACI (B 22 m, C 35 m, D 48 m,
   E 62 m, F 78 m), así el tamaño del icono dice de un vistazo qué categoría es. La silueta sigue

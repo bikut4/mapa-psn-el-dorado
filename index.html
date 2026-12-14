@@ -2814,6 +2814,7 @@ function renderMap(){
     const cabe=(state.model||state.cat)&&!isSel&&!af&&fits(id)===true;
     n.g.setAttribute('class','pos'+(remNow?' is-rem':'')+(conNow?' is-con':'')+(cabe?' cabe':'')+' '+c+(was?' flash':''));
     const mod=modMap.get(id)||(isSel&&state.model?state.model:null);
+    n.mod=mod||null;
     const sz=tamNodo(id,mod);
     if(!n.dim||Math.abs(sz.w-n.dim.w)>0.4||Math.abs(sz.h-n.dim.h)>0.4||n.dim.sym!==sz.sym)sizeNode(id,sz);
     const bTxt=n.bd.querySelector('text');
@@ -4957,6 +4958,12 @@ function e15Proxy(){
   }
   const was=n.g.classList.contains('flash');
   n.g.setAttribute('class','pos is-rem '+cls+(was?' flash':''));
+  /* v64: la E15 del mapa se dibuja con el tamaño de la variante que esté en uso */
+  try{
+    const refId=selV||E15V.slice(1).find(v=>nodes[v]&&nodes[v].mod)||null;
+    const d=refId?tamNodo(refId,nodes[refId]?nodes[refId].mod:null):tamNodo('E15',n.mod||null);
+    if(d&&(!n.dim||Math.abs(d.w-n.dim.w)>0.4||Math.abs(d.h-n.dim.h)>0.4||n.dim.sym!==d.sym))sizeNode('E15',d);
+  }catch(e){}
   n.lb.textContent=selV||'E15';
   const bt=n.bd.querySelector('text');
   bt.textContent=selV?(nodes[selV].bd.querySelector('text').textContent||''):(cls==='blocked'?'✕':cls==='limited'?'!':'');
