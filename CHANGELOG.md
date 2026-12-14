@@ -1,5 +1,16 @@
 # Historial
 
+## v67
+- Banco de pruebas con la operación de un día completo: 446 salidas con su hora, aerolínea, destino,
+  sala y la rotación del avión (a qué hora llegó el que sale). Los vuelos que se pudieron leer de
+  tableros públicos van tal cual; el resto se genera respetando los movimientos por hora medidos por
+  ADS-B y la mezcla real de aerolíneas y rutas.
+- La línea del tiempo tiene dos fuentes: «📡 Medido (18 h)» y «🗓 Operación del día» (00:00 a 24:00
+  en pasos de 15 min). La segunda simula toda la plataforma: 493 estancias sobre 74 posiciones,
+  143 asignadas por sala, con pico de 65 aeronaves en tierra y valle de 13.
+- En cada paso se ven las llegadas y salidas de esos 15 minutos y las posiciones que quedan cerradas
+  por restricción.
+
 ## v66
 - Ajuste de comodidad por plataforma: en teléfono vertical las búsquedas sugeridas solo aparecen al
   tocar el buscador (la barra superior baja de ~200 a 154 px) y en pantallas bajas los botones se
