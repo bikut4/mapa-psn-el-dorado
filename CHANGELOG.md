@@ -1,5 +1,14 @@
 # Historial
 
+## v54
+- Disposición de análisis en computador: el panel de ocupación pasa al costado izquierdo, el mapa
+  queda en el centro y la línea del tiempo se extiende a lo ancho de la parte de abajo.
+- La barra incorpora cifras grandes (ocupadas, de contacto, remotas, cerradas, libres y % del
+  aeropuerto), la curva más alta con las horas debajo y hasta seis movimientos por paso.
+- El encuadre del mapa tiene en cuenta el panel de la izquierda y la barra de abajo, así que lo que
+  se mira queda centrado en el espacio libre.
+- En teléfono y tableta no cambia nada: la línea sigue acoplada al fondo del panel.
+
 ## v53
 - La línea del tiempo queda fija abajo del apartado de Ocupación y se usa como navegación: al
   moverla cambia lo que muestra el mapa. Al cerrar el panel la misma barra pasa a flotar sobre el

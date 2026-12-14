@@ -1027,6 +1027,17 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v54: disposición de análisis en pantalla grande ===== */
+.lin-kpi{display:none;gap:7px;margin-bottom:7px}
+.lin-kpi i{flex:1;background:#0f172a0d;border-radius:11px;padding:7px 9px;font-style:normal;display:flex;flex-direction:column;gap:1px;font-size:.68rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.03em}
+.lin-kpi i b{font-size:1.32rem;font-weight:900;color:#0f172a;letter-spacing:0;font-variant-numeric:tabular-nums}
+.lin-kpi i.az b{color:#0369a1}.lin-kpi i.ro b{color:#b91c1c}.lin-kpi i.ve b{color:#15803d}
+body.dark-mode .lin-kpi i{background:#ffffff14;color:#9ca3af}
+body.dark-mode .lin-kpi i b{color:#f1f5f9}
+body.dark-mode .lin-kpi i.az b{color:#7dd3fc}
+body.dark-mode .lin-kpi i.ro b{color:#fca5a5}
+body.dark-mode .lin-kpi i.ve b{color:#86efac}
+.lin-ticks{display:none;justify-content:space-between;font-size:.6rem;font-weight:800;color:#94a3b8;margin:-2px 0 3px;letter-spacing:.02em}
 /* ===== v51: línea del tiempo de ocupación ===== */
 .lin-fill{fill:#a1620722;stroke:#a16207;stroke-width:4}
 .lin-fill.sala{fill:#7dd3fc3d;stroke:#0284c7}
@@ -1082,6 +1093,23 @@ body.dark-mode .lin-mov .out{color:#fdba74}
 .lin-uso button small{display:block;font-weight:700;opacity:.7;font-size:.65rem}
 body.dark-mode .lin-uso button{background:#374151;color:#f3f4f6}
 @media (orientation:landscape) and (min-width:560px){.lin-bar{left:auto;right:calc(min(42vw,340px) + 14px);transform:none;width:min(480px,52vw)}}
+@media (pointer:fine) and (min-width:1024px){
+  .lin-bar{left:16px;right:calc(min(42vw,340px) + 14px);transform:none;width:auto;bottom:14px;padding:11px 14px 12px}
+  body.ocu-pc .lin-bar{left:calc(min(460px,32vw) + 28px)}
+  .lin-strip{height:48px}
+  .lin-n{display:none}
+  .lin-bar .lin-mov{margin-top:6px}
+  .lin-leg{margin-top:4px}
+  .lin-kpi{display:flex}
+  .lin-ticks{display:flex}
+  .lin-row{font-size:.84rem}
+  .lin-row button{padding:8px 13px;font-size:.86rem}
+  .lin-n{font-size:.8rem}
+  .lin-mov{font-size:.78rem;flex-direction:row;flex-wrap:wrap;gap:4px 16px}
+  body.ocu-pc .ocu-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;max-width:min(460px,32vw)!important;width:min(460px,32vw);max-height:calc(100vh - 290px)!important}
+  body.ocu-pc .ocu-panel .lp-body{font-size:.92rem}
+  body.ocu-pc .lin-slot{display:none}
+}
 /* ===== v50: ver un solo sector ===== */
 .pos.sec-off{display:none}
 body.sec-focus #zones g.zone>text{display:none}
@@ -1404,7 +1432,9 @@ body.hud-off .modo-row{display:none}
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
+  <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
+  <div class="lin-ticks" id="linTicks"></div>
   <input type="range" id="linRange" min="0" max="10" step="1" value="0" aria-label="Momento del día">
   <div class="lin-row">
     <button id="linPrev" aria-label="15 minutos atrás">◀</button>
@@ -2608,13 +2638,17 @@ function camBox(b,pad=70){
   const lado=matchMedia('(orientation:landscape) and (min-width:560px)').matches;
   const hudW=(lado&&hud)?hud.offsetWidth:0;          /* en horizontal los controles van a la derecha */
   const cw=vw(),ch=vh();
-  const bottom=state.dockVisible?$('sheet').offsetHeight+10:65;
+  let bottom=state.dockVisible?$('sheet').offsetHeight+10:65;
+  const bar=$('linBar');
+  if(bar&&!bar.hidden&&bar.parentElement===document.body)bottom=Math.max(bottom,bar.offsetHeight+26);
+  const pan=$('ocuPanel');
+  const panW=(pan&&pan.classList.contains('open')&&document.body.classList.contains('ocu-pc'))?pan.offsetWidth+30:0;
   const top=lado?20:Math.max(115,(hud?hud.offsetHeight:109)+8);
-  const availH=Math.max(140,ch-bottom-top),availW=Math.max(160,cw-hudW);
+  const availH=Math.max(140,ch-bottom-top),availW=Math.max(160,cw-hudW-panW);
   const bw=b.x2-b.x1+2*pad,bh=b.y2-b.y1+2*pad;
   const k=clampK(Math.min(availW/bw,availH/bh));
   const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
-  return{cx:cx+(cw/2-availW/2)/k,cy:cy+(ch/2-(top+availH/2))/k,k};
+  return{cx:cx+(cw/2-(panW+availW/2))/k,cy:cy+(ch/2-(top+availH/2))/k,k};
 }
 function goTo(t,ms=400){cancelAnimationFrame(anim);if(!isFinite(t.cx)||!isFinite(t.cy)||!isFinite(t.k)||t.k<=0)return;if(!(ms>0)){Object.assign(cam,t);applyCam();renderMap();return;}const s={...cam},t0=performance.now();const step=now=>{const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cam.cx=s.cx+(t.cx-s.cx)*e;cam.cy=s.cy+(t.cy-s.cy)*e;cam.k=s.k*Math.pow(t.k/s.k,e);applyCam();if(u<1)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);}
 function boxOf(ids){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const id of ids){if(!L[id])continue;const s=(nodes[id]?nodes[id].s:50)/2+22;x1=Math.min(x1,L[id].x-s);x2=Math.max(x2,L[id].x+s);y1=Math.min(y1,L[id].y-s);y2=Math.max(y2,L[id].y+s+22);}return{x1,y1,x2,y2};}
@@ -5518,6 +5552,12 @@ function openOcuPanel(open){
   p.classList.toggle('open',open);syncDock();
   if(open&&!LIN.on)linAbrir(true,true);
   else linDock();
+  if(LIN_PC()){
+    setTimeout(()=>{
+      const ids=LIN.on?[...linEn(LIN.i).keys()].filter(id=>L[id]):state.selected.filter(id=>L[id]);
+      if(ids.length)goTo(camBox(boxOf(ids),90),420);else fitAll();
+    },60);
+  }
 }
 $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'));
 $('ocuClose').onclick=()=>openOcuPanel(false);
@@ -5742,6 +5782,16 @@ function linPintaStrip(){
     st.append(b);
   }
 }
+function linTicks(){
+  const t=$('linTicks');if(!t)return;
+  t.replaceChildren();
+  const cada=Math.max(1,Math.round(LIN.n/9));
+  for(let i=0;i<LIN.n;i+=cada){
+    const s=document.createElement('span');
+    s.textContent=linTxt(LIN.t0+i*LIN.paso).replace(/^\S+\s/,'');
+    t.append(s);
+  }
+}
 function linMarcaStrip(){
   const st=$('linStrip');
   [...st.children].forEach((b,j)=>{b.classList.toggle('on',j<=LIN.i);b.classList.toggle('now',j===LIN.i);});
@@ -5758,10 +5808,16 @@ function linIr(i){
   const sal=[...prev.entries()].filter(([id])=>!oc.has(id));
   const nom=s=>esc(s.vuelo||s.cs||'');
   const li=[];
-  if(ent.length)li.push('<span class="in">↓ '+(ent.length===1?'llegó':'llegaron '+ent.length+':')+' '+ent.slice(0,3).map(([id,s])=>'<b>'+nom(s)+'</b> → '+esc(id)).join(' · ')+(ent.length>3?' …':'')+'</span>');
-  if(sal.length)li.push('<span class="out">↑ '+(sal.length===1?'salió':'salieron '+sal.length+':')+' '+sal.slice(0,3).map(([id,s])=>'<b>'+nom(s)+'</b> de '+esc(id)).join(' · ')+(sal.length>3?' …':'')+'</span>');
+  const nmax=LIN_PC()?6:3;
+  if(ent.length)li.push('<span class="in">↓ '+(ent.length===1?'llegó':'llegaron '+ent.length+':')+' '+ent.slice(0,nmax).map(([id,s])=>'<b>'+nom(s)+'</b> → '+esc(id)).join(' · ')+(ent.length>nmax?' …':'')+'</span>');
+  if(sal.length)li.push('<span class="out">↑ '+(sal.length===1?'salió':'salieron '+sal.length+':')+' '+sal.slice(0,nmax).map(([id,s])=>'<b>'+nom(s)+'</b> de '+esc(id)).join(' · ')+(sal.length>nmax?' …':'')+'</span>');
   if(!li.length)li.push('<span>Sin movimientos en estos 15 minutos.</span>');
   $('linMov').innerHTML=li.join('');
+  const tot=IDS.length;
+  const kpi=$('linKpi');
+  if(kpi)kpi.innerHTML='<i class="az"><b>'+oc.size+'</b>ocupadas</i><i><b>'+cont+'</b>de contacto</i><i><b>'+(oc.size-cont)+'</b>remotas</i>'+
+    '<i class="ro"><b>'+blq.size+'</b>cerradas</i><i class="ve"><b>'+Math.max(0,tot-oc.size-blq.size)+'</b>libres</i>'+
+    '<i><b>'+Math.round((oc.size+blq.size)/tot*100)+'%</b>del aeropuerto</i>';
   linMarcaStrip();
   paintOcu();
   renderLinUso();
@@ -5789,9 +5845,12 @@ function linPlay(on){
     LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
+const LIN_PC=()=>matchMedia('(pointer:fine) and (min-width:1024px)').matches;
 function linDock(){
   const b=$('linBar'),slot=$('linSlot'),abierto=$('ocuPanel').classList.contains('open');
   if(!b||!slot)return;
+  document.body.classList.toggle('ocu-pc',abierto&&LIN_PC());
+  if(LIN_PC()){if(b.parentElement!==document.body)document.body.append(b);linBarPos();return;}
   const dentro=b.parentElement===slot;
   if(LIN.on&&abierto&&!dentro)slot.append(b);
   else if((!abierto||!LIN.on)&&dentro)document.body.append(b);
@@ -5823,7 +5882,7 @@ function linAbrir(on,quieto){
   if(on){
     LAY.ocu=true;applyLayers();
     const r=$('linRange');r.max=LIN.n-1;
-    linPintaStrip();linDock();
+    linPintaStrip();linTicks();linDock();
     linIr(LIN.pos0!=null?LIN.pos0:LIN.n-1);
     if(!quieto){
       const ids=[...linEn(LIN.i).keys()].filter(id=>L[id]);
@@ -5876,7 +5935,7 @@ const _po51=paintOcu;paintOcu=function(){
 const _sync51=window.__v28Sync;window.__v28Sync=function(){if(_sync51)_sync51();linBarPos();};
 setTimeout(()=>{try{linDock();}catch(e){}},0);
 function init(){const cw=vw(),ch=vh();kMin=Math.min(cw/W,(ch-120)/H)*.8;cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
-addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();linBarPos();});init();
+addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();try{linDock();}catch(e){}});init();
 try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
 window.__v28Sync();
 setGeo(PR.geo,{instant:true});render();applyCam();
