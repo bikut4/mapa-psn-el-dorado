@@ -1,5 +1,12 @@
 # Historial
 
+## v43
+- Tabla real sala ↔ PSN de las posiciones de contacto (C1–C9, B1–B8, A1–A14, D1–D15). Sustituye al
+  supuesto anterior de que la sala llevaba el mismo número que la posición, que era incorrecto.
+- Las salas compartidas por dos posiciones quedan señaladas, y las puertas del tablero público se
+  traducen directamente a PSN.
+- Corregida la asignación de sector en el muelle internacional: 27–32 son salas B, 34–56 son A.
+
 ## v42
 - La asignación prioriza restringir la menor cantidad de posiciones de categoría grande (costo
   ponderado: cerrar una F pesa 8, una E 5, una D 3).

@@ -41,7 +41,8 @@ dispositivo tiene cambios más nuevos, el mapa avisa y te deja elegir cuál vers
 |---|---|
 | Coordenadas de las 137 posiciones, umbrales de pista, anchos de calles de rodaje, puntos SPOT | [AIP Colombia, AD 2 SKBO](https://www.aerocivil.gov.co/servicios-a-la-navegacion/servicio-de-informacion-aeronautica-ais) (Aerocivil) |
 | Trazado de las calles de rodaje y contorno de los edificios | [OpenStreetMap](https://www.openstreetmap.org/) © colaboradores de OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/) |
-| Salas de embarque, posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
+| Sala de embarque de cada posición de contacto (`data/salas_psn.json`) | Tabla operativa aportada por el usuario |
+| Posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
 | Reglas de restricción entre posiciones | Consultor PSN V15 / AMS6 |
 | Aeronaves en tierra y aterrizajes en SKBO | [OpenSky Network](https://opensky-network.org/) · ADS-B abierto |
 | Tipo de aeronave, matrícula y operador | [ADSBdb](https://api.adsbdb.com/) |
@@ -108,7 +109,9 @@ días completos previos: el histórico se acumula con cada foto que se publique 
 A partir de los vuelos de la ventana elegida, reparte cada llegada en una posición:
 
 1. Los que tienen posición confirmada por ADS-B quedan fijos.
-2. Los vuelos con **sala conocida** toman la posición que corresponde a esa sala.
+2. Los vuelos con **sala conocida** toman la posición que corresponde a esa sala, según la tabla
+   real de `data/salas_psn.json`. Cuando una sala sirve a dos posiciones (B2 → 28 y 29, A10 → 48 y
+   49, D15B → 80 y 81, A1 → 34 y 35…) se elige la que esté libre y menos restrinja.
 3. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
    habitual (`data/ocupacion.json` guarda lo observado y el mapa trae las zonas típicas de cada
    compañía), **llenando contacto antes que remotas**. Entre las candidatas gana la que **restringe

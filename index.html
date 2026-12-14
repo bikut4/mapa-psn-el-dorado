@@ -1469,6 +1469,10 @@ const isContactPos=id=>{
   return !['Remote','Cargo','Manto','Recinto'].includes(P[id].gate);
 };
 
+const PSN_SALA={"11":{"nal":"C1"},"12":{"nal":"C2"},"13":{"nal":"C3"},"15":{"nal":"C5"},"17":{"nal":"C6","int":"B8"},"19":{"nal":"C7A","int":"B7A"},"20":{"nal":"C7B","int":"B7B"},"22":{"nal":"C8","int":"B6"},"24":{"nal":"C9","int":"B5"},"27":{"int":"B3"},"28":{"int":"B2"},"29":{"int":"B2"},"31":{"int":"B1"},"32":{"int":"B1"},"34":{"int":"A1"},"35":{"int":"A1"},"36":{"int":"A2"},"37":{"int":"A2"},"38":{"int":"A3"},"39":{"int":"A3"},"40":{"int":"A4"},"41":{"int":"A4"},"43":{"int":"A5"},"45":{"int":"A6"},"47":{"int":"A8"},"48":{"int":"A10"},"49":{"int":"A10"},"51":{"int":"A11"},"52":{"int":"A12"},"53":{"int":"A12"},"54":{"int":"A13"},"55":{"int":"A14"},"56":{"int":"A14"},"71":{"nal":"D1"},"72":{"nal":"D3"},"73":{"nal":"D5"},"74":{"nal":"D9"},"75":{"nal":"D11"},"76":{"nal":"D13"},"79":{"nal":"D15C"},"80":{"nal":"D15B"},"81":{"nal":"D15B"},"83":{"nal":"D15A"},"84":{"nal":"D14"},"85":{"nal":"D12"},"86":{"nal":"D10"},"87":{"nal":"D8"},"88":{"nal":"D4"},"89":{"nal":"D2"}};
+const SALA_PSN={};
+for(const p in PSN_SALA)for(const k in PSN_SALA[p]){const s=PSN_SALA[p][k];(SALA_PSN[s]=SALA_PSN[s]||[]).push(p);}
+const salaDe=(id,tipo)=>{const s=PSN_SALA[id];return s?(tipo?s[tipo]:(s.nal||s.int)):null;};
 function getSalaInfo(id){
   const p=P[id],n=/^\d+$/.test(id)?+id:null;
   if(p.gate==='Cargo')return{type:'rem',shortTag:'Carga · Remota',sala:'Terminal de Carga (TC1–TC3) · Remota',desc:'Posición remota de carga aérea. Sin puente de abordaje.'};
@@ -1503,13 +1507,27 @@ function getSalaInfo(id){
       desc:'Zona MRO habilitada para trabajos de mantenimiento. Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4.'
     };
   }
-  if([17,19,20,22,24].includes(n))return{type:'swg',shortTag:'Swing Gate',sala:`Sala ${id} (Muelle A Intl / Muelle C Nal)`,desc:'Puente de abordaje flexible (exclusas) para vuelos Nacionales o Internacionales.'};
-  if(p.gate!=='Remote'&&n>=27&&n<=56){
-    const sec=n<=41?'Sector A (A1–A14)':'Sector B (B1–B8)';
-    return{type:'con',shortTag:'Contacto Intl',sala:`Sala ${id} · Muelle Intl (${sec})`,desc:'Puente directo al Muelle Internacional (requiere Migración).'};
+  if([17,19,20,22,24].includes(n)){
+    const s=PSN_SALA[id]||{};
+    return{type:'swg',shortTag:'Swing Gate',
+      sala:s.nal?`Sala ${s.nal} si es nacional · Sala ${s.int} si es internacional`:`Sala ${id} (Muelle A Intl / Muelle C Nal)`,
+      desc:'Puente de abordaje flexible (exclusas) para vuelos Nacionales o Internacionales.'};
   }
-  if(p.gate!=='Remote'&&n>=11&&n<=15)return{type:'con',shortTag:'Contacto Nal',sala:`Sala ${id} · Muelle Nal Norte (C)`,desc:'Puente directo en Muelle Nacional Norte (Puertas C1–C9).'};
-  if(p.gate!=='Remote'&&n>=71&&n<=89)return{type:'con',shortTag:'Contacto Nal',sala:`Sala ${id} · Muelle Nal Sur (D)`,desc:'Puente directo en Muelle Nacional Sur (Puertas D1–D15).'};
+  if(p.gate!=='Remote'&&n>=27&&n<=56){
+    const sl=salaDe(id,'int');
+    const sec=sl?(sl[0]==='A'?'Sector A (A1–A14)':'Sector B (B1–B8)'):(n<=32?'Sector B (B1–B8)':'Sector A (A1–A14)');
+    const comp=sl&&SALA_PSN[sl]&&SALA_PSN[sl].length>1?SALA_PSN[sl].filter(x=>x!==id):[];
+    return{type:'con',shortTag:'Contacto Intl',
+      sala:sl?`Sala ${sl} · Muelle Intl (${sec})`+(comp.length?` · compartida con la PSN ${comp.join(', ')}`:''):`Muelle Intl (${sec})`,
+      desc:'Puente directo al Muelle Internacional (requiere Migración).'};
+  }
+  if(p.gate!=='Remote'&&n>=11&&n<=15){const sl=salaDe(id,'nal');
+    return{type:'con',shortTag:'Contacto Nal',sala:(sl?`Sala ${sl} · `:'')+'Muelle Nal Norte (C)',desc:'Puente directo en Muelle Nacional Norte (Puertas C1–C9).'};}
+  if(p.gate!=='Remote'&&n>=71&&n<=89){const sl=salaDe(id,'nal');
+    const comp=sl&&SALA_PSN[sl]&&SALA_PSN[sl].length>1?SALA_PSN[sl].filter(x=>x!==id):[];
+    return{type:'con',shortTag:'Contacto Nal',
+      sala:(sl?`Sala ${sl} · `:'')+'Muelle Nal Sur (D)'+(comp.length?` · compartida con la PSN ${comp.join(', ')}`:''),
+      desc:'Puente directo en Muelle Nacional Sur (Puertas D1–D15).'};}
   if(/^F\d+$/.test(id)||isPuenteContactOverride(id))return{
     type:'con',shortTag:'Contacto T2',
     sala:'Puertas 1 a 5 · Terminal 2 (Puente Aéreo)',
@@ -4628,7 +4646,8 @@ function renderPsnList(keepFocusInput){
       const si=getSalaInfo(id),p=P[id];
       const r=document.createElement('button');
       r.className='psn-row'+(rem?' rem':'')+(car?' car':'')+(focusId===id?' on':'');
-      r.innerHTML=`<span class="pr-id">${esc(id)}</span><span class="pr-txt"><b>${esc(si.shortTag||'')}</b><small>Aviones tamaño ${esc(p.min)}–${esc(p.max)}</small></span>
+      const slx=salaDe(id);
+      r.innerHTML=`<span class="pr-id">${esc(id)}</span><span class="pr-txt"><b>${esc((si.shortTag||'')+(slx?' · Sala '+slx:''))}</b><small>Aviones tamaño ${esc(p.min)}–${esc(p.max)}</small></span>
         <span class="pr-c">${c.b?`<i class="x">✕ ${c.b}</i>`:''}${c.l?`<i class="l">! ${c.l}</i>`:''}${!c.n?'<i class="o">✓</i>':''}</span>`;
       r.onclick=()=>focusPsn(id);
       rows.push(r);
@@ -4901,7 +4920,10 @@ function catDe(a){
   const c=codeOf(a),al=c&&AL[c];
   if(al&&al.models&&al.models.length){
     const cs=al.models.map(m=>{for(const g in DATA.models)if(DATA.models[g].includes(m))return g[0];return null}).filter(Boolean);
-    if(cs.length)return cs.sort((x,y)=>CATS.indexOf(y)-CATS.indexOf(x))[0];
+    if(cs.length){
+      const n={};for(const x of cs)n[x]=(n[x]||0)+1;
+      return Object.keys(n).sort((x,y)=>n[y]-n[x]||CATS.indexOf(x)-CATS.indexOf(y))[0];
+    }
   }
   return 'C';
 }
@@ -4947,29 +4969,41 @@ function asignar(){
   }
   // 2) el resto, por hora de llegada
   // 1.5) los que traen sala/puerta conocida: la PSN se asume de la sala
-  const gmap=OCU.puertas_psn||{};
+  const gmap=Object.assign({},OCU.puertas_psn||{});
+  const salaCand=g=>{
+    const ofi=SALA_PSN[(g||'').toUpperCase()]||[];
+    const ap=gmap[g]?[gmap[g]]:[];
+    return [...new Set(ofi.concat(ap))];
+  };
   for(const a of l){
     if(a.psn)continue;
     const vu=(a.vuelo||'').replace(/\s+/g,'');
     const b=(OCU.tablero||[]).find(x=>x.puerta&&x.vuelo&&x.vuelo.replace(/\s+/g,'')===vu);
     if(!b)continue;
-    const id=gmap[b.puerta];
-    if(!id||!P[id]||taken.has(id)||blocked.has(id))continue;
     const cat=catDe(a);
+    const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
+      CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
+    if(!cands.length)continue;
+    cands.sort((x,y)=>costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
+    const id=cands[0];
     taken.set(id,a);
     for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
-    res.push({a,psn:id,cat,origen:'sala',motivo:'sala '+b.puerta+' · la posición se asume de la sala'});
+    const otras=salaCand(b.puerta).filter(x=>x!==id);
+    res.push({a,psn:id,cat,origen:'sala',motivo:'sala '+b.puerta+' · posición asumida de la sala'+(otras.length?' (comparte sala con '+otras.join(', ')+')':'')});
   }
   // salidas en curso con sala conocida: también ocupan posición
   for(const b of (OCU.tablero||[])){
     if(!b.puerta||!/abord|cerrad|demor|puerta/i.test(b.estado||''))continue;
-    const id=gmap[b.puerta];
-    if(!id||!P[id]||taken.has(id)||blocked.has(id))continue;
     const fake={vuelo:b.vuelo,cs:b.vuelo,tipo:null,cat:null,operador:null,salida:true,destino:b.destino};
     const cat=catDe(fake);
+    const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
+      CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
+    if(!cands.length)continue;
+    cands.sort((x,y)=>costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
+    const id=cands[0];
     taken.set(id,fake);
     for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
-    res.push({a:fake,psn:id,cat,origen:'sala',motivo:'sale a '+(b.destino||'')+' · sala '+b.puerta+' · la posición se asume de la sala'});
+    res.push({a:fake,psn:id,cat,origen:'sala',motivo:'sale a '+(b.destino||'')+' · sala '+b.puerta+' · posición asumida de la sala'});
   }
   const yaAsig=new Set(res.map(r=>r.a));
   const resto=l.filter(a=>!a.psn&&!yaAsig.has(a)).sort((x,y)=>x.ts-y.ts);
