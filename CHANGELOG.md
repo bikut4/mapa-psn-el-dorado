@@ -1,5 +1,12 @@
 # Historial
 
+## v61
+- Arreglado el recorte de los iconos: el recuadro de cada silueta se amplía hasta donde llega el
+  dibujo (estabilizador, winglets y trazo del contorno), que antes quedaba cortado en los aviones
+  de cola ancha como el 747 o el A340.
+- El círculo de plataforma de cada posición crece con la aeronave: nunca es menor que los 38 m de
+  siempre, pero se amplía para que el avión quepa entero con su margen.
+
 ## v60
 - Las plantas pasan a estar ilustradas: contorno oscuro, góndolas de motor como piezas aparte,
   winglets en las puntas del ala, deriva marcada, cabina y techo de cabina en claro, y hélices con

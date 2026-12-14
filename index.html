@@ -1871,7 +1871,11 @@ function avSymbol(k){
   const defs=document.querySelector('#map defs');if(!defs)return 'pl-narrow';
   const L=d.l,B=d.b,hw=d.w||L*0.052;
   const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(par)par.append(e);return e;};
-  const sym=el('symbol',{id:'av-'+k,viewBox:(-B/2)+' '+(-L/2)+' '+B+' '+L});
+  /* el recuadro se amplía hasta donde llega el dibujo (cola, winglets y trazo) */
+  const pad=Math.max(.5,L*0.02);
+  const hx=B/2+pad, hy=Math.max(L/2,0.43*L+0.099*B,L*0.47)+pad;
+  d._hx=hx;d._hy=hy;
+  const sym=el('symbol',{id:'av-'+k,viewBox:(-hx)+' '+(-hy)+' '+(2*hx)+' '+(2*hy)});
   const g=el('g',{stroke:'#0b1220','stroke-opacity':'.6','stroke-width':Math.max(.22,L*0.011),'stroke-linejoin':'round'},sym);
   el('path',{d:avAla(d)},g);
   for(const w of avWinglets(d))el('path',{d:w},g);
@@ -2570,9 +2574,11 @@ function tamNodo(id,modelo){
   const cat=modelo?null:catTipica(id);
   const av=avDe(modelo,cat||p.max);
   const sym=avSymbol(av.k);
-  if(window.__geoOn)return{w:av.d.b*SC*f,h:av.d.l*SC*f,sym};
+  const hx=av.d._hx||av.d.b/2, hy=av.d._hy||av.d.l/2;
+  if(window.__geoOn)return{w:2*hx*SC*f,h:2*hy*SC*f,sym,env:av.d.b*SC*f};
   const base=(SIZE[modelo?(catOf(modelo)||p.max):catTipica(id)]||42)*f;
-  return{w:base,h:base*(av.d.l/av.d.b),sym};
+  const esc=base/av.d.b;
+  return{w:2*hx*esc,h:2*hy*esc,sym,env:base};
 }
 function sizeNode(id,dim){
   const n=nodes[id];if(!n||!dim||!isFinite(dim.w)||dim.w<=4)return;
@@ -2584,6 +2590,13 @@ function sizeNode(id,dim){
   if(u){u.setAttribute('x',-w/2);u.setAttribute('y',-h/2);u.setAttribute('width',w);u.setAttribute('height',h);
         if(dim.sym&&u.getAttribute('href')!=='#'+dim.sym)u.setAttribute('href','#'+dim.sym);}
   at('text.lb','y',s/2+17);at('text.sublb','y',s/2+29);
+  /* v61: el círculo de la plataforma se amplía para que quepa la aeronave */
+  const _ap=window.__apr,_as=window.__aps;
+  if(_ap&&_ap[id]){
+    const r=Math.max(38*SC,s/2+7*SC);
+    _ap[id].setAttribute('r',r);
+    if(_as&&_as[id])_as[id].setAttribute('r',r+6*SC);
+  }
   const bd=g.querySelector('g.badge');if(bd)bd.setAttribute('transform','translate('+(s/2+3)+','+(-s/2-3)+')');
   const fb=g.querySelector('g.fitb');if(fb)fb.setAttribute('transform','translate('+(-s/2-3)+','+(-s/2-3)+')');
 }
@@ -4209,7 +4222,7 @@ function geoZoneRect(key){
 function zrect(key){return window.__geoOn?geoZoneRect(key):ZONES.find(z=>z.key===key);}
 
 /* ---- capas vectoriales ---- */
-const APR={},APS={};
+const APR={},APS={};window.__apr=APR;window.__aps=APS;
 let geoBuilt=false;
 function buildGeo(){
   if(geoBuilt)return;geoBuilt=true;
