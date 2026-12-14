@@ -1032,11 +1032,58 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v66: comodidad en cada plataforma ===== */
+.layers-panel{max-height:min(calc(var(--panel-vh,72) * 1vh),calc(100vh - 120px))}
+button,.icon-btn,.pill,summary{-webkit-tap-highlight-color:transparent}
+.hud,.sheet,.layers-panel,.mv-panel,.lin-bar,.legend-strip,.sug-strip{-webkit-user-select:none;user-select:none}
+.lp-body,#salList,#asgList,#ocuList,#ocuLand{overscroll-behavior:contain}
+/* densidad elegible */
+body.dens-compacta .hud{gap:5px}
+body.dens-compacta .icon-btn.pill{height:36px;font-size:.76rem;padding:0 10px}
+body.dens-compacta .icon-btn{width:38px;height:38px}
+body.dens-compacta .sec-sel,body.dens-compacta .modo-row button{height:34px;font-size:.76rem}
+body.dens-compacta .modo-row{padding:3px}
+body.dens-compacta .legend-strip,body.dens-compacta .sug-strip{display:none}
+body.dens-comoda .icon-btn.pill{height:48px;font-size:.92rem;padding:0 16px}
+body.dens-comoda .icon-btn{width:50px;height:50px;font-size:1.15rem}
+body.dens-comoda .sec-sel{height:46px;font-size:.92rem}
+body.dens-comoda .modo-row button{padding:12px 8px;font-size:.9rem}
+body.dens-comoda .lp-body{padding:12px 14px}
+body.dens-comoda .ocu-sec>summary{padding:11px 12px;font-size:.86rem}
+/* teléfono vertical: las sugerencias solo cuando se busca */
+@media (max-width:620px) and (orientation:portrait){
+  .sug-strip{display:none!important}
+  body.buscando .sug-strip{display:flex!important}
+  .hud{gap:6px;padding-left:10px;padding-right:10px}
+  .legend-strip{flex-wrap:nowrap}
+  .layers-panel{top:118px;max-height:calc(var(--panel-vh,72) * 1vh)}
+}
+/* pantallas bajas: todo un poco más apretado */
+@media (max-height:700px) and (orientation:portrait){
+  .icon-btn{width:40px;height:42px}
+  .icon-btn.pill{height:38px}
+  .hud{gap:5px}
+}
+/* horizontal de teléfono y tableta: columna más angosta y menús al costado */
+@media (orientation:landscape) and (min-width:560px) and (max-width:1023px){
+  .hud{width:min(38vw,300px)}
+  .layers-panel,.psn-panel,.ocu-panel{left:12px!important;right:auto!important;margin:0!important;top:10px!important;
+    width:min(var(--panel-w,430px),46vw);max-width:min(var(--panel-w,430px),46vw)!important;
+    max-height:min(calc(var(--panel-vh,72) * 1vh),calc(100vh - 20px))!important}
+  .dock-fab,.sheet{width:min(56vw,460px)}
+  .re-body,.mv-panel,.fe-bar{max-width:min(56vw,460px)}
+}
+/* tableta vertical: menús más anchos y hoja más cómoda */
+@media (min-width:700px) and (orientation:portrait){
+  .layers-panel{max-width:min(var(--panel-w,430px),88vw)}
+  .sheet{max-width:min(640px,94vw)}
+  .lin-bar{width:min(620px,94vw)}
+}
 /* ===== v62: apariencia: escala, transparencia y colocación ===== */
 :root{--ui-fs:1;--panel-op:.93;--panel-w:430px;--panel-vh:72}
 html{font-size:calc(100% * var(--ui-fs,1))}
 .lp-head{position:sticky;top:0;z-index:2;background:inherit}
-@media (pointer:fine) and (min-width:1024px){
+@media (min-width:1024px){
   .layers-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;
     width:min(var(--panel-w,430px),46vw);max-width:min(var(--panel-w,430px),46vw)!important;
     max-height:min(calc(var(--panel-vh,72) * 1vh),calc(100vh - 140px))!important}
@@ -1140,7 +1187,7 @@ body.dark-mode .lin-mov .out{color:#fdba74}
 .lin-uso button small{display:block;font-weight:700;opacity:.7;font-size:.65rem}
 body.dark-mode .lin-uso button{background:#374151;color:#f3f4f6}
 @media (orientation:landscape) and (min-width:560px){.lin-bar{left:auto;right:calc(min(42vw,340px) + 14px);transform:none;width:min(480px,52vw)}}
-@media (pointer:fine) and (min-width:1024px){
+@media (min-width:1024px){
   .lin-bar{left:16px;right:calc(min(42vw,340px) + 14px);transform:none;width:auto;bottom:14px;padding:11px 14px 12px}
   body.ocu-pc .lin-bar{left:calc(min(460px,32vw) + 28px)}
   .lin-strip{height:var(--lin-h,48px)}
@@ -1197,7 +1244,7 @@ body.hud-off .modo-row{display:none}
 .lin-kpi i{font-size:calc(.68rem * var(--lin-fs,1))}
 .lin-kpi i b{font-size:calc(1.32rem * var(--lin-fs,1))}
 .lin-ticks{font-size:calc(.6rem * var(--lin-fs,1))}
-@media (pointer:fine) and (min-width:1024px){
+@media (min-width:1024px){
   .lin-row{font-size:calc(.84rem * var(--lin-fs,1))}
   .lin-row button{font-size:calc(.86rem * var(--lin-fs,1))}
   .lin-mov{font-size:calc(.78rem * var(--lin-fs,1))}
@@ -1611,6 +1658,7 @@ body.hud-off .modo-row{display:none}
   <div class="lp-head"><b>🗂 Capas del mapa</b><button class="lp-x" id="lpClose" aria-label="Cerrar">✕</button></div>
   <div class="lp-body">
     <details class="ocu-sec" id="apBox"><summary>🎨 Apariencia y tamaños</summary>
+      <div class="ap-row"><span>Densidad</span><div class="seg sm ap-seg" id="apDens"><button data-d="compacta">Compacta</button><button data-d="normal">Normal</button><button data-d="comoda">Cómoda</button></div></div>
       <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
       <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
       <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
@@ -3032,7 +3080,7 @@ function camBox(b,pad=70){
   const bar=$('linBar');
   if(bar&&!bar.hidden&&bar.parentElement===document.body)bottom=Math.max(bottom,bar.offsetHeight+26);
   let panW=0;
-  if(matchMedia('(pointer:fine) and (min-width:1024px)').matches){
+  if(matchMedia('(min-width:1024px)').matches){
     document.querySelectorAll('.layers-panel.open').forEach(q=>{panW=Math.max(panW,q.offsetWidth+30);});
   }
   const top=lado?20:Math.max(115,(hud?hud.offsetHeight:109)+8);
@@ -3375,6 +3423,12 @@ function render(){renderMap();renderSelBar();renderFab();renderOccMenu();renderP
 
 /* Buscador Unificado (PSN + Todas las opciones de filtros) y Sugerencias Dinámicas */
 const goInput=$('go'),clearBtn=$('clearSearch'),searchDropdown=$('searchDropdown'),sugStrip=$('sugStrip');
+/* v66: en teléfono vertical las sugerencias aparecen al tocar el buscador */
+if(goInput){
+  goInput.addEventListener('focus',()=>document.body.classList.add('buscando'));
+  goInput.addEventListener('blur',()=>setTimeout(()=>{if(!goInput.value)document.body.classList.remove('buscando');},180));
+  goInput.addEventListener('input',()=>document.body.classList.toggle('buscando',true));
+}
 let searchHiIdx=-1,currentSearchResults=[];
 
 const normStr=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
@@ -6428,11 +6482,11 @@ function linPlay(on){
     LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
-const LIN_PC=()=>matchMedia('(pointer:fine) and (min-width:1024px)').matches;
+const LIN_PC=()=>matchMedia('(min-width:1024px)').matches;
 /* v55: tamaños ajustables de la línea del tiempo y del menú */
 /* v62: apariencia general */
 const APK='psn_v62_ap';
-let AP={fs:100,op:93,w:430,h:72,tam:'cat'};
+let AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};
 try{const t=JSON.parse(localStorage.getItem(APK)||'null');if(t)AP=Object.assign(AP,t);}catch(e){}
 function aplicaAp(){
   const r=document.documentElement.style;
@@ -6445,6 +6499,10 @@ function aplicaAp(){
   p('apFs',AP.fs);p('apOp',AP.op);p('apW',AP.w);p('apH',AP.h);
   APTAM=AP.tam||'cat';
   document.querySelectorAll('#apTam button').forEach(b=>b.classList.toggle('on',b.dataset.t===APTAM));
+  const dn=AP.dens||'normal';
+  document.body.classList.toggle('dens-compacta',dn==='compacta');
+  document.body.classList.toggle('dens-comoda',dn==='comoda');
+  document.querySelectorAll('#apDens button').forEach(b=>b.classList.toggle('on',b.dataset.d===dn));
   t('apFsV',AP.fs+' %');t('apOpV',(100-AP.op)+' %');t('apWV',AP.w+' px');t('apHV',AP.h+' %');
   try{if(typeof linBarPos==='function')linBarPos();}catch(e){}
 }
@@ -6459,7 +6517,12 @@ setTimeout(()=>{
     try{for(const id in nodes)sizeNode(id,tamNodo(id,null));render();}catch(e){}
     toast(AP.tam==='real'?'Aviones con su envergadura real.':'Aviones con el tamaño estándar de su categoría.');
   });
-  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
+  document.querySelectorAll('#apDens button').forEach(b=>b.onclick=()=>{
+    AP.dens=b.dataset.d;guardaAp();
+    try{if(typeof syncDock==='function')syncDock();}catch(e){}
+    toast(b.dataset.d==='compacta'?'Controles compactos: más mapa a la vista.':b.dataset.d==='comoda'?'Controles cómodos: botones y letra más grandes.':'Controles en tamaño normal.');
+  });
+  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72,tam:'cat',dens:'normal'};guardaAp();try{render();}catch(e){}toast('Apariencia de fábrica.');};
   aplicaAp();
 },0);
 const TAMK='psn_v55_tam';

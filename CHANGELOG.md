@@ -1,5 +1,16 @@
 # Historial
 
+## v66
+- Ajuste de comodidad por plataforma: en teléfono vertical las búsquedas sugeridas solo aparecen al
+  tocar el buscador (la barra superior baja de ~200 a 154 px) y en pantallas bajas los botones se
+  encogen; en horizontal de teléfono la columna de controles pasa a 300 px y los menús se acomodan
+  al costado izquierdo; las tabletas grandes usan la misma disposición que el computador; en
+  tableta vertical los menús y la hoja inferior se ensanchan.
+- Nuevo control de densidad en Capas → Apariencia: Compacta, Normal o Cómoda, que cambia el tamaño
+  de botones, letra y espaciado de los controles.
+- Detalles de uso táctil: sin destello azul al tocar, sin selección accidental de texto y el
+  desplazamiento de los menús deja de arrastrar el mapa.
+
 ## v65
 - Apartado «🛫 Ejemplo: banco de salidas» en Ocupación, con los vuelos de salida del tablero
   público: hora programada, puerta real, destino y el avión que suele operar la ruta.
