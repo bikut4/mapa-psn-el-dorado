@@ -1,5 +1,12 @@
 # Historial
 
+## v35
+- Módulo «Ocupación estimada»: aeronaves en tierra por ADS-B (OpenSky) asignadas a la PSN más
+  cercana, vuelos y puertas del tablero público de OPAIN, y resumen por muelle.
+- Anillos sobre el mapa con el indicativo de cada aeronave, capa apagable y botón para traer una
+  foto más reciente desde este repositorio.
+- Primer par puerta ↔ PSN confirmado al cruzar ambas fuentes: D3 = PSN 72.
+
 ## v34
 - Terminal T1 rehecho a partir del contorno real de OSM: se le quitaron las pasarelas de abordaje
   y se ortogonalizaron las paredes (30 puntos, desviación mediana 0,9 m).

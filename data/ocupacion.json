@@ -1,0 +1,541 @@
+{
+ "generado": "2026-12-14T17:20:41+00:00",
+ "adsb_epoch": 1797268705,
+ "adsb_hora_local": "2026-12-14 12:18",
+ "tablero_hora_local": "2026-12-14 12:05",
+ "fuentes": [
+  {
+   "nombre": "OpenSky Network (ADS-B)",
+   "url": "https://opensky-network.org/",
+   "uso": "posición real de aeronaves en tierra"
+  },
+  {
+   "nombre": "Tablero público de OPAIN",
+   "url": "https://eldorado.aero/vuelos/salidas",
+   "uso": "puerta, hora y estado de los vuelos (muestra manual)"
+  }
+ ],
+ "aeronaves": [
+  {
+   "cs": "ARE4272",
+   "lat": 4.7004,
+   "lon": -74.1438,
+   "vel": 0.0,
+   "psn": "17",
+   "dist": 25,
+   "estado": "en_psn",
+   "aerolinea": "Avianca (Aerorepública/Wingo)"
+  },
+  {
+   "cs": "ARE4126",
+   "lat": 4.7124,
+   "lon": -74.1529,
+   "vel": 0.0,
+   "psn": null,
+   "dist": 1328,
+   "estado": "fuera",
+   "aerolinea": "Avianca (Aerorepública/Wingo)"
+  },
+  {
+   "cs": "ARE4039",
+   "lat": 4.7007,
+   "lon": -74.1467,
+   "vel": 8.2,
+   "psn": null,
+   "dist": 165,
+   "estado": "rodando",
+   "aerolinea": "Avianca (Aerorepública/Wingo)"
+  },
+  {
+   "cs": "ARE4174",
+   "lat": 4.6965,
+   "lon": -74.1353,
+   "vel": 2.1,
+   "psn": null,
+   "dist": 89,
+   "estado": "rodando",
+   "aerolinea": "Avianca (Aerorepública/Wingo)"
+  },
+  {
+   "cs": "AAL1145",
+   "lat": 4.698,
+   "lon": -74.1361,
+   "vel": 4.9,
+   "psn": null,
+   "dist": 168,
+   "estado": "rodando",
+   "aerolinea": "American Airlines"
+  },
+  {
+   "cs": "N4587R",
+   "lat": 4.706,
+   "lon": -74.1583,
+   "vel": 5.7,
+   "psn": null,
+   "dist": 1020,
+   "estado": "rodando",
+   "aerolinea": "privado"
+  },
+  {
+   "cs": "JEC5381",
+   "lat": 4.6945,
+   "lon": -74.1326,
+   "vel": 0.0,
+   "psn": "F1",
+   "dist": 15,
+   "estado": "en_psn",
+   "aerolinea": "JetSMART Colombia"
+  },
+  {
+   "cs": "AVA021",
+   "lat": 4.6959,
+   "lon": -74.1361,
+   "vel": 0.0,
+   "psn": "60",
+   "dist": 14,
+   "estado": "en_psn",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "EFY6930",
+   "lat": 4.7122,
+   "lon": -74.1522,
+   "vel": 0.0,
+   "psn": null,
+   "dist": 1406,
+   "estado": "fuera",
+   "aerolinea": "EasyFly"
+  },
+  {
+   "cs": "LAN648",
+   "lat": 4.7011,
+   "lon": -74.1444,
+   "vel": 0.0,
+   "psn": "20",
+   "dist": 7,
+   "estado": "en_psn",
+   "aerolinea": "LATAM"
+  },
+  {
+   "cs": "ARE4024",
+   "lat": 4.6994,
+   "lon": -74.1427,
+   "vel": 1.3,
+   "psn": "12",
+   "dist": 2,
+   "estado": "en_psn",
+   "aerolinea": "Avianca (Aerorepública/Wingo)"
+  },
+  {
+   "cs": "?",
+   "lat": 4.7001,
+   "lon": -74.149,
+   "vel": 0.0,
+   "psn": null,
+   "dist": 333,
+   "estado": "fuera",
+   "aerolinea": "desconocida"
+  },
+  {
+   "cs": "IP01",
+   "lat": 4.7086,
+   "lon": -74.1506,
+   "vel": 0.0,
+   "psn": null,
+   "dist": 1055,
+   "estado": "fuera",
+   "aerolinea": "desconocido"
+  },
+  {
+   "cs": "AVA8590",
+   "lat": 4.7129,
+   "lon": -74.1533,
+   "vel": 0.0,
+   "psn": null,
+   "dist": 1285,
+   "estado": "fuera",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA8412",
+   "lat": 4.6985,
+   "lon": -74.1438,
+   "vel": 1.5,
+   "psn": "72",
+   "dist": 23,
+   "estado": "en_psn",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA9432",
+   "lat": 4.6994,
+   "lon": -74.1448,
+   "vel": 0.9,
+   "psn": "75",
+   "dist": 43,
+   "estado": "en_psn",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA027",
+   "lat": 4.6982,
+   "lon": -74.1393,
+   "vel": 0.0,
+   "psn": "45",
+   "dist": 19,
+   "estado": "en_psn",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA8587",
+   "lat": 4.7092,
+   "lon": -74.1638,
+   "vel": 10.8,
+   "psn": null,
+   "dist": 378,
+   "estado": "rodando",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA068",
+   "lat": 4.7019,
+   "lon": -74.1401,
+   "vel": 6.4,
+   "psn": null,
+   "dist": 230,
+   "estado": "rodando",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "AVA243",
+   "lat": 4.7023,
+   "lon": -74.1418,
+   "vel": 6.2,
+   "psn": null,
+   "dist": 178,
+   "estado": "rodando",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "GLG8372",
+   "lat": 4.6994,
+   "lon": -74.138,
+   "vel": 6.7,
+   "psn": null,
+   "dist": 170,
+   "estado": "rodando",
+   "aerolinea": "Gol Linhas"
+  },
+  {
+   "cs": "AVA8431",
+   "lat": 4.6974,
+   "lon": -74.1354,
+   "vel": 3.1,
+   "psn": null,
+   "dist": 160,
+   "estado": "rodando",
+   "aerolinea": "Avianca"
+  },
+  {
+   "cs": "ECOFM",
+   "lat": 4.7036,
+   "lon": -74.1446,
+   "vel": 3.9,
+   "psn": null,
+   "dist": 229,
+   "estado": "rodando",
+   "aerolinea": "desconocido"
+  },
+  {
+   "cs": "CMP335",
+   "lat": 4.7068,
+   "lon": -74.1606,
+   "vel": 13.9,
+   "psn": null,
+   "dist": 784,
+   "estado": "rodando",
+   "aerolinea": "Copa"
+  }
+ ],
+ "tablero": [
+  {
+   "destino": "Cúcuta",
+   "hora": "12:20",
+   "puerta": null,
+   "vuelo": "AV 9401",
+   "terminal": "1",
+   "estado": "Cancelado",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Tumaco",
+   "hora": "10:20",
+   "puerta": "G5",
+   "vuelo": "VE 7884",
+   "terminal": "2",
+   "estado": "Cerrado",
+   "aerolinea": "EasyFly"
+  },
+  {
+   "destino": "Riohacha",
+   "hora": "11:55",
+   "puerta": "D3",
+   "vuelo": "AV 8412",
+   "terminal": "1",
+   "estado": "Abordando",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Riohacha",
+   "hora": "11:55",
+   "puerta": "D3",
+   "vuelo": "G3 6779",
+   "terminal": "1",
+   "estado": "Abordando",
+   "aerolinea": "GOL"
+  },
+  {
+   "destino": "Riohacha",
+   "hora": "11:55",
+   "puerta": "D3",
+   "vuelo": "VB 8220",
+   "terminal": "1",
+   "estado": "Abordando",
+   "aerolinea": "Viva Aerobus"
+  },
+  {
+   "destino": "Barranquilla",
+   "hora": "10:56",
+   "puerta": "D11",
+   "vuelo": "AV 8582",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Armenia",
+   "hora": "10:43",
+   "puerta": "D14",
+   "vuelo": "AV 9845",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Cartagena",
+   "hora": "13:33",
+   "puerta": "D",
+   "vuelo": "P5 7230",
+   "terminal": "1",
+   "estado": "Demorado",
+   "aerolinea": "Wingo"
+  },
+  {
+   "destino": "Medellín",
+   "hora": "10:13",
+   "puerta": "D9",
+   "vuelo": "AV 9316",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Cali",
+   "hora": "10:32",
+   "puerta": "D8",
+   "vuelo": "AV 9207",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Medellín",
+   "hora": "10:25",
+   "puerta": "C7B",
+   "vuelo": "LA 4008",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "Saravena",
+   "hora": "10:25",
+   "puerta": "H2",
+   "vuelo": "9R 8752",
+   "terminal": "2",
+   "estado": "Cerrado",
+   "aerolinea": "Satena"
+  },
+  {
+   "destino": "Montería",
+   "hora": "10:24",
+   "puerta": "D15B",
+   "vuelo": "AV 9832",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Orlando",
+   "hora": "10:35",
+   "puerta": "B2",
+   "vuelo": "LA 4408",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "Medellín",
+   "hora": "10:33",
+   "puerta": "D10",
+   "vuelo": "AV 9314",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Bucaramanga",
+   "hora": "10:56",
+   "puerta": "D1",
+   "vuelo": "AV 9710",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "C. de Guatemala",
+   "hora": "10:39",
+   "puerta": "B1",
+   "vuelo": "AV 34",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "C. de Panamá",
+   "hora": "10:40",
+   "puerta": "A10",
+   "vuelo": "CM 416",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Copa"
+  },
+  {
+   "destino": "Bucaramanga",
+   "hora": "10:45",
+   "puerta": "C7A",
+   "vuelo": "LA 4198",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "San Andrés",
+   "hora": "10:50",
+   "puerta": "C2",
+   "vuelo": "LA 4264",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "Miami",
+   "hora": "10:50",
+   "puerta": "B3",
+   "vuelo": "LA 4402",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "Barranquilla",
+   "hora": "10:55",
+   "puerta": "C6",
+   "vuelo": "LA 4158",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "LATAM"
+  },
+  {
+   "destino": "Cartagena",
+   "hora": "10:51",
+   "puerta": "D15A",
+   "vuelo": "AV 9758",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Cúcuta",
+   "hora": "11:04",
+   "puerta": "D12",
+   "vuelo": "AV 9482",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Pereira",
+   "hora": "10:57",
+   "puerta": "D2",
+   "vuelo": "AV 9273",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Cali",
+   "hora": "11:05",
+   "puerta": "D5",
+   "vuelo": "AV 9527",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Avianca"
+  },
+  {
+   "destino": "Puerto Plata",
+   "hora": "11:00",
+   "puerta": "A6",
+   "vuelo": "P5 7418",
+   "terminal": "1",
+   "estado": "Despegó",
+   "aerolinea": "Wingo"
+  },
+  {
+   "destino": "Cartagena",
+   "hora": "11:05",
+   "puerta": "G1",
+   "vuelo": "JA 5152",
+   "terminal": "2",
+   "estado": "Despegó",
+   "aerolinea": "JetSMART"
+  }
+ ],
+ "puertas_psn": {
+  "D3": "72"
+ },
+ "uso_muelle": {
+  "D": {
+   "zona": "Nacional",
+   "vuelos": [
+    "AV 8412",
+    "G3 6779",
+    "VB 8220",
+    "P5 7230"
+   ]
+  },
+  "G": {
+   "zona": "Terminal 2 (puente aéreo)",
+   "vuelos": [
+    "VE 7884"
+   ]
+  },
+  "H": {
+   "zona": "Terminal 2 (puente aéreo)",
+   "vuelos": [
+    "9R 8752"
+   ]
+  }
+ },
+ "nota": "Estimación a partir de datos públicos. No es la asignación real de OPAIN."
+}

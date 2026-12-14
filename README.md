@@ -22,6 +22,9 @@ se abre con doble clic en el computador o en el celular, sin instalar nada.
   calles de rodaje y edificios.
 - **Guardar y descargar**: genera una copia del HTML con todos tus cambios incrustados, para
   pasarla a otro dispositivo o compartirla.
+- **Ocupación estimada**: cruza la señal ADS-B pública de las aeronaves en tierra con el tablero de
+  vuelos para mostrar qué posiciones parecen ocupadas ahora. Es una estimación, no la asignación
+  real de OPAIN.
 - Modo claro y oscuro.
 
 ## Cómo se guardan los cambios
@@ -38,6 +41,8 @@ dispositivo tiene cambios más nuevos, el mapa avisa y te deja elegir cuál vers
 | Trazado de las calles de rodaje y contorno de los edificios | [OpenStreetMap](https://www.openstreetmap.org/) © colaboradores de OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | Salas de embarque, posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
 | Reglas de restricción entre posiciones | Consultor PSN V15 / AMS6 |
+| Aeronaves en tierra (posición real) | [OpenSky Network](https://opensky-network.org/) · ADS-B abierto |
+| Puerta, hora y estado de cada vuelo | [Tablero público de OPAIN](https://eldorado.aero/vuelos/salidas) (lectura manual) |
 | Fondo satelital y de calles | Esri World Imagery · OpenStreetMap (se descargan al vuelo; sin internet se ven las formas dibujadas) |
 
 La geometría de OSM se comparó con las 122 posiciones que OSM también tiene: desfase mediano de 5 m,
@@ -53,6 +58,25 @@ escala 1,006 y rotación 0,04°; ese desfase quedó corregido.
 - Los **puntos SPOT** vienen de una lectura automática del PDF del AIP; conviene verificarlos antes
   de depender de ellos. Están apagados por defecto.
 
+## Ocupación estimada
+
+`data/ocupacion.json` guarda la última foto. La aplicación la trae incrustada y, con conexión,
+busca una más reciente en este mismo repositorio, así que basta recargar para ver la última.
+
+Cómo se arma cada dato:
+
+- **Posición real**: la API abierta de OpenSky da las aeronaves en tierra con su latitud y longitud;
+  cada una se asigna a la PSN más cercana si queda a menos de 45 m del centro. Las que van a más de
+  7 km/h se marcan como en rodaje, no como estacionadas.
+- **Puertas**: el tablero público de OPAIN da la puerta (A, B, C, D, G, H), que es la numeración de
+  cara al pasajero, no la de las PSN.
+- **Pares puerta ↔ PSN**: cuando una aeronave vista por ADS-B sobre una posición corresponde a un
+  vuelo del tablero, queda confirmado un par. Esa tabla crece con cada foto nueva.
+
+Dos límites que conviene tener presentes: las aeronaves con el transpondedor apagado no aparecen,
+así que el conteo es un **mínimo**; y eldorado.aero tiene control antibot, por lo que el tablero se
+lee a mano y no se puede automatizar.
+
 ## Estructura del repositorio
 
 ```
@@ -62,6 +86,7 @@ data/
   net.json        Calles de rodaje y edificios ya convertidos al mapa
   stands.csv      Coordenadas de las posiciones, tal como las publica el AIP
   osm_raw.txt     Geometría de OpenStreetMap en formato compacto
+  ocupacion.json  Última foto de ocupación estimada
 tools/            Scripts de Python que generan data/ a partir de las fuentes
 ```
 
