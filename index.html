@@ -1028,9 +1028,14 @@ body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
 /* ===== v51: línea del tiempo de ocupación ===== */
-.lin-fill{fill:#0ea5e92e;stroke:#0284c7;stroke-width:4}
-.lin-fill.rem{fill:#7c3aed26;stroke:#7c3aed}
-.lin-fill.car{fill:#a1620726;stroke:#a16207}
+.lin-fill{fill:#a1620722;stroke:#a16207;stroke-width:4}
+.lin-fill.sala{fill:#7dd3fc3d;stroke:#0284c7}
+.lin-fill.adsb{fill:#14b8a626;stroke:#0d9488}
+.lin-in{fill:none;stroke:#16a34a;stroke-width:7;opacity:.9}
+.lin-out{fill:none;stroke:#94a3b8;stroke-width:5;stroke-dasharray:9 7}
+.lin-mk{font-size:24px;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.lin-mk.in{fill:#15803d}.lin-mk.out{fill:#64748b}
+body.dark-mode .lin-mk{stroke:#0b1120}
 .lin-blk{fill:#ef444426;stroke:#dc2626;stroke-width:3;stroke-dasharray:8 7}
 .lin-lb{font-size:20px;font-weight:800;fill:#075985;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:7px}
 body.dark-mode .lin-lb{fill:#7dd3fc;stroke:#0b1120}
@@ -1058,6 +1063,20 @@ body.dark-mode .lin-n .azul{color:#7dd3fc}
 body.dark-mode .lin-strip i{background:#374151}
 body.dark-mode .lin-strip i.on{background:#38bdf8}
 body.dark-mode .lin-strip i.now{background:#f1f5f9}
+.lin-slot:empty{display:none}
+.lin-slot{border-top:1px solid #e2e8f0;padding:7px 12px calc(8px + env(safe-area-inset-bottom));background:#f8fafcf2}
+body.dark-mode .lin-slot{border-top-color:#334155;background:#0f172af2}
+.lin-slot .lin-bar{position:static;transform:none;width:auto;box-shadow:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;border-radius:0}
+.lin-leg{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:5px;font-size:.68rem;font-weight:700;color:#475569}
+.lin-leg i{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:3px;vertical-align:-1px}
+body.dark-mode .lin-leg{color:#9ca3af}
+.lin-mov{margin-top:5px;font-size:.73rem;color:#334155;display:flex;flex-direction:column;gap:2px}
+.lin-mov b{font-weight:800}
+.lin-mov .in{color:#15803d}
+.lin-mov .out{color:#9a3412}
+body.dark-mode .lin-mov{color:#e2e8f0}
+body.dark-mode .lin-mov .in{color:#86efac}
+body.dark-mode .lin-mov .out{color:#fdba74}
 .lin-uso{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .lin-uso button{border:0;background:#0f172a0f;border-radius:9px;padding:5px 8px;font-size:.73rem;font-weight:800;color:#0f172a}
 .lin-uso button small{display:block;font-weight:700;opacity:.7;font-size:.65rem}
@@ -1380,6 +1399,7 @@ body.hud-off .modo-row{display:none}
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
   </div>
+  <div class="lin-slot" id="linSlot"></div>
 </div>
 
 <!-- v51: barra de la línea del tiempo -->
@@ -1395,6 +1415,8 @@ body.hud-off .modo-row{display:none}
     <button id="linX" aria-label="Cerrar la línea del tiempo">✕</button>
   </div>
   <div class="lin-n" id="linN"></div>
+  <div class="lin-mov" id="linMov"></div>
+  <div class="lin-leg"><span><i style="background:#a16207"></i>criterio propio</span><span><i style="background:#0284c7"></i>asumida por la sala</span><span><i style="background:#0d9488"></i>confirmada ADS-B</span><span><i style="background:#dc2626"></i>cerrada por restricción</span></div>
 </div>
 
 <!-- Lista de PSN -->
@@ -5494,6 +5516,8 @@ function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();renderOcu();render();}
   p.classList.toggle('open',open);syncDock();
+  if(open&&!LIN.on)linAbrir(true,true);
+  else linDock();
 }
 $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'));
 $('ocuClose').onclick=()=>openOcuPanel(false);
@@ -5551,6 +5575,11 @@ function linVuelo(rnd,hora){
 }
 const linMenor=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]!==b[i])return a[i]<b[i];}return false;};
 /* elige posición con los mismos criterios de la asignación sugerida */
+function linLibre(id,cat,taken,blk){
+  const p=P[id];
+  return !!p&&!taken.has(id)&&!(blk.get(id)>0)&&p.gate!=='Manto'&&p.gate!=='Recinto'&&
+    CATS.indexOf(cat)>=CATS.indexOf(p.min)&&CATS.indexOf(cat)<=CATS.indexOf(p.max);
+}
 function linPsnPara(v,taken,blk,pref){
   const cat=v.cat;
   let zs;
@@ -5571,9 +5600,16 @@ function linPsnPara(v,taken,blk,pref){
       const k=[-(pf[id]||0),isContactPos(id)?0:1,costoPsn(id,cat),CATS.indexOf(p.max)-CATS.indexOf(cat)];
       if(!best||linMenor(k,bk)){best=id;bk=k;}
     }
-    if(best)return best;
+    if(best)return{id:best,z};
   }
   return null;
+}
+function linMotivo(v,z,pref){
+  const cont=isContactPos(v.psn)?'contacto':'remota';
+  if(z==='cargaCD')return 'carga pequeña (E18–E28) · '+cont;
+  const mn=MUELLE_NAL[v.cd];
+  const zt=(mn&&mn===z&&MUELLE_TXT[z])?(v.cd+' opera en '+MUELLE_TXT[z]):((FZONES[z]&&FZONES[z].t)||z);
+  return (pref?'ya vista con esta aerolínea · ':'')+(v.carga?'carga · ':'')+zt+' · '+cont;
 }
 function linOcupa(id,cat,blk){for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blk.set(tg,(blk.get(tg)||0)+1);}
 function linLibera(id,cat,blk){for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked'){const n=(blk.get(tg)||0)-1;if(n>0)blk.set(tg,n);else blk.delete(tg);}}
@@ -5587,8 +5623,9 @@ function linBuild(){
   const pref=(OCU&&OCU.preferencias)||{};
   /* aterrizajes reales de la ventana, para usar sus datos donde coincidan */
   const reales=((OCU&&OCU.aterrizajes)||[]).filter(a=>a.ts>=t0&&a.ts<t0+n*paso)
-    .map(a=>({ts:a.ts,cs:a.cs,cd:codeOf(a),nom:a.operador||'',modelo:a.modelo||null,cat:catDe(a),
-              zona:a.zona==='t2'?'t2':(a.zona==='internacional'?'internacional':'nacional'),carga:esCarga(a),real:true}))
+    .map(a=>({ts:a.ts,cs:a.cs,vuelo:a.vuelo||null,cd:codeOf(a),nom:a.operador||'',modelo:a.modelo||null,cat:catDe(a),
+              zona:a.zona==='t2'?'t2':(a.zona==='internacional'?'internacional':'nacional'),carga:esCarga(a),real:true,
+              psnReal:a.psn||null,psnSala:(a.psn_probable||[]).concat(SALA_PSN[(a.banda||'').toUpperCase()]||[]),banda:a.banda||null}))
     .sort((x,y)=>x.ts-y.ts);
   let ri=0;
   const taken=new Map(),blk=new Map(),stays=[],vivos=[];
@@ -5615,9 +5652,20 @@ function linBuild(){
       if(ri<reales.length&&reales[ri].ts<ts+paso){v=Object.assign({},reales[ri]);ri++;if(!v.modelo)v.modelo=null;}
       if(!v)v=linVuelo(rnd,hora);
       if(!v.cat||!CATS.includes(v.cat))v.cat='C';
-      const id=linPsnPara(v,taken,blk,pref);
-      if(!id)continue;
-      const s=Object.assign({},v,{psn:id,i0:i,i1:n});
+      let id=null,origen='criterio',motivo='',z=null,pf=false;
+      if(v.psnReal&&linLibre(v.psnReal,v.cat,taken,blk)){id=v.psnReal;origen='adsb';motivo='posición confirmada por ADS-B';}
+      if(!id&&v.psnSala&&v.psnSala.length){
+        const c=v.psnSala.filter(x=>linLibre(x,v.cat,taken,blk));
+        if(c.length){c.sort((x,y)=>costoPsn(x,v.cat)-costoPsn(y,v.cat)||x.localeCompare(y,undefined,{numeric:true}));
+          id=c[0];origen='sala';motivo='banda '+(v.banda||'')+' · posición asumida de la sala';}
+      }
+      if(!id){
+        const r=linPsnPara(v,taken,blk,pref);
+        if(!r)continue;
+        id=r.id;z=r.z;pf=!!((pref[v.cd]||{})[id]);
+      }
+      const s=Object.assign({},v,{psn:id,i0:i,i1:n,origen});
+      s.motivo=motivo||linMotivo(s,z,pf);
       taken.set(id,s);linOcupa(id,v.cat,blk);
       stays.push(s);vivos.push(s);
     }
@@ -5653,6 +5701,7 @@ function linBloqueadas(i){
 }
 function paintLinea(g){
   const oc=linEn(LIN.i),blq=linBloqueadas(LIN.i);
+  const prev=LIN.i>0?linEn(LIN.i-1):new Map();
   const vist=new Set();
   for(const id0 of blq){
     const id=(typeof visOf==='function')?visOf(id0):id0;
@@ -5665,8 +5714,19 @@ function paintLinea(g){
     if(vist.has(id))continue;vist.add(id);
     const p=L[id],nn=nodes[id];if(!p||!nn)continue;
     if(SECFOCUS&&!enSector(id,SECFOCUS))continue;
-    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+22),class:'lin-fill'+(esCargaPsn(id)?' car':isRemotePos(id)?' rem':'')},g);
-    if(cam.k>.35){const t=S('text',{x:p.x,y:p.y-(nn.s/2+30),class:'lin-lb'},g);t.textContent=s.cs;}
+    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+22),class:'lin-fill '+(s.origen||'criterio')},g);
+    if(!prev.has(id0)){
+      S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+30),class:'lin-in'},g);
+      const m=S('text',{x:p.x+nn.s/2+34,y:p.y-nn.s/2-6,class:'lin-mk in'},g);m.textContent='↓';
+    }
+    if(cam.k>.35){const t=S('text',{x:p.x,y:p.y-(nn.s/2+30),class:'lin-lb'},g);t.textContent=s.vuelo||s.cs;}
+  }
+  for(const [id0,s] of prev){
+    if(oc.has(id0))continue;
+    const id=(typeof visOf==='function')?visOf(id0):id0;
+    const p=L[id],nn=nodes[id];if(!p||!nn||oc.has(id))continue;
+    S('circle',{cx:p.x,cy:p.y,r:(nn.s/2+24),class:'lin-out'},g);
+    const m=S('text',{x:p.x+nn.s/2+32,y:p.y-nn.s/2-6,class:'lin-mk out'},g);m.textContent='↑';
   }
 }
 const esCargaPsn=id=>/^E/.test(id);
@@ -5693,9 +5753,32 @@ function linIr(i){
   let cont=0;for(const id of oc.keys())if(isContactPos(id))cont++;
   $('linT').textContent=linTxt(LIN.t0+LIN.i*LIN.paso);
   $('linN').innerHTML='<span class="azul">'+oc.size+' ocupadas</span><span>'+cont+' de contacto</span><span>'+(oc.size-cont)+' remotas</span>'+(blq.size?'<span class="rojo">'+blq.size+' cerradas por restricción</span>':'<span>ninguna cerrada</span>');
+  const prev=LIN.i>0?linEn(LIN.i-1):new Map();
+  const ent=[...oc.entries()].filter(([id])=>!prev.has(id));
+  const sal=[...prev.entries()].filter(([id])=>!oc.has(id));
+  const nom=s=>esc(s.vuelo||s.cs||'');
+  const li=[];
+  if(ent.length)li.push('<span class="in">↓ '+(ent.length===1?'llegó':'llegaron '+ent.length+':')+' '+ent.slice(0,3).map(([id,s])=>'<b>'+nom(s)+'</b> → '+esc(id)).join(' · ')+(ent.length>3?' …':'')+'</span>');
+  if(sal.length)li.push('<span class="out">↑ '+(sal.length===1?'salió':'salieron '+sal.length+':')+' '+sal.slice(0,3).map(([id,s])=>'<b>'+nom(s)+'</b> de '+esc(id)).join(' · ')+(sal.length>3?' …':'')+'</span>');
+  if(!li.length)li.push('<span>Sin movimientos en estos 15 minutos.</span>');
+  $('linMov').innerHTML=li.join('');
   linMarcaStrip();
   paintOcu();
   renderLinUso();
+}
+/* tocar una posición ocupada cuenta su vuelo y por qué quedó ahí */
+function linInfo(id){
+  const s=linEn(LIN.i).get(id);
+  const blq=linBloqueadas(LIN.i);
+  const ORI={adsb:'confirmada por ADS-B',sala:'asumida por la sala',criterio:'nuestro criterio'};
+  if(s){
+    $('linMov').innerHTML='<span><b>'+esc(id)+'</b> · '+esc(s.vuelo||s.cs)+' ('+esc(s.nom||s.cd||'')+(s.modelo?' · '+esc(s.modelo)+' cat '+esc(s.cat):'')+')</span>'+
+      '<span>'+esc(ORI[s.origen]||'')+' · '+esc(s.motivo||'')+'</span>'+
+      '<span>ocupa desde '+linTxt(LIN.t0+s.i0*LIN.paso)+' hasta '+linTxt(LIN.t0+Math.min(LIN.n-1,s.i1)*LIN.paso)+'</span>';
+    return true;
+  }
+  if(blq.has(id)){$('linMov').innerHTML='<span><b>'+esc(id)+'</b> está cerrada en este momento por la restricción de una vecina ocupada.</span>';return true;}
+  return false;
 }
 function linPaso(d){linIr(LIN.i+d);}
 function linPlay(on){
@@ -5706,30 +5789,49 @@ function linPlay(on){
     LIN.play=setInterval(()=>{if(LIN.i>=LIN.n-1){linPlay(false);return;}linPaso(1);},700);
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
+function linDock(){
+  const b=$('linBar'),slot=$('linSlot'),abierto=$('ocuPanel').classList.contains('open');
+  if(!b||!slot)return;
+  const dentro=b.parentElement===slot;
+  if(LIN.on&&abierto&&!dentro)slot.append(b);
+  else if((!abierto||!LIN.on)&&dentro)document.body.append(b);
+  if(!LIN.on&&slot.contains(b))document.body.append(b);
+  linBarPos();
+}
 function linBarPos(){
   const b=$('linBar');if(!b||b.hidden)return;
+  const slot=$('linSlot');
+  if(b.parentElement===slot){
+    const fab=$('showDockBtn');
+    const pr=$('ocuPanel').getBoundingClientRect();
+    let extra=Math.max(0,Math.round(pr.bottom-innerHeight));
+    if(fab&&!fab.classList.contains('hidden'))extra+=fab.offsetHeight+6;
+    slot.style.paddingBottom='calc(8px + env(safe-area-inset-bottom) + '+extra+'px)';
+    b.style.bottom='';return;
+  }
   let base=14;
   if(state.dockVisible)base=$('sheet').offsetHeight+10;
   const fab=$('showDockBtn');
   if(fab&&!fab.classList.contains('hidden'))base=Math.max(base,fab.offsetHeight+8);
   b.style.bottom=Math.max(12,base)+'px';
 }
-function linAbrir(on){
-  if(on&&!LIN.stays&&!linBuild()){toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
+function linAbrir(on,quieto){
+  if(on&&!LIN.stays&&!linBuild()){if(!quieto)toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
   LIN.on=on;document.body.classList.toggle('lin-on',on);
   $('linBar').hidden=!on;
   $('linOpen').textContent=on?'⏱ Cerrar línea del tiempo':'⏱ Abrir línea del tiempo';
   if(on){
     LAY.ocu=true;applyLayers();
     const r=$('linRange');r.max=LIN.n-1;
-    linPintaStrip();linBarPos();
-    let pico=0;LIN.niv.forEach((v,i)=>{if(v>(LIN.niv[pico]||0))pico=i;});
-    linIr(LIN.pos0!=null?LIN.pos0:pico);
-    const ids=[...linEn(LIN.i).keys()].filter(id=>L[id]);
-    if(ids.length)goTo(camBox(boxOf(ids),90),500);
-    toast('Línea del tiempo: mueve la barra o usa ◀ ▶ para ver cómo se llena el aeropuerto.');
+    linPintaStrip();linDock();
+    linIr(LIN.pos0!=null?LIN.pos0:LIN.n-1);
+    if(!quieto){
+      const ids=[...linEn(LIN.i).keys()].filter(id=>L[id]);
+      if(ids.length)goTo(camBox(boxOf(ids),90),500);
+      toast('Línea del tiempo: mueve la barra o usa ◀ ▶ para ver cómo cambia la ocupación.');
+    }
   }else{
-    linPlay(false);LIN.pos0=LIN.i;paintOcu();renderLinUso();
+    linPlay(false);LIN.pos0=LIN.i;linDock();paintOcu();renderLinUso();
   }
 }
 function renderLinUso(){
@@ -5766,11 +5868,13 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight'){linPlay(false);linPaso(1);e.preventDefault();}
   else if(e.key===' '){linPlay(!LIN.play);e.preventDefault();}
 });
+const _hnt53=handleNodeTap;handleNodeTap=function(id){if(LIN.on)linInfo(id);return _hnt53(id);};
 const _po51=paintOcu;paintOcu=function(){
   if(LIN.on){const g=$('g-ocu');g.replaceChildren();if(LAY.ocu)paintLinea(g);return;}
   _po51();
 };
 const _sync51=window.__v28Sync;window.__v28Sync=function(){if(_sync51)_sync51();linBarPos();};
+setTimeout(()=>{try{linDock();}catch(e){}},0);
 function init(){const cw=vw(),ch=vh();kMin=Math.min(cw/W,(ch-120)/H)*.8;cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
 addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();linBarPos();});init();
 try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}

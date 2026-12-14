@@ -1,5 +1,17 @@
 # Historial
 
+## v53
+- La línea del tiempo queda fija abajo del apartado de Ocupación y se usa como navegación: al
+  moverla cambia lo que muestra el mapa. Al cerrar el panel la misma barra pasa a flotar sobre el
+  mapa.
+- Cada vuelo toma su posición con los criterios propios y el mapa la pinta según su origen: café
+  (criterio), azul (asumida por la sala) y verde azulado (confirmada por ADS-B), con la leyenda en
+  la barra.
+- En cada paso se marcan las llegadas con un aro verde y ↓ y las salidas con un aro gris y ↑, y la
+  barra dice qué vuelo llegó o salió de cada posición.
+- Al tocar una posición ocupada, la barra cuenta su vuelo, por qué quedó ahí y desde cuándo hasta
+  cuándo la ocupa; si está cerrada, lo dice.
+
 ## v52
 - Las posiciones de contacto (con puente) pasan a azul; las remotas siguen en morado. Los estados
   (elegida, cerrada, con límite, movimiento) mandan sobre ese color.
