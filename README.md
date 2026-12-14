@@ -108,12 +108,19 @@ días completos previos: el histórico se acumula con cada foto que se publique 
 A partir de los vuelos de la ventana elegida, reparte cada llegada en una posición:
 
 1. Los que tienen posición confirmada por ADS-B quedan fijos.
-2. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
+2. Los vuelos con **sala conocida** toman la posición que corresponde a esa sala.
+3. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
    habitual (`data/ocupacion.json` guarda lo observado y el mapa trae las zonas típicas de cada
-   compañía), **llenando contacto antes que remotas**.
-3. Los vuelos de carga van a posiciones E.
+   compañía), **llenando contacto antes que remotas**. Entre las candidatas gana la que **restringe
+   menos posiciones grandes**: cerrar una posición de categoría F pesa ocho veces más que cerrar
+   una pequeña.
+4. Los vuelos de carga van a posiciones E; los de **categoría C o menor, a E18–E28**.
 4. Antes de ocupar una posición se comprueba que admita ese tamaño y que no esté cerrada por otra
    ya asignada, usando las mismas reglas de restricción del mapa.
+
+En el mapa cada posición asignada se pinta según de dónde sale: **turquesa** si la confirma ADS-B,
+**azul claro** si la posición se asume de la sala, **café** si la decidió este criterio. Un apartado
+aparte deja ver solo las posiciones asignadas y las que esas restringen.
 
 Es una propuesta, no la asignación real: OPAIN decide con criterios que no son públicos.
 

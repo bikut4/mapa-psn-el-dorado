@@ -1,5 +1,14 @@
 # Historial
 
+## v42
+- La asignación prioriza restringir la menor cantidad de posiciones de categoría grande (costo
+  ponderado: cerrar una F pesa 8, una E 5, una D 3).
+- La carga de categoría C o menor va a E18–E28; la de categoría mayor, al resto de posiciones E.
+- Color por origen de la asignación: turquesa (ADS-B), azul claro (asumida por la sala), café
+  (criterio propio), tanto en la lista como en el mapa.
+- Apartado para ver solo las posiciones asignadas y las que restringen, con el detalle de cuáles
+  cierra o limita cada una.
+
 ## v41
 - Asignación sugerida de llegadas: reparte los vuelos priorizando las posiciones ya vistas con cada
   aerolínea y su zona habitual, llena contacto antes que remotas y manda la carga a posiciones E,

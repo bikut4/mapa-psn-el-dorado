@@ -948,6 +948,19 @@ body.hud-off .zone-pills{display:none}
 #hudList input{width:19px;height:19px;accent-color:#0f172a}
 body.dark-mode .hud-fab{background:#e5e7ebe6;color:#0f172a}
 body.dark-mode #hudList input{accent-color:#38bdf8}
+.asg-row.sala .a-p{background:#7dd3fc;color:#0c4a6e}
+.asg-row.crit .a-p{background:#a16207}
+.asg-leg{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.asg-leg span{border-radius:7px;padding:3px 8px;font-weight:800;font-size:.68rem}
+.asg-leg .l-ad{background:#ccfbf1;color:#115e59}
+.asg-leg .l-sa{background:#e0f2fe;color:#075985}
+.asg-leg .l-cr{background:#fef3c7;color:#92400e}
+#asgPutWrap{flex-wrap:wrap}
+#asgSolo{background:#eef2f6;color:#334155}
+body.dark-mode .asg-leg .l-ad{background:#134e4a;color:#99f6e4}
+body.dark-mode .asg-leg .l-sa{background:#1d3a4d;color:#bae6fd}
+body.dark-mode .asg-leg .l-cr{background:#4a3a1a;color:#fde68a}
+body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
 </style>
 </head>
 <body>
@@ -1215,7 +1228,8 @@ body.dark-mode #hudList input{accent-color:#38bdf8}
     <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
     <div class="ocu-stamp" id="asgSum"></div>
     <div id="asgList"></div>
-    <div class="lp-actions ocu-act" id="asgPutWrap" hidden><button id="asgPut">📍 Poner la asignación en el mapa</button></div>
+    <div class="lp-actions ocu-act" id="asgPutWrap" hidden><button id="asgPut">📍 Poner la asignación en el mapa</button><button id="asgSolo">👁 Ver solo asignadas</button></div>
+    <div id="asgRestr"></div>
     <div class="lp-t">Últimos aterrizajes <small>(ADS-B)</small></div>
     <div class="psn-chips" id="ocuWin"><button data-m="30">30 min</button><button data-m="60" class="on">1 hora</button><button data-m="120">2 horas</button></div>
     <div class="ocu-leg"><span class="c1">PSN confirmada (ADS-B)</span><span class="c2">PSN probable (banda vista antes)</span><span class="c3">solo zona</span></div>
@@ -4533,15 +4547,16 @@ function focusSet(){
   return keep;
 }
 function applyFocus(){
-  const on=!!focusId;
-  document.body.classList.toggle('focus-on',on);
-  const keep=on?focusSet():null;
+  const soloAsg=(typeof asgOnly!=='undefined')&&asgOnly&&ASG;
+  const on=!!focusId||soloAsg;
+  document.body.classList.toggle('focus-on',!!focusId);
+  const keep=focusId?focusSet():(soloAsg?asgKeep():null);
   for(const id of IDS){
     const n=nodes[id];if(!n||E15V.includes(id)&&id!=='E15')continue;
     n.g.style.display=(!on||keep.has(id))?'':'none';
     if(APR[id])APR[id].style.display=(!on||keep.has(id))?'':'none';
   }
-  if(!on)return;
+  if(!focusId)return;
   const aff=computeAllAffected();
   let nb=0,nl=0;const ids=[];
   for(const [tg,info] of aff){ids.push(tg);info.kind==='blocked'?nb++:nl++;}
@@ -4637,9 +4652,24 @@ const OCU_EMB={"v":2,"generado":"2026-12-14T17:40:45+00:00","adsb_epoch":1797269
 const OCU_URL='https://raw.githubusercontent.com/bikut4/mapa-psn-el-dorado/main/data/ocupacion.json';
 let OCU=OCU_EMB;
 const ocuByPsn=()=>{const m=new Map();for(const a of (OCU.aeronaves||[]))if(a.psn&&a.estado!=='rodando')m.set(a.psn,a);return m;};
+const ASG_COL={adsb:'#14b8a6',sala:'#7dd3fc',criterio:'#a16207'};
+function paintAsg(g){
+  const vistos=new Set();
+  for(const r of (ASG||[])){
+    if(!r.psn)continue;
+    const n=nodes[r.psn],p=L[r.psn];
+    if(!n||!p||n.g.style.display==='none'||vistos.has(r.psn))continue;
+    vistos.add(r.psn);
+    const c=ASG_COL[r.origen]||'#a16207';
+    S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:'stroke:'+c},g);
+    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb',style:'fill:'+c},g);
+    tt.textContent=(r.a.vuelo||r.a.cs||'');
+  }
+}
 function paintOcu(){
   const g=$('g-ocu');g.replaceChildren();
   if(!LAY.ocu||!OCU)return;
+  if(ASG&&ASG.some(r=>r.psn)){paintAsg(g);return;}
   const m=ocuByPsn();
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
@@ -4735,7 +4765,7 @@ function ocuPutAll(){
 function ocuClearAll(){state.selected=[];state.psn=null;setOpen(false);render();renderOcu();}
 $('ocuAll').onclick=()=>{ocuAllSelected()?ocuClearAll():ocuPutAll();};
 document.querySelectorAll('#ocuWin button').forEach(b=>b.onclick=()=>{
-  ocuWin=+b.dataset.m;document.querySelectorAll('#ocuWin button').forEach(x=>x.classList.toggle('on',x===b));ASG=null;renderAsg();renderOcuLand();
+  ocuWin=+b.dataset.m;document.querySelectorAll('#ocuWin button').forEach(x=>x.classList.toggle('on',x===b));ASG=null;asgOnly=false;$('asgSolo').textContent='👁 Ver solo asignadas';renderAsg();render();renderOcuLand();
 });
 function renderOcuLand(){
   const l=ocuLanded(),ids=ocuLandedIds();
@@ -4887,10 +4917,24 @@ function zonasDe(a){
   if(!z.length)z.push('sur','norte','inter');
   return z;
 }
+const PESO_CAT={B:1,C:1,D:3,E:5,F:8};
 function costoPsn(id,cat){
-  let n=0;for(const r of RULES){if(r.source!==id)continue;const ap=appliesRule(r.condition,cat,null);if(!ap||!ap.on)continue;if(r.effect.trim().toUpperCase()==='X')n++;}
+  let n=0;
+  for(const r of RULES){
+    if(r.source!==id)continue;
+    const ap=appliesRule(r.condition,cat,null);if(!ap||!ap.on)continue;
+    const e=r.effect.trim().toUpperCase();
+    const tg=P[r.target];if(!tg)continue;
+    const peso=PESO_CAT[tg.max]||1;
+    if(e==='X')n+=peso;
+    else if(e.startsWith('MAX')){
+      const m=e.match(/MAX\s*([B-F])/);
+      if(m&&CATS.indexOf(m[1])<CATS.indexOf(tg.max))n+=Math.round(peso*0.6);
+    }
+  }
   return n;
 }
+const CARGA_CHICA=id=>/^E(1[89]|2[0-8])$/.test(id);
 function asignar(){
   const l=ocuLanded();
   const pref=(OCU.preferencias)||{};
@@ -4898,20 +4942,50 @@ function asignar(){
   // 1) los que ya tienen posición por ADS-B quedan fijos
   for(const a of l)if(a.psn&&P[a.psn]&&!taken.has(a.psn)){
     taken.set(a.psn,a);
-    res.push({a,psn:a.psn,fijo:true,cat:catDe(a),motivo:'posición confirmada por ADS-B'});
+    res.push({a,psn:a.psn,fijo:true,origen:'adsb',cat:catDe(a),motivo:'posición confirmada por ADS-B'});
     for(const [tg,ef] of computeAffectedFor(a.psn,null,catDe(a)))if(ef.kind==='blocked')blocked.add(tg);
   }
   // 2) el resto, por hora de llegada
-  const resto=l.filter(a=>!a.psn).sort((x,y)=>x.ts-y.ts);
+  // 1.5) los que traen sala/puerta conocida: la PSN se asume de la sala
+  const gmap=OCU.puertas_psn||{};
+  for(const a of l){
+    if(a.psn)continue;
+    const vu=(a.vuelo||'').replace(/\s+/g,'');
+    const b=(OCU.tablero||[]).find(x=>x.puerta&&x.vuelo&&x.vuelo.replace(/\s+/g,'')===vu);
+    if(!b)continue;
+    const id=gmap[b.puerta];
+    if(!id||!P[id]||taken.has(id)||blocked.has(id))continue;
+    const cat=catDe(a);
+    taken.set(id,a);
+    for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
+    res.push({a,psn:id,cat,origen:'sala',motivo:'sala '+b.puerta+' · la posición se asume de la sala'});
+  }
+  // salidas en curso con sala conocida: también ocupan posición
+  for(const b of (OCU.tablero||[])){
+    if(!b.puerta||!/abord|cerrad|demor|puerta/i.test(b.estado||''))continue;
+    const id=gmap[b.puerta];
+    if(!id||!P[id]||taken.has(id)||blocked.has(id))continue;
+    const fake={vuelo:b.vuelo,cs:b.vuelo,tipo:null,cat:null,operador:null,salida:true,destino:b.destino};
+    const cat=catDe(fake);
+    taken.set(id,fake);
+    for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
+    res.push({a:fake,psn:id,cat,origen:'sala',motivo:'sale a '+(b.destino||'')+' · sala '+b.puerta+' · la posición se asume de la sala'});
+  }
+  const yaAsig=new Set(res.map(r=>r.a));
+  const resto=l.filter(a=>!a.psn&&!yaAsig.has(a)).sort((x,y)=>x.ts-y.ts);
   for(const a of resto){
-    const cat=catDe(a),cod=codeOf(a),carga=esCarga(a),zs=zonasDe(a);
+    const cat=catDe(a),cod=codeOf(a),carga=esCarga(a);
+    let zs=zonasDe(a);
+    const chica=carga&&CATS.indexOf(cat)<=CATS.indexOf('C');
+    if(chica)zs=['cargaCD'].concat(zs);
     const pf=(cod&&pref[cod])||{};
     let best=null;
     for(let zi=0;zi<zs.length&&!best;zi++){
       const z=zs[zi];
       const cand=IDS.filter(id=>{
         if(taken.has(id)||blocked.has(id)||!P[id])return false;
-        if(!zonaPsn(z,id))return false;
+        if(z==='cargaCD'){if(!CARGA_CHICA(id))return false;}
+        else if(!zonaPsn(z,id))return false;
         const p=P[id];
         if(CATS.indexOf(cat)<CATS.indexOf(p.min)||CATS.indexOf(cat)>CATS.indexOf(p.max))return false;
         if(P[id].gate==='Manto'||P[id].gate==='Recinto')return false;
@@ -4921,20 +4995,20 @@ function asignar(){
       cand.sort((x,y)=>{
         const px=(pf[x]||0),py=(pf[y]||0);if(px!==py)return py-px;
         const cx=isContactPos(x)?0:1,cy=isContactPos(y)?0:1;if(cx!==cy)return cx-cy;
+        const kx=costoPsn(x,cat),ky=costoPsn(y,cat);if(kx!==ky)return kx-ky;
         const fx=CATS.indexOf(P[x].max)-CATS.indexOf(cat),fy=CATS.indexOf(P[y].max)-CATS.indexOf(cat);
         if(fx!==fy)return fx-fy;
-        const kx=costoPsn(x,cat),ky=costoPsn(y,cat);if(kx!==ky)return kx-ky;
         return x.localeCompare(y,undefined,{numeric:true});
       });
       const id=cand[0];
-      best={id,z,pref:!!pf[id]};
+      best={id,z,pref:!!pf[id],chica:z==='cargaCD'};
     }
-    if(!best){res.push({a,psn:null,cat,motivo:'no quedan posiciones libres que le sirvan'});continue;}
+    if(!best){res.push({a,psn:null,cat,origen:null,motivo:'no quedan posiciones libres que le sirvan'});continue;}
     taken.set(best.id,a);
     for(const [tg,ef] of computeAffectedFor(best.id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
     const cont=isContactPos(best.id);
-    res.push({a,psn:best.id,cat,carga,
-      motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+(FZONES[best.z]?FZONES[best.z].t:best.z)+' · '+(cont?'contacto':'remota')});
+    res.push({a,psn:best.id,cat,carga,origen:'criterio',
+      motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+(best.chica?'carga pequeña (E18–E28)':(FZONES[best.z]?FZONES[best.z].t:best.z))+' · '+(cont?'contacto':'remota')});
   }
   return res;
 }
@@ -4943,20 +5017,64 @@ function renderAsg(){
   const box=$('asgList');box.replaceChildren();
   if(!ASG){$('asgSum').textContent='';$('asgPutWrap').hidden=true;return;}
   const con=ASG.filter(r=>r.psn),cont=con.filter(r=>isContactPos(r.psn)),cg=con.filter(r=>r.carga);
-  $('asgSum').textContent=`${con.length} de ${ASG.length} asignados · ${cont.length} en contacto · ${con.length-cont.length} en remota${cg.length?' · '+cg.length+' de carga':''}`;
+  const nsa=con.filter(r=>r.origen==='sala').length,ncr=con.filter(r=>r.origen==='criterio').length,nad=con.filter(r=>r.origen==='adsb').length;
+  $('asgSum').innerHTML=`${con.length} de ${ASG.length} asignados · ${cont.length} contacto · ${con.length-cont.length} remota${cg.length?' · '+cg.length+' carga':''}`+
+   `<div class="asg-leg"><span class="l-ad">${nad} ADS-B</span><span class="l-sa">${nsa} por sala</span><span class="l-cr">${ncr} por criterio</span></div>`;
   for(const r of ASG){
     const d=document.createElement('button');
-    d.className='asg-row'+(r.fijo?' fijo':r.carga?' carga':!r.psn?' sin':(r.psn&&!isContactPos(r.psn)?' rem':''));
+    d.className='asg-row'+(r.origen==='adsb'?' fijo':r.origen==='sala'?' sala':r.origen==='criterio'?' crit':' sin');
     d.innerHTML=`<span class="a-p">${r.psn?esc(r.psn):'—'}</span><span class="a-t"><b>${esc(r.a.vuelo||r.a.cs||r.a.icao)}</b><small>${esc([r.a.tipo?r.a.tipo+' ('+r.cat+')':'tamaño '+r.cat,r.a.operador,r.motivo].filter(Boolean).join(' · '))}</small></span>`;
     d.onclick=()=>{if(r.psn){openOcuPanel(false);if(typeof focusPsn==='function')focusPsn(r.psn);}else toast(r.motivo);};
     box.append(d);
   }
-  $('asgPutWrap').hidden=!con.length;
+  $('asgPutWrap').hidden=!con.length;renderAsgRestr();
 }
 $('asgRun').onclick=()=>{
-  ASG=asignar();renderAsg();
+  ASG=asignar();renderAsg();renderAsgRestr();render();
   const n=ASG.filter(r=>r.psn).length;
   toast(n?n+' vuelos asignados':'No hubo vuelos que asignar en esta ventana.',!n);
+};
+let asgOnly=false;
+function asgKeep(){
+  const keep=new Set();
+  for(const r of (ASG||[])){
+    if(!r.psn)continue;
+    keep.add(visOf(r.psn));
+    for(const [tg] of computeAffectedFor(r.psn,null,r.cat))keep.add(visOf(tg));
+  }
+  return keep;
+}
+function renderAsgRestr(){
+  const box=$('asgRestr');box.replaceChildren();
+  if(!ASG)return;
+  const rows=[];
+  for(const r of ASG){
+    if(!r.psn)continue;
+    const b=[],l=[];
+    for(const [tg,ef] of computeAffectedFor(r.psn,null,r.cat))(ef.kind==='blocked'?b:l).push(tg);
+    if(b.length||l.length)rows.push({r,b,l});
+  }
+  if(!rows.length){box.innerHTML='<small class="lp-note">Con esta asignación ninguna posición cierra a otra.</small>';return;}
+  const h=document.createElement('div');h.className='an-t';h.textContent='Asignadas que restringen a otras ('+rows.length+')';
+  box.append(h);
+  for(const x of rows){
+    const d=document.createElement('button');d.className='an-car';
+    d.innerHTML=`<b style="background:${ASG_COL[x.r.origen]||'#a16207'};color:#fff">${esc(x.r.psn)}</b><span>${esc(x.r.a.vuelo||x.r.a.cs||'')}${x.b.length?' · cierra <b style="background:none;color:#991b1b;padding:0">'+x.b.map(esc).join(', ')+'</b>':''}${x.l.length?' · limita '+x.l.map(esc).join(', '):''}</span>`;
+    d.onclick=()=>{openOcuPanel(false);if(typeof focusPsn==='function')focusPsn(x.r.psn);};
+    box.append(d);
+  }
+}
+$('asgSolo').onclick=()=>{
+  if(!ASG)return;
+  asgOnly=!asgOnly;
+  if(asgOnly){
+    if(typeof clearFocus==='function')clearFocus(true);
+    const ids=[...asgKeep()].filter(i=>L[i]);
+    openOcuPanel(false);render();
+    if(ids.length)goTo(camBox(boxOf(ids),120),460);
+    toast(ids.length+' posiciones a la vista: las asignadas y las que restringen.');
+  }else{render();toast('Mapa completo.');}
+  $('asgSolo').textContent=asgOnly?'👁 Ver todo el mapa':'👁 Ver solo asignadas';
 };
 $('asgPut').onclick=()=>{
   if(!ASG)return;
