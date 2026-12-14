@@ -1,5 +1,11 @@
 # Historial
 
+## v37
+- Tipo de aeronave, matrícula y operador de cada avión (ADSBdb), y con ellos la categoría real con
+  la que se calculan las restricciones en lugar del avión más grande admitido.
+- Apartado «Últimos aterrizajes» con ventana de 30 min, 1 hora o 2 horas y botón para poner en el
+  mapa los que tienen posición conocida.
+
 ## v36
 - Botón en «Ocupación» para poner de una vez todas las posiciones con avión en el mapa y ver las
   restricciones que generan entre sí, en lugar de revisarlas una por una. El mismo botón las quita.

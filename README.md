@@ -41,7 +41,8 @@ dispositivo tiene cambios más nuevos, el mapa avisa y te deja elegir cuál vers
 | Trazado de las calles de rodaje y contorno de los edificios | [OpenStreetMap](https://www.openstreetmap.org/) © colaboradores de OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/) |
 | Salas de embarque, posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
 | Reglas de restricción entre posiciones | Consultor PSN V15 / AMS6 |
-| Aeronaves en tierra (posición real) | [OpenSky Network](https://opensky-network.org/) · ADS-B abierto |
+| Aeronaves en tierra y aterrizajes en SKBO | [OpenSky Network](https://opensky-network.org/) · ADS-B abierto |
+| Tipo de aeronave, matrícula y operador | [ADSBdb](https://api.adsbdb.com/) |
 | Puerta, hora y estado de cada vuelo | [Tablero público de OPAIN](https://eldorado.aero/vuelos/salidas) (lectura manual) |
 | Fondo satelital y de calles | Esri World Imagery · OpenStreetMap (se descargan al vuelo; sin internet se ven las formas dibujadas) |
 
@@ -70,6 +71,12 @@ Cómo se arma cada dato:
   7 km/h se marcan como en rodaje, no como estacionadas.
 - **Puertas**: el tablero público de OPAIN da la puerta (A, B, C, D, G, H), que es la numeración de
   cara al pasajero, no la de las PSN.
+- **Aterrizajes recientes**: la API de OpenSky devuelve los vuelos que aterrizaron en SKBO en una
+  ventana de tiempo (30 min, 1 h o 2 h). Si la aeronave sigue transmitiendo, se sabe en qué posición
+  quedó; si apagó el transpondedor, se lista como «sin posición».
+- **Tipo de aeronave**: ADSBdb da tipo, matrícula y operador a partir del código Mode-S, y de ahí
+  sale la categoría (B a F) con la que se calculan las restricciones. No se usa Flightradar24:
+  sus términos no permiten la extracción automática de datos.
 - **Pares puerta ↔ PSN**: cuando una aeronave vista por ADS-B sobre una posición corresponde a un
   vuelo del tablero, queda confirmado un par. Esa tabla crece con cada foto nueva.
 
