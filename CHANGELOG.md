@@ -1,5 +1,10 @@
 # Historial
 
+## v45
+- Una salida se considera ocupando su posición desde 40 min antes del despegue en tamaño C o menor,
+  y desde 90 min antes en tamaño mayor, hasta que el tablero la dé como despegada. Las demoras
+  mantienen la posición ocupada; las canceladas y despegadas la liberan.
+
 ## v44
 - Muelle nacional por aerolínea: Avianca y Wingo en el D, LATAM en el C, tal como operan.
 - Los iconos de restricción ya no quedan tapados: los nodos con aviso se dibujan encima, en orden

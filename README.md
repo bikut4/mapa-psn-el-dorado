@@ -109,16 +109,19 @@ días completos previos: el histórico se acumula con cada foto que se publique 
 A partir de los vuelos de la ventana elegida, reparte cada llegada en una posición:
 
 1. Los que tienen posición confirmada por ADS-B quedan fijos.
-2. Los vuelos con **sala conocida** toman la posición que corresponde a esa sala, según la tabla
+2. Las **salidas** ocupan su posición desde **40 min antes** de la hora de despegue si son de tamaño
+   C o menor, y desde **90 min antes** si son de tamaño mayor, hasta que el tablero las dé como
+   despegadas (una demora mantiene la posición ocupada).
+3. Los vuelos con **sala conocida** toman la posición que corresponde a esa sala, según la tabla
    real de `data/salas_psn.json`. Cuando una sala sirve a dos posiciones (B2 → 28 y 29, A10 → 48 y
    49, D15B → 80 y 81, A1 → 34 y 35…) se elige la que esté libre y menos restrinja.
-3. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
+4. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
    habitual (`data/ocupacion.json` guarda lo observado y el mapa trae las zonas típicas de cada
    compañía), **llenando contacto antes que remotas**. Entre las candidatas gana la que **restringe
    menos posiciones grandes**: cerrar una posición de categoría F pesa ocho veces más que cerrar
    una pequeña. En vuelos nacionales, **Avianca y Wingo van al muelle D** (71–89) y **LATAM al
    muelle C** (11–24).
-4. Los vuelos de carga van a posiciones E; los de **categoría C o menor, a E18–E28**.
+5. Los vuelos de carga van a posiciones E; los de **categoría C o menor, a E18–E28**.
 4. Antes de ocupar una posición se comprueba que admita ese tamaño y que no esté cerrada por otra
    ya asignada, usando las mismas reglas de restricción del mapa.
 

@@ -1224,7 +1224,7 @@ body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
     <div class="lp-t">Aeronaves sobre una posición</div>
     <div id="ocuList"></div>
     <div class="lp-t">Asignación sugerida de llegadas</div>
-    <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28.</small>
+    <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28. Una salida se da por ocupando su posición desde <b>40 min antes</b> de la hora de despegue (tamaño C o menor) o <b>90 min antes</b> (tamaño mayor), y hasta que el tablero la dé como despegada.</small>
     <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
     <div class="ocu-stamp" id="asgSum"></div>
     <div id="asgList"></div>
@@ -4942,6 +4942,26 @@ function catDe(a){
   return 'C';
 }
 const zonaPsn=(z,id)=>FZONES[z]&&FZONES[z].f(id);
+/* una posición se considera ocupada desde 40 min antes de la salida (cat C o menor) o 90 min (cat mayor) */
+const ANTIC_C=40, ANTIC_GRANDE=90;
+function ventanaSalida(b){
+  const m=/^(\d{1,2}):(\d{2})$/.exec((b.hora||'').trim());
+  const fake={vuelo:b.vuelo,cs:b.vuelo};
+  const cat=catDe(fake);
+  const antic=CATS.indexOf(cat)>=CATS.indexOf('D')?ANTIC_GRANDE:ANTIC_C;
+  if(!m)return{cat,antic,ocupando:/abord|cerrad|demor|puerta/i.test(b.estado||''),desdeTxt:'—'};
+  const now=new Date();
+  const std=new Date(now);std.setHours(+m[1],+m[2],0,0);
+  let ms=std.getTime();
+  if(ms-now.getTime()>12*3600e3)ms-=864e5;
+  if(now.getTime()-ms>12*3600e3)ms+=864e5;
+  const desde=ms-antic*60000;
+  const d=new Date(desde);
+  const p2=x=>('0'+x).slice(-2);
+  return{cat,antic,desde,std:ms,ocupando:now.getTime()>=desde,
+    desdeTxt:p2(d.getHours())+':'+p2(d.getMinutes()),
+    faltan:Math.round((ms-now.getTime())/60000)};
+}
 const MUELLE_NAL={AV:'sur',P5:'sur',VB:'sur',LA:'norte'};
 const MUELLE_TXT={sur:'muelle D',norte:'muelle C'};
 function zonasDe(a){
@@ -5011,11 +5031,14 @@ function asignar(){
     const otras=salaCand(b.puerta).filter(x=>x!==id);
     res.push({a,psn:id,cat,origen:'sala',motivo:'sala '+b.puerta+' · posición asumida de la sala'+(otras.length?' (comparte sala con '+otras.join(', ')+')':'')});
   }
-  // salidas en curso con sala conocida: también ocupan posición
+  // salidas que ya ocupan posición: 40 min antes del despegue en categoría C o menor, 90 min en categoría mayor
   for(const b of (OCU.tablero||[])){
-    if(!b.puerta||!/abord|cerrad|demor|puerta/i.test(b.estado||''))continue;
+    if(!b.puerta)continue;
+    if(/despeg|cancel/i.test(b.estado||''))continue;
+    const vw=ventanaSalida(b);
+    if(!vw||!vw.ocupando)continue;
     const fake={vuelo:b.vuelo,cs:b.vuelo,tipo:null,cat:null,operador:null,salida:true,destino:b.destino};
-    const cat=catDe(fake);
+    const cat=vw.cat;
     const cands=salaCand(b.puerta).filter(x=>P[x]&&!taken.has(x)&&!blocked.has(x)&&
       CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max));
     if(!cands.length)continue;
@@ -5023,7 +5046,8 @@ function asignar(){
     const id=cands[0];
     taken.set(id,fake);
     for(const [tg,ef] of computeAffectedFor(id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
-    res.push({a:fake,psn:id,cat,origen:'sala',motivo:'sale a '+(b.destino||'')+' · sala '+b.puerta+' · posición asumida de la sala'});
+    res.push({a:fake,psn:id,cat,origen:'sala',
+      motivo:'sale '+b.hora+' a '+(b.destino||'')+' · sala '+b.puerta+' · ocupa desde '+vw.desdeTxt+' ('+vw.antic+' min antes)'});
   }
   const yaAsig=new Set(res.map(r=>r.a));
   const resto=l.filter(a=>!a.psn&&!yaAsig.has(a)).sort((x,y)=>x.ts-y.ts);
