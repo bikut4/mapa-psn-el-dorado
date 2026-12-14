@@ -1,5 +1,16 @@
 # Historial
 
+## v68
+- Pestaña «⭐ Sugeridas» en el editor de restricciones: posiciones sugeridas por aerolínea, tamaño
+  de avión, modelo o tipo de vuelo (nacional, internacional, puente aéreo, carga), con prioridad
+  Alta, Media o Baja. No restringen nada: solo ordenan la elección.
+- La sugerida de mayor prioridad que esté libre y admita el avión manda sobre el orden de muelles;
+  si está ocupada se pasa a la siguiente, y si ninguna sirve se sigue con los criterios de siempre.
+- Se aplican en los tres repartos: asignación de llegadas, línea del tiempo y banco de salidas. Se
+  guardan con la versión descargada.
+- Botón para cargar un ejemplo con los muelles de hoy (AV y P5 en el D, LA en el C, puente aéreo en
+  las F, internacional en el espigón norte, grandes y carga).
+
 ## v67
 - Banco de pruebas con la operación de un día completo: 446 salidas con su hora, aerolínea, destino,
   sala y la rotación del avión (a qué hora llegó el que sale). Los vuelos que se pudieron leer de
