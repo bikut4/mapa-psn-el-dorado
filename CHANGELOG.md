@@ -1,5 +1,12 @@
 # Historial
 
+## v48
+- La aplicación se divide en dos pestañas: Restricciones (mapa, lista de PSN, filtros, editor de
+  reglas, selección manual) y Ocupación (datos públicos y escenarios de máxima ocupación). La
+  pestaña elegida se recuerda.
+- Todos los sectores del aeropuerto pasan a una sola lista desplegable, en vez de una fila de
+  botones.
+
 ## v47
 - El globo de la posición sale encima de ella, con flecha, y en dos pasos: primero los tamaños que
   admite y después las tres aeronaves de ese tamaño con más operación en el aeropuerto.

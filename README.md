@@ -6,6 +6,18 @@ se abre con doble clic en el computador o en el celular, sin instalar nada.
 
 👉 La aplicación es [`index.html`](index.html).
 
+## Dos pestañas
+
+La aplicación se divide en dos espacios de trabajo, con un conmutador arriba:
+
+- **⚠ Restricciones**: el mapa, la lista de PSN, los filtros y el editor de reglas. Se eligen y se
+  quitan posiciones a mano tocándolas, y se ve qué bloquea cada una.
+- **🛩 Ocupación**: la ocupación tomada de datos públicos (ADS-B, tablero, asignación sugerida,
+  análisis y perfil por hora) junto con los escenarios de máxima ocupación.
+
+Cada pestaña muestra solo sus controles; los sectores del aeropuerto están en una única lista
+desplegable.
+
 ## Qué hace
 
 - **Mapa real** del aeropuerto con las 137 posiciones en sus coordenadas oficiales (AIP), sobre fondo

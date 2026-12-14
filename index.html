@@ -1001,6 +1001,17 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v48: lista de sectores y pestañas ===== */
+.sec-sel{flex:none;border:0;background:#ffffffee;backdrop-filter:blur(6px);color:var(--navy);border-radius:99px;height:40px;padding:0 14px;font-weight:800;font-size:.84rem;box-shadow:0 3px 10px #0f172a1f;max-width:62vw}
+body.dark-mode .sec-sel{background:#111827eb;color:#f1f5f9}
+.modo-row{display:flex;gap:5px;background:#ffffffee;backdrop-filter:blur(6px);border-radius:99px;padding:4px;box-shadow:0 3px 12px #0f172a26}
+.modo-row button{flex:1;border:0;background:transparent;border-radius:99px;padding:9px 6px;font-weight:800;font-size:.82rem;color:#475569;white-space:nowrap}
+.modo-row button.on{background:var(--navy);color:#fff}
+body.dark-mode .modo-row{background:#111827eb}
+body.dark-mode .modo-row button{color:#cbd5e1}
+body.dark-mode .modo-row button.on{background:#38bdf8;color:#0f172a}
+body.hud-off .modo-row{display:none}
+@media (orientation:landscape) and (min-width:560px){.sec-sel{max-width:100%;width:100%}}
 </style>
 </head>
 <body>
@@ -1029,6 +1040,10 @@ body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
 <button class="hud-fab" id="hudFab" aria-label="Mostrar u ocultar los controles" title="Mostrar u ocultar los controles">◉</button>
 <!-- HUD Superior -->
 <div class="hud">
+  <div class="modo-row" id="modoRow">
+    <button data-m="restr" class="on">⚠ Restricciones</button>
+    <button data-m="ocu">🛩 Ocupación</button>
+  </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
@@ -3494,7 +3509,7 @@ const SECTOR_NAMES={espin_norte:'Espigón norte',norte:'Muelle norte',sur:'Espig
 const SECTOR_ORDER=['espin_norte','norte','sur','rem_norte','rem_sur','t2','carga','manto'];
 function zoneBoxOf(key){const z=zrect(key);return z?{x1:z.x,y1:z.y,x2:z.x+z.w,y2:z.y+z.h}:null;}
 const quickRow=$('quickRow'),secChips={};
-function markSector(key){for(const k in secChips)secChips[k].classList.toggle('on',k===key);}
+function markSector(key){const s=$('secSel');if(s)s.value=key||'';}
 function gotoSector(key){
   const b=key==='todo'?null:zoneBoxOf(key);
   if(!b){markSector('todo');return fitAll();}
@@ -3506,12 +3521,13 @@ function gotoSector(key){
   goTo(t,450);markSector(key);
 }
 (function buildSectorUI(){
-  const all=document.createElement('button');all.type='button';all.className='sec-chip on';all.textContent='🗺 Todo el aeropuerto';all.onclick=()=>gotoSector('todo');
-  quickRow.append(all);secChips.todo=all;
-  for(const key of SECTOR_ORDER){
-    const b=document.createElement('button');b.type='button';b.className='sec-chip'+(/^rem/.test(key)||key==='t2'?' rem':'');b.textContent=SECTOR_NAMES[key];b.onclick=()=>gotoSector(key);
-    quickRow.append(b);secChips[key]=b;
-  }
+  const sel=document.createElement('select');sel.className='sec-sel';sel.id='secSel';
+  sel.setAttribute('aria-label','Ir a un sector del aeropuerto');
+  const op=(v,txt)=>{const o=document.createElement('option');o.value=v;o.textContent=txt;sel.append(o);return o;};
+  op('todo','🗺 Todo el aeropuerto');
+  for(const key of SECTOR_ORDER.concat(['recinto']))op(key,SECTOR_NAMES[key]);
+  sel.onchange=()=>{if(sel.value)gotoSector(sel.value);};
+  quickRow.prepend(sel);secChips.todo=sel;
   const pills=$('zonePills'),els={};
   for(const key of SECTOR_ORDER.concat(['recinto'])){
     const b=document.createElement('button');b.type='button';b.className='zpill'+(/^rem/.test(key)||key==='t2'?' rem':key==='carga'?' cargo':'');b.textContent=SECTOR_NAMES[key];b.onclick=()=>gotoSector(key);
@@ -3533,7 +3549,7 @@ function gotoSector(key){
     }
   };
   /* el chip activo se apaga cuando el usuario mueve el mapa a mano */
-  svg.addEventListener('pointerdown',()=>{if(secChips.todo&&!ptrs.size)markSector(null);});
+  svg.addEventListener('pointerdown',()=>{if(!ptrs.size)markSector('');});
 })();
 
 /* Aviso inicial y leyenda solo cuando hace falta */
@@ -3802,15 +3818,26 @@ $('bgDx').onchange=nudge;$('bgDy').onchange=nudge;
 document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset.lay]=c.checked;applyLayers();savePR();});
 /* ===== visibilidad de los controles ===== */
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
+const MODOS={
+  restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','__pop']},
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']}
+};
+let MODO='restr';
+try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
+if(!MODOS[MODO])MODO='restr';
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Botones de sector'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 function applyHud(){
+  const perm=(MODOS[MODO]||MODOS.restr).ver;
+  document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
+  document.body.classList.toggle('modo-ocu',MODO==='ocu');
+  document.body.classList.toggle('modo-restr',MODO==='restr');
   for(const [id] of HUD_ITEMS){
-    const on=HUDV[id]!==false;
+    const on=HUDV[id]!==false&&perm.includes(id);
     if(id==='__pop'){if(!on)hidePop();continue;}
-    if(id==='__sec'){document.querySelectorAll('.sec-chip').forEach(e=>e.style.display=on?'':'none');continue;}
+    if(id==='__sec'){document.querySelectorAll('.sec-chip,.sec-sel').forEach(e=>e.style.display=on?'':'none');continue;}
     if(id==='__leg'){const e=document.querySelector('.legend-strip');if(e)e.style.visibility=on?'':'hidden';continue;}
     const e=$(id);if(e)e.style.display=on?'':'none';
   }
@@ -3828,6 +3855,22 @@ function renderHudList(){
     l.append(c,document.createTextNode(lbl));box.append(l);
   }
 }
+function setModo(m,manual){
+  if(!MODOS[m])return;
+  MODO=m;try{localStorage.setItem('psn_v48_modo',m);}catch(e){}
+  if(m==='restr'){
+    if(typeof openOcuPanel==='function')openOcuPanel(false);
+    occDrawer.classList.remove('open');toggleOcc.classList.remove('active');
+  }else{
+    if(typeof openRules==='function')openRules(false);
+    if(typeof openPsnPanel==='function')openPsnPanel(false);
+    if(typeof closeFE==='function'&&window.__edActive&&window.__edActive())closeFE();
+  }
+  applyHud();
+  if(manual&&m==='ocu'&&typeof openOcuPanel==='function')openOcuPanel(true);
+  if(manual)toast(m==='ocu'?'Pestaña de ocupación: datos reales y escenarios de máxima ocupación.':'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
+}
+document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>setModo(b.dataset.m,true));
 applyHud();renderHudList();
 applyHud();renderHudList();
 $('hudFab').onclick=()=>{
