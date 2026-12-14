@@ -1,5 +1,11 @@
 # Historial
 
+## v44
+- Muelle nacional por aerolínea: Avianca y Wingo en el D, LATAM en el C, tal como operan.
+- Los iconos de restricción ya no quedan tapados: los nodos con aviso se dibujan encima, en orden
+  (seleccionada > cerrada > movimiento > con límite), la insignia se separa del icono y las
+  etiquetas de vuelo se alternan en altura.
+
 ## v43
 - Tabla real sala ↔ PSN de las posiciones de contacto (C1–C9, B1–B8, A1–A14, D1–D15). Sustituye al
   supuesto anterior de que la sala llevaba el mismo número que la posición, que era incorrecto.

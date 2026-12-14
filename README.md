@@ -116,7 +116,8 @@ A partir de los vuelos de la ventana elegida, reparte cada llegada en una posici
    habitual (`data/ocupacion.json` guarda lo observado y el mapa trae las zonas típicas de cada
    compañía), **llenando contacto antes que remotas**. Entre las candidatas gana la que **restringe
    menos posiciones grandes**: cerrar una posición de categoría F pesa ocho veces más que cerrar
-   una pequeña.
+   una pequeña. En vuelos nacionales, **Avianca y Wingo van al muelle D** (71–89) y **LATAM al
+   muelle C** (11–24).
 4. Los vuelos de carga van a posiciones E; los de **categoría C o menor, a E18–E28**.
 4. Antes de ocupar una posición se comprueba que admita ese tamaño y que no esté cerrada por otra
    ya asignada, usando las mismas reglas de restricción del mapa.

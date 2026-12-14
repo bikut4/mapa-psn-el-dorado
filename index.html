@@ -844,7 +844,7 @@ body.dark-mode .focus-bar{background:#1f2937f2}
 .ocu-g span{border-radius:8px;padding:5px 9px;font-weight:800;font-size:.74rem;background:#e0f2fe;color:#075985}
 .ocu-ring{fill:none;stroke:#14b8a6;stroke-width:6;stroke-dasharray:14 8}
 .ocu-dot{fill:#0f172a99;stroke:#fff;stroke-width:3}
-.ocu-lb{font-size:26px;font-weight:800;fill:#0f766e;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:7px}
+.ocu-lb{font-size:22px;font-weight:800;fill:#0f766e;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:7px}
 body.dark-mode .ocu-warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .ocu-row{background:#111827}
 body.dark-mode .ocu-sum i{background:#374151;color:#f3f4f6}
@@ -1224,7 +1224,7 @@ body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
     <div class="lp-t">Aeronaves sobre una posición</div>
     <div id="ocuList"></div>
     <div class="lp-t">Asignación sugerida de llegadas</div>
-    <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su zona habitual, llenando <b>contacto antes que remotas</b>. La carga va a posiciones E.</small>
+    <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28.</small>
     <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
     <div class="ocu-stamp" id="asgSum"></div>
     <div id="asgList"></div>
@@ -2063,7 +2063,7 @@ function buildMap(){
     if(isRem){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.textContent='REM';}
     else if(['G4','G5','G6','G7','G8','G9'].includes(id)){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.setAttribute('fill','#b45309');sl.textContent='SIN TRAB.';}
     else if(id==='G1'){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.setAttribute('fill','#0369a1');sl.textContent='GRE 24H';}
-    const bd=S('g',{class:'badge',transform:`translate(${s/2-2},${-s/2+2})`},g);
+    const bd=S('g',{class:'badge',transform:`translate(${s/2+3},${-s/2-3})`},g);
     S('circle',{r:12},bd);S('text',{},bd);
     nodes[id]={g,ig,s,lb,bd,isRem};placeNode(id);
   }
@@ -2151,6 +2151,18 @@ function getSelectedRestrictionMap(){
   return resMap;
 }
 
+const Z_PRI=[['has-cat',2],['limited',3],['move',4],['blocked',5],['sel',6]];
+function ordenarNodos(){
+  const ord=[];
+  for(const id of IDS){
+    const n=nodes[id];if(!n||n.g.style.display==='none')continue;
+    const cl=' '+(n.g.getAttribute('class')||'')+' ';
+    let p=0;for(const [k,v] of Z_PRI)if(cl.includes(' '+k+' ')||cl.includes(k))p=Math.max(p,v);
+    if(p)ord.push([p,id]);
+  }
+  ord.sort((a,b)=>a[0]-b[0]);
+  for(const [,id] of ord)nodesG.append(nodes[id].g);
+}
 function renderMap(){
   const allAff=computeAllAffected();
   linesG.replaceChildren();
@@ -2232,6 +2244,7 @@ function renderMap(){
   }
   for(const id of state.selected)if(nodes[id])nodesG.append(nodes[id].g);
   for(const [t] of allAff)if(nodes[t])nodesG.append(nodes[t].g);
+  ordenarNodos();
 }
 
 /* Barra superior de selección múltiple */
@@ -3127,8 +3140,8 @@ const FZONES={
 };
 const BOG_AIRLINES=[
   // Pasajeros ordenadas por volumen de operación en El Dorado (BOG)
-  {code:'AV',name:'Avianca (Nal / Intl)',type:'pax',models:['320','32N','319','321','32Q','788','789','332'],zones:['norte','inter','sur']},
-  {code:'LA',name:'LATAM Airlines (Colombia / Intl)',type:'pax',models:['320','32N','319','321','763','788','789'],zones:['sur','inter','norte']},
+  {code:'AV',name:'Avianca (Nal / Intl)',type:'pax',models:['320','32N','319','321','32Q','788','789','332'],zones:['sur','inter','norte']},
+  {code:'LA',name:'LATAM Airlines (Colombia / Intl)',type:'pax',models:['320','32N','319','321','763','788','789'],zones:['norte','inter','sur']},
   {code:'JA',name:'JetSMART (Colombia / Chile / Perú)',type:'pax',models:['320','32N','321','32Q'],zones:['sur','inter']},
   {code:'9R',name:'SATENA',type:'pax',models:['AT4','AT7','E90','E70'],zones:['puente','sur']},
   {code:'P5',name:'Wingo',type:'pax',models:['73H','73G'],zones:['sur','inter']},
@@ -4681,7 +4694,8 @@ function paintAsg(g){
     vistos.add(r.psn);
     const c=ASG_COL[r.origen]||'#a16207';
     S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring',style:'stroke:'+c},g);
-    const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb',style:'fill:'+c},g);
+    const alt=(vistos.size%2)?18:0;
+    const tt=S('text',{x:p.x,y:p.y-(n.s/2+38+alt),class:'ocu-lb',style:'fill:'+c},g);
     tt.textContent=(r.a.vuelo||r.a.cs||'');
   }
 }
@@ -4928,13 +4942,19 @@ function catDe(a){
   return 'C';
 }
 const zonaPsn=(z,id)=>FZONES[z]&&FZONES[z].f(id);
+const MUELLE_NAL={AV:'sur',P5:'sur',VB:'sur',LA:'norte'};
+const MUELLE_TXT={sur:'muelle D',norte:'muelle C'};
 function zonasDe(a){
   const c=codeOf(a),al=c&&AL[c];
   if(esCarga(a))return ['carga'];
   const z=[];
+  const mn=c&&MUELLE_NAL[c];
   if(a.zona==='t2')z.push('puente');
   else if(a.zona==='internacional')z.push('inter');
-  else if(a.zona==='nacional')z.push('sur','norte');
+  else if(a.zona==='nacional'){
+    if(mn)z.push(mn,mn==='sur'?'norte':'sur');
+    else z.push('sur','norte');
+  }else if(mn)z.push(mn);
   if(al&&al.zones)for(const q of al.zones)if(!z.includes(q))z.push(q);
   if(!z.length)z.push('sur','norte','inter');
   return z;
@@ -5041,8 +5061,11 @@ function asignar(){
     taken.set(best.id,a);
     for(const [tg,ef] of computeAffectedFor(best.id,null,cat))if(ef.kind==='blocked')blocked.add(tg);
     const cont=isContactPos(best.id);
+    const mnz=cod&&MUELLE_NAL[cod];
+    const zTxt=best.chica?'carga pequeña (E18–E28)':
+      ((mnz&&mnz===best.z&&MUELLE_TXT[best.z])?(cod+' opera en '+MUELLE_TXT[best.z]):(FZONES[best.z]?FZONES[best.z].t:best.z));
     res.push({a,psn:best.id,cat,carga,origen:'criterio',
-      motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+(best.chica?'carga pequeña (E18–E28)':(FZONES[best.z]?FZONES[best.z].t:best.z))+' · '+(cont?'contacto':'remota')});
+      motivo:(best.pref?'ya vista con esta aerolínea · ':'')+(carga?'carga · ':'')+zTxt+' · '+(cont?'contacto':'remota')});
   }
   return res;
 }
