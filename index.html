@@ -852,6 +852,11 @@ body.dark-mode .ocu-sum i.on{background:#134e4a;color:#99f6e4}
 body.dark-mode .ocu-g span{background:#1d3a4d;color:#bae6fd}
 body.dark-mode .ocu-stamp,body.dark-mode .ocu-row .oc-t small{color:#9ca3af}
 body.dark-mode .ocu-lb{fill:#5eead4;stroke:#0b1120}
+.ocu-act{margin-top:10px}
+.ocu-act button{background:#0d9488}
+.ocu-act button.off{background:#eef2f6;color:#334155}
+body.dark-mode .ocu-act button{background:#0f766e;color:#fff}
+body.dark-mode .ocu-act button.off{background:#374151;color:#f3f4f6}
 </style>
 </head>
 <body>
@@ -1098,6 +1103,8 @@ body.dark-mode .ocu-lb{fill:#5eead4;stroke:#0b1120}
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
     <div class="ocu-sum" id="ocuSum"></div>
+    <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
+    <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí. Como el tablero no dice el modelo, se calcula con el avión más grande que admite cada posición.</small>
     <div class="lp-t">Aeronaves sobre una posición</div>
     <div id="ocuList"></div>
     <div class="lp-t">En movimiento (rodaje)</div>
@@ -4462,7 +4469,7 @@ function renderPsnList(keepFocusInput){
   if(!total)box.innerHTML='<div class="empty-box">No hay posiciones para esa búsqueda.</div>';
   if(keepFocusInput){const i=$('psnQ');if(i&&document.activeElement!==i)i.focus();}
 }
-const _sync33=window.__v28Sync;window.__v28Sync=function(){if(_sync33)_sync33();if(focusId&&!state.selected.includes(focusId))clearFocus(true);};
+const _sync33=window.__v28Sync;window.__v28Sync=function(){if(_sync33)_sync33();if(focusId&&!state.selected.includes(focusId))clearFocus(true);if($('ocuPanel').classList.contains('open')&&typeof ocuAllSelected==='function'){const b=$('ocuAll'),on=ocuAllSelected(),n=ocuIds().length;b.textContent=on?'✕ Quitar las '+n+' del mapa':'📍 Poner las '+n+' en el mapa';b.classList.toggle('off',on);}};
 
 
 /* ===================== v35: OCUPACIÓN ESTIMADA (datos públicos) ===================== */
@@ -4494,6 +4501,11 @@ function renderOcu(){
   const m=ocuByPsn(),mov=(OCU.aeronaves||[]).filter(a=>a.estado==='rodando'||a.estado==='fuera');
   const gates=Object.entries(OCU.uso_muelle||{});
   $('ocuSum').innerHTML=`<i class="on"><b>${m.size}</b>posiciones con avión</i><i><b>${mov.length}</b>en movimiento</i><i><b>${(OCU.tablero||[]).length}</b>vuelos leídos</i>`;
+  const on=ocuAllSelected(),nIds=ocuIds().length;
+  const bAll=$('ocuAll');
+  bAll.textContent=on?'✕ Quitar las '+nIds+' del mapa':'📍 Poner las '+nIds+' en el mapa';
+  bAll.classList.toggle('off',on);
+  bAll.disabled=!nIds;
   const L1=$('ocuList');L1.replaceChildren();
   if(!m.size)L1.innerHTML='<div class="empty-box">Ninguna aeronave coincide con una posición.</div>';
   for(const [pid,a] of [...m].sort((x,y)=>x[0].localeCompare(y[0],undefined,{numeric:true}))){
@@ -4522,6 +4534,23 @@ function renderOcu(){
     (pares.length?'<br>Pares puerta↔PSN confirmados al cruzar las dos fuentes: '+pares.map(([g,p])=>`<b>${esc(g)} = PSN ${esc(p)}</b>`).join(', ')+'.':'')+
     '<br>Las aeronaves sin transpondedor encendido no aparecen, así que el conteo es un mínimo.';
 }
+function ocuIds(){return [...ocuByPsn().keys()].filter(id=>P[id]);}
+function ocuAllSelected(){const ids=ocuIds();return ids.length>0&&ids.every(id=>state.selected.includes(id))&&state.selected.length===ids.length;}
+function ocuPutAll(){
+  const ids=ocuIds();
+  if(!ids.length){toast('Ahora mismo no hay aeronaves sobre una posición.',true);return;}
+  if(typeof clearFocus==='function')clearFocus(true);
+  state.activeScenario=null;state.scenarioAssign={};
+  $('toggleOcc').classList.remove('occ-on');
+  state.selected=ids.slice();state.psn=ids[0];state.model=null;state.cat=null;
+  openOcuPanel(false);setDockVisible(true);setTab('res',false);render();
+  goTo(camBox(boxOf(ids),120),460);
+  const aff=computeAllAffected();
+  let nb=0,nl=0;for(const [,i] of aff)i.kind==='blocked'?nb++:nl++;
+  toast(ids.length+' posiciones en el mapa · '+(nb?nb+' vecinas se cierran':'ninguna vecina se cierra')+(nl?' · '+nl+' con límite':''));
+}
+function ocuClearAll(){state.selected=[];state.psn=null;setOpen(false);render();renderOcu();}
+$('ocuAll').onclick=()=>{ocuAllSelected()?ocuClearAll():ocuPutAll();};
 function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';LAY.ocu=true;applyLayers();renderOcu();render();}

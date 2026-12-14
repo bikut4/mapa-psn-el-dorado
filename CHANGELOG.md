@@ -1,5 +1,9 @@
 # Historial
 
+## v36
+- Botón en «Ocupación» para poner de una vez todas las posiciones con avión en el mapa y ver las
+  restricciones que generan entre sí, en lugar de revisarlas una por una. El mismo botón las quita.
+
 ## v35
 - Módulo «Ocupación estimada»: aeronaves en tierra por ADS-B (OpenSky) asignadas a la PSN más
   cercana, vuelos y puertas del tablero público de OPAIN, y resumen por muelle.
