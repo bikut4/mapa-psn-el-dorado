@@ -1,5 +1,11 @@
 # Historial
 
+## v56
+- El selector de sectores admite varios a la vez: se abre con casillas (cada una con cuántas
+  posiciones tiene), el mapa deja a la vista la suma de los elegidos y los encuadra juntos.
+- El botón muestra el sector cuando hay uno solo y «N sectores» cuando hay varios; «Todo el
+  aeropuerto» los quita todos.
+
 ## v55
 - Arreglado: la capa de ocupación (anillos, línea del tiempo y aviones) no se veía en el modo
   esquema porque colgaba del grupo del mapa real. Ahora es independiente y funciona en los dos modos.
