@@ -1,5 +1,15 @@
 # Historial
 
+## v58
+- Siluetas por tipo de aeronave: narrowbody, widebody, cuatrimotor, turbohélice, regional (motores
+  en la cola), ejecutivo y avioneta. El icono cambia solo cuando se sabe qué avión hay: el que se
+  elige en la tarjeta, el de la ocupación, el de la asignación o el de la línea del tiempo.
+- Tamaños a escala real sobre el mapa: cada icono mide su envergadura en metros (A320 35,8 m,
+  B787 60,1 m, B747 64,4 m, ATR 72 27 m…). Sin avión conocido se dibuja el tamaño más corriente de
+  esa posición, para que el mapa se parezca a lo que se ve en el satélite.
+- En el editor de posiciones, control «✈ Tamaño» para escalar las aeronaves de las posiciones
+  elegidas entre 40 % y 220 %, con botón para volver al tamaño real. Se guarda con la versión.
+
 ## v57
 - La zona de carga del esquema se reorganiza como la plataforma real: E15, E16, E17, E19 y E20 en
   la fila de arriba; E18 bajo E19; E21 y E22 en la columna de la derecha, y la fila de abajo de

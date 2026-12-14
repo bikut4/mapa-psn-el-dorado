@@ -663,6 +663,11 @@ body.mv-on .dock-fab,body.mv-on .hint,body.mv-on .scale-bar,body.mv-on .sheet{di
 .mv-side{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mv-rot{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .mv-rot button{border:0;border-radius:10px;background:#eef2f6;padding:10px 4px;font-weight:800;font-size:.78rem;color:#0f172a}
+.mv-size{align-items:center}
+.mv-size label{flex:1;display:flex;align-items:center;gap:8px;font-weight:800;font-size:.76rem}
+.mv-size input[type=range]{flex:1;accent-color:#38bdf8;min-width:80px}
+.mv-size b{width:48px;text-align:right;font-variant-numeric:tabular-nums;font-size:.76rem}
+.mv-size button{flex:none;width:34px}
 .mv-extra{display:none;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0}
 .mv-panel.more .mv-extra{display:block}
 .mv-ll{display:flex;gap:6px;align-items:flex-end;margin-bottom:8px}
@@ -1186,6 +1191,45 @@ body.hud-off .modo-row{display:none}
     <symbol id="pl" viewBox="0 0 24 24">
       <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
     </symbol>
+    <!-- v58: siluetas por tipo de aeronave -->
+    <symbol id="pl-narrow" viewBox="0 0 24 24">
+      <path d="M12 2.2c1 0 1.5 1.1 1.5 2.4v15.1l3 2v1.4L12 21.6l-4.5 1.5v-1.4l3-2V4.6c0-1.3.5-2.4 1.5-2.4z"/>
+      <path d="M12 8.2 22.4 15v2L12 13.6 1.6 17v-2z"/>
+      <ellipse cx="7.3" cy="11.6" rx="1.05" ry="1.85"/><ellipse cx="16.7" cy="11.6" rx="1.05" ry="1.85"/>
+    </symbol>
+    <symbol id="pl-wide" viewBox="0 0 24 24">
+      <path d="M12 1.6c1.3 0 2 1.25 2 2.8v15.2l3.5 2.2v1.5L12 21.6l-5.5 1.6v-1.5l3.5-2.2V4.4c0-1.55.7-2.8 2-2.8z"/>
+      <path d="M12 7.4 23.2 15.4v2.4L12 13.8.8 17.8v-2.4z"/>
+      <ellipse cx="6.5" cy="11.1" rx="1.55" ry="2.45"/><ellipse cx="17.5" cy="11.1" rx="1.55" ry="2.45"/>
+    </symbol>
+    <symbol id="pl-quad" viewBox="0 0 24 24">
+      <path d="M12 1.4c1.4 0 2.1 1.3 2.1 2.9v15.3l3.7 2.3v1.5L12 21.7l-5.8 1.7v-1.5l3.7-2.3V4.3c0-1.6.7-2.9 2.1-2.9z"/>
+      <path d="M12 7 23.6 15.5v2.5L12 13.9.4 17.9v-2.5z"/>
+      <ellipse cx="8.2" cy="11.8" rx="1.3" ry="2.1"/><ellipse cx="4.5" cy="14.1" rx="1.3" ry="2.1"/>
+      <ellipse cx="15.8" cy="11.8" rx="1.3" ry="2.1"/><ellipse cx="19.5" cy="14.1" rx="1.3" ry="2.1"/>
+    </symbol>
+    <symbol id="pl-turbo" viewBox="0 0 24 24">
+      <path d="M12 2.6c.95 0 1.45 1 1.45 2.2v14.6l2.9 1.9v1.3L12 21.2l-4.35 1.4v-1.3l2.9-1.9V4.8c0-1.2.5-2.2 1.45-2.2z"/>
+      <path d="M1.8 10.6h20.4v2.3H1.8z"/>
+      <rect x="6.05" y="7" width="2" height="6.2" rx=".95"/><rect x="15.95" y="7" width="2" height="6.2" rx=".95"/>
+      <rect x="3.4" y="6.5" width="7.3" height="1.2" rx=".6"/><rect x="13.3" y="6.5" width="7.3" height="1.2" rx=".6"/>
+    </symbol>
+    <symbol id="pl-regional" viewBox="0 0 24 24">
+      <path d="M12 2.4c.9 0 1.35 1 1.35 2.2v14.8l2.8 1.9v1.3L12 21.3l-4.15 1.3v-1.3l2.8-1.9V4.6c0-1.2.45-2.2 1.35-2.2z"/>
+      <path d="M12 9.4 21.6 15.6v2L12 14.5 2.4 17.6v-2z"/>
+      <ellipse cx="9" cy="18.1" rx="1.35" ry="2"/><ellipse cx="15" cy="18.1" rx="1.35" ry="2"/>
+    </symbol>
+    <symbol id="pl-biz" viewBox="0 0 24 24">
+      <path d="M12 3.4c.8 0 1.2.9 1.2 2v13.9l2.5 1.7v1.2L12 21l-3.7 1.2v-1.2l2.5-1.7V5.4c0-1.1.4-2 1.2-2z"/>
+      <path d="M12 11.4 20.4 16.6v1.8L12 15.7 3.6 18.4v-1.8z"/>
+      <ellipse cx="9.5" cy="17.9" rx="1.15" ry="1.7"/><ellipse cx="14.5" cy="17.9" rx="1.15" ry="1.7"/>
+    </symbol>
+    <symbol id="pl-light" viewBox="0 0 24 24">
+      <path d="M12 3.2c.8 0 1.25.9 1.25 2v14.2l2.6 1.8v1.2L12 21.1l-3.85 1.3v-1.2l2.6-1.8V5.2c0-1.1.45-2 1.25-2z"/>
+      <path d="M2.6 11.1h18.8v2H2.6z"/>
+      <rect x="8.2" y="1.8" width="7.6" height="1.35" rx=".67"/>
+      <path d="M12 17.4 16.2 19.6v1.2L12 19.4l-4.2 1.4v-1.2z"/>
+    </symbol>
     <marker id="arrow-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed"/>
     </marker>
@@ -1401,6 +1445,7 @@ body.hud-off .modo-row{display:none}
   <div class="mv-extra" id="mvExtra">
     <div class="mv-ll" id="mvLL"><label>Latitud<input type="number" step="0.000001" id="mvLat"></label><label>Longitud<input type="number" step="0.000001" id="mvLon"></label><button id="mvApply">Aplicar</button></div>
     <div class="mv-row"><select id="mvSector"><option value="">Elegir todo un sector…</option></select><button id="mvClear">Limpiar elección</button></div>
+    <div class="mv-row mv-size"><label>✈ Tamaño <input type="range" id="mvSize" min="40" max="220" step="5" value="100"></label><b id="mvSizeV">100 %</b><button id="mvSizeR">↺</button></div>
     <div class="mv-row"><button id="mvUndo">↶ Deshacer</button><button id="mvReset">Restablecer elegidas</button><button id="mvResetAll" class="danger">Restablecer todas</button></div>
   </div>
   <button class="mv-save" id="mvSave">💾 Guardar y descargar mi versión</button>
@@ -1693,6 +1738,42 @@ const SCENARIOS=[{"id":"max_total","name":"Capacidad Máxima Absoluta","badge":"
 
 const $=id=>document.getElementById(id),P=DATA.positions,RULES=DATA.rules,IDS=Object.keys(P),CATS=['B','C','D','E','F'];
 const SIZE={B:32,C:40,D:48,E:56,F:66};
+/* v58: silueta y envergadura por tipo de aeronave */
+const ICONOS=[
+  [/^(74[0-9A-Z]|388|34[2-6]|IL[678]|C17)/,'pl-quad'],
+  [/^(76[0-9XY]|77[0-9FWX]|78[0-9]|79|33[0-9X]|35[0-9]|M1F|30[0-9])/,'pl-wide'],
+  [/^(AT[0-9R]|DH[0-9T]|SWM|SF3|F50|J3[12]|J41|BE[0-9HT]|C90|CN[0-9C]|Y12|L4T|PA[0-9]|DC3|AN[FT]|A26|A32|A4[FN]|A58|T20|B[24]0|C1[37]|C2[67]|D[12]Y?|D20|D38|K3[25]|MI8|ACT|ABY|I93|GR[2S])/,'pl-turbo'],
+  [/^(H25|LJ[0-9]|L[356][0-9]|CJ[0-9]|CC[JX]|GJ5|WWP|DF7|CNJ|E55|BET)/,'pl-biz'],
+  [/^(100|CR[0-9]|E[0-9][0-9]|EM[0-9P]|ER[0-9]|FRJ|M8[23]|72[0-9FW]|D8T|70M)/,'pl-regional']
+];
+const ICO_CAT={B:'pl-turbo',C:'pl-narrow',D:'pl-wide',E:'pl-wide',F:'pl-quad'};
+var PSZ={};   /* escala propia de cada posición, se enlaza con POS.sz al cargarse */
+/* categoría más corriente de una posición: C, o su máximo si no llega a C */
+function catTipica(id){const p=P[id];if(!p)return 'C';return CATS.indexOf(p.max)<CATS.indexOf('C')?p.max:'C';}
+function iconDe(modelo,cat){
+  if(modelo){
+    if(/^(CN1|CN2|C90|BE[0-9]|PA[0-9]|Y12|DC3|SWM)/.test(modelo))return 'pl-light';
+    for(const [re,ic] of ICONOS)if(re.test(modelo))return ic;
+    return 'pl-narrow';
+  }
+  return ICO_CAT[cat]||'pl-narrow';
+}
+/* envergadura en metros */
+const ENVERG={'318':34.1,'319':34.1,'31N':35.8,'320':35.8,'321':35.8,'32N':35.8,'32Q':35.8,'32A':35.8,'32B':35.8,'32C':35.8,'32D':35.8,
+ '732':28.4,'733':28.9,'734':28.9,'735':28.9,'73C':28.9,'73F':28.9,'73G':34.3,'73H':34.3,'73W':34.3,'73Y':34.3,'7M8':35.9,'7M9':35.9,
+ '752':38.0,'75F':38.0,'762':47.6,'763':47.6,'764':51.9,'76X':47.6,'76Y':47.6,'772':60.9,'77W':64.8,'77F':64.8,'77X':64.8,
+ '781':60.1,'788':60.1,'789':60.1,'332':60.3,'333':60.3,'33X':60.3,'342':60.3,'343':60.3,'345':63.5,'346':63.5,'351':64.8,'359':64.8,'388':79.8,
+ '744':64.4,'74H':68.4,'74N':68.4,'74U':64.4,'74Y':64.4,'M1F':51.7,'722':32.9,'72F':32.9,'72W':32.9,'M82':32.9,'M83':32.9,
+ 'AT4':24.6,'AT5':24.6,'AT6':27.0,'AT7':27.1,'ATR':27.1,'DH2':19.8,'DH3':25.9,'DH4':28.4,'DH6':19.8,'DH7':28.4,'DHT':28.4,
+ 'E70':26.0,'E90':28.7,'EM2':20.0,'ER3':20.0,'ER4':20.0,'CR7':23.2,'CR19':21.2,'100':28.1,'CS2':35.1,'70M':28.1,
+ 'CN1':15.9,'CN2':15.9,'BE1':17.6,'BE2':17.6,'C90':15.3,'H25':16.6,'LJ4':13.3,'DC3':29.0,'SWM':14.1,'C17':51.8,'IL7':50.5};
+const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
+const ENV_FAC=1.14;   /* la silueta no llena todo el recuadro */
+function envergDe(modelo,cat){
+  if(modelo&&ENVERG[modelo])return ENVERG[modelo];
+  if(modelo){const c=catOf(modelo);if(c&&ENV_CAT[c])return ENV_CAT[c];}
+  return ENV_CAT[cat]||35.8;
+}
 const CAT_INFO={
   B:{name:'Cat. B (Pequeño)',span:'< 24 m'},
   C:{name:'Cat. C (Mediano)',span:'24–36 m'},
@@ -2333,7 +2414,7 @@ function buildMap(){
     S('circle',{class:'ring',r:s/2+15},g);
     S('circle',{class:'hit',r:s/2+14},g);
     const ig=S('g',{class:'rot'},g);
-    S('use',{href:'#pl',class:'ic',x:-s/2,y:-s/2,width:s,height:s},ig);
+    S('use',{href:'#'+iconDe(null,catTipica(id)),class:'ic',x:-s/2,y:-s/2,width:s,height:s},ig);
     const lb=S('text',{class:'lb',y:s/2+17},g);lb.textContent=id;
     if(isRem){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.textContent='REM';}
     else if(['G4','G5','G6','G7','G8','G9'].includes(id)){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.setAttribute('fill','#b45309');sl.textContent='SIN TRAB.';}
@@ -2344,6 +2425,26 @@ function buildMap(){
     S('circle',{r:11},fb);const ft=S('text',{},fb);ft.textContent='✓';
     nodes[id]={g,ig,s,lb,bd,fb,isRem,isCon};placeNode(id);
   }
+}
+/* v58: tamaño del icono, a escala real sobre el mapa */
+function tamNodo(id,modelo){
+  const p=P[id];if(!p)return 40;
+  const f=PSZ[id]||1;
+  /* sin avión conocido se dibuja el tamaño más corriente de esa posición (C, o B si no admite más) */
+  if(window.__geoOn)return envergDe(modelo,modelo?p.max:catTipica(id))*SC*ENV_FAC*f;
+  const base=SIZE[modelo?(catOf(modelo)||p.max):p.max]||42;
+  return base*f;
+}
+function sizeNode(id,s){
+  const n=nodes[id];if(!n||!isFinite(s)||s<=4)return;
+  n.s=s;const g=n.g;
+  const at=(sel,a,v)=>{const e=g.querySelector(sel);if(e)e.setAttribute(a,v);};
+  at('.halo','r',s/2+17);at('.ring','r',s/2+15);at('.hit','r',s/2+14);at('.mvring','r',s/2+22);
+  const u=g.querySelector('use.ic');
+  if(u){u.setAttribute('x',-s/2);u.setAttribute('y',-s/2);u.setAttribute('width',s);u.setAttribute('height',s);}
+  at('text.lb','y',s/2+17);at('text.sublb','y',s/2+29);
+  const bd=g.querySelector('g.badge');if(bd)bd.setAttribute('transform','translate('+(s/2+3)+','+(-s/2-3)+')');
+  const fb=g.querySelector('g.fitb');if(fb)fb.setAttribute('transform','translate('+(-s/2-3)+','+(-s/2-3)+')');
 }
 function placeNode(id){const n=nodes[id],p=L[id];n.g.setAttribute('transform',`translate(${p.x},${p.y})`);n.ig.setAttribute('transform',`rotate(${p.rot})`);}
 
@@ -2492,6 +2593,13 @@ function renderMap(){
     }
   }
   const selResMap=getSelectedRestrictionMap();
+  /* v58: qué aeronave hay en cada posición, si se sabe */
+  const modMap=new Map();
+  try{
+    if(typeof LIN!=='undefined'&&LIN.on){for(const [pid,s] of linEn(LIN.i))if(s.modelo)modMap.set(pid,s.modelo);}
+    else if(typeof ocuByPsn==='function'&&LAY.ocu&&OCU){for(const [pid,a] of ocuByPsn())if(a.modelo)modMap.set(pid,a.modelo);}
+    if(typeof ASG!=='undefined'&&ASG)for(const r of ASG)if(r.psn&&r.a&&r.a.modelo)modMap.set(r.psn,r.a.modelo);
+  }catch(e){}
   for(const id in nodes){
     const n=nodes[id],af=allAff.get(id),isSel=state.selected.includes(id),scCat=state.scenarioAssign[id];
     const remNow=isRemotePos(id);
@@ -2509,6 +2617,12 @@ function renderMap(){
     const conNow=isContactPos(id);
     const cabe=(state.model||state.cat)&&!isSel&&!af&&fits(id)===true;
     n.g.setAttribute('class','pos'+(remNow?' is-rem':'')+(conNow?' is-con':'')+(cabe?' cabe':'')+' '+c+(was?' flash':''));
+    const mod=modMap.get(id)||(isSel&&state.model?state.model:null);
+    const ico=iconDe(mod,scCat||(isSel&&state.cat)||catTipica(id));
+    const u=n.g.querySelector('use.ic');
+    if(u&&u.getAttribute('href')!=='#'+ico)u.setAttribute('href','#'+ico);
+    const sz=tamNodo(id,mod);
+    if(Math.abs(sz-n.s)>0.5)sizeNode(id,sz);
     const bTxt=n.bd.querySelector('text');
     if(isSel&&hasSelRes)bTxt.textContent='!';
     else if(isSel&&scCat)bTxt.textContent=scCat;
@@ -4119,7 +4233,7 @@ function setGeo(on,opt={}){
   document.body.classList.toggle('geo-mode',on);
   $('geo').style.display=on?'':'none';
   $('zones').style.display=on?'none':'';
-  for(const id of IDS)if(nodes[id]&&L[id])placeNode(id);
+  for(const id of IDS)if(nodes[id]&&L[id]){sizeNode(id,tamNodo(id,null));placeNode(id);}
   kMin=Math.min(vw()/W,(vh()-120)/H)*.8;
   const g=$('toggleGeo');g.classList.toggle('active',on);g.setAttribute('aria-pressed',on);
   g.querySelector('.plbl').textContent=on?'Mapa real':'Esquema';g.firstElementChild.textContent=on?'🛰':'▦';
@@ -4383,8 +4497,9 @@ $('reReset').onclick=()=>{
 const toast=(m,bad)=>{const e=$('toast');e.textContent=m;e.classList.toggle('bad',!!bad);e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200);};
 const GEO0=JSON.parse(JSON.stringify(GEO.pos)),ESQ0=baseLayout();
 const POSK='psn_v30_pos';
-let POS={geo:{},esq:{}};
-try{const s=JSON.parse(localStorage.getItem(POSK)||'{}');if(s.geo)POS.geo=s.geo;if(s.esq)POS.esq=s.esq;}catch(e){}
+let POS={geo:{},esq:{},sz:{}};
+try{const s=JSON.parse(localStorage.getItem(POSK)||'{}');if(s.geo)POS.geo=s.geo;if(s.esq)POS.esq=s.esq;if(s.sz)POS.sz=s.sz;}catch(e){}
+POS.sz=POS.sz||{};PSZ=POS.sz;
 for(const id in POS.geo)if(GEO.pos[id])Object.assign(GEO.pos[id],POS.geo[id]);
 for(const id in POS.esq)if(L[id])Object.assign(L[id],POS.esq[id]);
 const savePos=()=>{try{localStorage.setItem(POSK,JSON.stringify(POS));__touch();}catch(e){}};
@@ -4394,8 +4509,32 @@ for(const id of IDS){if(!nodes[id])continue;S('circle',{class:'mvring',r:nodes[i
 function paintSel(){for(const id of IDS)if(nodes[id])nodes[id].g.classList.toggle('mv-sel',mv.on&&mv.sel.has(id));}
 const _sync30=window.__v28Sync;window.__v28Sync=function(){if(_sync30)_sync30();paintSel();};
 const snapOf=ids=>{const o={};for(const i of ids)o[i]={x:L[i].x,y:L[i].y,rot:L[i].rot};return o;};
+setTimeout(()=>{
+  const r=$('mvSize');if(!r)return;
+  r.oninput=()=>{$('mvSizeV').textContent=r.value+' %';};
+  r.onchange=()=>mvSizeAplica(+r.value);
+  const rb=$('mvSizeR');if(rb)rb.onclick=()=>{const q=$('mvSize');q.value=100;mvSizeAplica(100);};
+},0);
+/* v58: escala de las aeronaves elegidas */
+function mvSizeLee(){
+  const ids=[...mv.sel];
+  const f=ids.length?((POS.sz&&POS.sz[ids[0]])||1):1;
+  const v=Math.round(f*100);
+  const r=$('mvSize');if(r)r.value=Math.max(40,Math.min(220,v));
+  const b=$('mvSizeV');if(b)b.textContent=v+' %';
+}
+function mvSizeAplica(v){
+  const ids=[...mv.sel];
+  if(!ids.length){toast('Elige primero una o varias posiciones.',true);mvSizeLee();return;}
+  POS.sz=POS.sz||{};
+  for(const id of ids){if(v===100)delete POS.sz[id];else POS.sz[id]=v/100;}
+  $('mvSizeV').textContent=v+' %';
+  for(const id of ids)if(nodes[id])sizeNode(id,tamNodo(id,null));
+  savePos();render();
+}
 function mvInfo(){
   const n=mv.sel.size;$('mvCount').textContent=n+(n===1?' elegida':' elegidas')+(n&&n<=4?': '+[...mv.sel].join(', '):'');
+  mvSizeLee();
   $('mvLL').style.display=(window.__geoOn&&n===1)?'':'none';
   if(window.__geoOn&&n===1){const i=[...mv.sel][0],ll=w2ll(L[i].x,L[i].y);$('mvLat').value=ll.lat.toFixed(6);$('mvLon').value=ll.lon.toFixed(6);}
   $('mvUndo').disabled=!mv.undo.length;
@@ -5943,7 +6082,7 @@ function linIr(i){
     '<i class="ro"><b>'+blq.size+'</b>cerradas</i><i class="ve"><b>'+Math.max(0,tot-oc.size-blq.size)+'</b>libres</i>'+
     '<i><b>'+Math.round((oc.size+blq.size)/tot*100)+'%</b>del aeropuerto</i>';
   linMarcaStrip();
-  paintOcu();
+  renderMap();
   renderLinUso();
 }
 /* tocar una posición ocupada cuenta su vuelo y por qué quedó ahí */
@@ -6032,7 +6171,7 @@ function linAbrir(on,quieto){
       toast('Línea del tiempo: mueve la barra o usa ◀ ▶ para ver cómo cambia la ocupación.');
     }
   }else{
-    linPlay(false);LIN.pos0=LIN.i;linDock();paintOcu();renderLinUso();
+    linPlay(false);LIN.pos0=LIN.i;linDock();renderMap();renderLinUso();
   }
 }
 function renderLinUso(){
