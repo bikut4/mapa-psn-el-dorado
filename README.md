@@ -1,0 +1,71 @@
+# Mapa de posiciones (PSN) · Aeropuerto El Dorado (SKBO)
+
+Herramienta de consulta de **restricciones entre posiciones de estacionamiento de aeronaves** del
+Aeropuerto Internacional El Dorado, Bogotá. Es un **único archivo HTML** que funciona sin conexión:
+se abre con doble clic en el computador o en el celular, sin instalar nada.
+
+👉 La aplicación es [`index.html`](index.html).
+
+## Qué hace
+
+- **Mapa real** del aeropuerto con las 137 posiciones en sus coordenadas oficiales (AIP), sobre fondo
+  satelital o de calles, con pistas, calles de rodaje y edificios.
+- **Restricciones**: al tocar una posición muestra qué posiciones vecinas quedan cerradas o con
+  límite de tamaño, en lenguaje claro.
+- **Lista de PSN**: lista por sector; al elegir una, el mapa deja a la vista solo esa y las que
+  restringe.
+- **Mi avión**: eliges tamaño (B–F) o modelo y el resultado se recalcula.
+- **Sala y datos**: sala de embarque asociada, si es remota, tipo de vuelo, tamaños admitidos.
+- **Máx. ocupación**: escenarios de capacidad máxima.
+- **Filtros** por aerolínea, sector, tipo de posición y aeronave.
+- **Editores**: restricciones (reglas y límites por posición), ubicación de las posiciones, y
+  calles de rodaje y edificios.
+- **Guardar y descargar**: genera una copia del HTML con todos tus cambios incrustados, para
+  pasarla a otro dispositivo o compartirla.
+- Modo claro y oscuro.
+
+## Cómo se guardan los cambios
+
+Lo que editas se guarda en el navegador donde lo abres. El botón 💾 descarga un HTML nuevo con tus
+cambios dentro; al abrirlo en otro dispositivo, esos cambios viajan con el archivo. Si el
+dispositivo tiene cambios más nuevos, el mapa avisa y te deja elegir cuál versión usar.
+
+## De dónde salen los datos
+
+| Dato | Fuente |
+|---|---|
+| Coordenadas de las 137 posiciones, umbrales de pista, anchos de calles de rodaje, puntos SPOT | [AIP Colombia, AD 2 SKBO](https://www.aerocivil.gov.co/servicios-a-la-navegacion/servicio-de-informacion-aeronautica-ais) (Aerocivil) |
+| Trazado de las calles de rodaje y contorno de los edificios | [OpenStreetMap](https://www.openstreetmap.org/) © colaboradores de OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/) |
+| Salas de embarque, posiciones de contacto / remotas / swing gate | Plan Operativo OPAIN v2.0 (oct. 2025), MSER-6.0-11-021 |
+| Reglas de restricción entre posiciones | Consultor PSN V15 / AMS6 |
+| Fondo satelital y de calles | Esri World Imagery · OpenStreetMap (se descargan al vuelo; sin internet se ven las formas dibujadas) |
+
+La geometría de OSM se comparó con las 122 posiciones que OSM también tiene: desfase mediano de 5 m,
+escala 1,006 y rotación 0,04°; ese desfase quedó corregido.
+
+### Precisiones
+
+- Las posiciones **63–68 y G4–G9** no tienen coordenadas en el AIP: están estimadas y en el mapa
+  salen marcadas como «ubic. aprox.».
+- La **orientación** de cada aeronave es una estimación; el AIP no la publica.
+- Al Terminal T1 se le quitaron las pasarelas de abordaje del contorno y se ortogonalizaron las
+  paredes (desviación mediana de 0,9 m respecto al contorno real).
+- Los **puntos SPOT** vienen de una lectura automática del PDF del AIP; conviene verificarlos antes
+  de depender de ellos. Están apagados por defecto.
+
+## Estructura del repositorio
+
+```
+index.html        La aplicación completa (un solo archivo, sin dependencias)
+data/
+  geo.json        Proyección del mapa y posiciones del AIP
+  net.json        Calles de rodaje y edificios ya convertidos al mapa
+  stands.csv      Coordenadas de las posiciones, tal como las publica el AIP
+  osm_raw.txt     Geometría de OpenStreetMap en formato compacto
+tools/            Scripts de Python que generan data/ a partir de las fuentes
+```
+
+## Aviso
+
+Herramienta de apoyo. **No reemplaza** el Plan Operativo de OPAIN, el AIP ni las instrucciones de
+la autoridad aeroportuaria. Verifica siempre contra la documentación oficial vigente.

@@ -1,0 +1,39 @@
+# Historial
+
+## v34
+- Terminal T1 rehecho a partir del contorno real de OSM: se le quitaron las pasarelas de abordaje
+  y se ortogonalizaron las paredes (30 puntos, desviación mediana 0,9 m).
+- Mismo ajuste de ángulos rectos en los otros 114 edificios, solo donde ningún vértice se movía
+  más de 5 m.
+- Las etiquetas de los edificios en forma de T o L se colocan en un punto interior.
+
+## v33
+- Apartado «Lista de PSN»: las 137 posiciones por sector, con cuántas cierra y cuántas limita cada
+  una, buscador y filtros.
+- Vista aislada: al elegir una posición el mapa deja a la vista solo esa y las que restringe.
+
+## v32
+- Calles de rodaje y edificios reales desde OpenStreetMap: 295 calles con sus nombres del AIP
+  (A–A10, B–B16, C, D, E, F, G, H–H4, J, J1, J2, K–K8, L, M, N, P) y 115 edificios.
+- Editor completo de formas: mover, girar, cambiar tamaño, editar puntos, calcar sobre el satélite,
+  duplicar, deshacer y borrar.
+- Corregido el fallo de sincronización entre dispositivos: abrir el archivo ya no marcaba cambios,
+  se compara el contenido y no la hora, y hay aviso cuando hay conflicto.
+
+## v31
+- E15 unificada en el mapa con selector de variante (E15, E15A–E15D) y sus restricciones cruzadas.
+- Sombras de plataforma ligadas a cada aeronave.
+- Edificios en bloques y editor de calles con calcado.
+
+## v30
+- Modo oscuro sin fondos blancos.
+- «Ubicar»: elegir posiciones y moverlas con precisión (arrastre, flechas de 1/5/20 m, giro).
+- Lista de restricciones por posición, editable en línea.
+- Guardar y descargar la versión con los cambios incrustados.
+
+## v29
+- Mapa real con coordenadas del AIP, fondo satelital o de calles, capas y escala.
+- Editor de restricciones: reglas entre posiciones y límites por posición.
+
+## v28
+- Guía de bienvenida, navegación por sectores y lenguaje simplificado.
