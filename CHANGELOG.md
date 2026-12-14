@@ -1,5 +1,13 @@
 # Historial
 
+## v59
+- Siluetas en planta dibujadas con las medidas reales de cada tipo: envergadura y longitud, flecha
+  del ala, número y posición de los motores, hélices en los turbohélices y motores en la cola en
+  los regionales. Hay plantilla propia para A320/A320neo/A321, 737/MAX, 757, 767, 777, 787, A330,
+  A340, A350, 747, A380, MD-11, 727, MD-80, E170/E190, CRJ, F100, ATR 42/72, Dash 8, Beech, Cessna
+  Caravan, Hawker y Learjet; el resto usa la de su familia escalada a su envergadura.
+- El icono ocupa en el mapa los metros que mide el avión de verdad, a lo largo y a lo ancho.
+
 ## v58
 - Siluetas por tipo de aeronave: narrowbody, widebody, cuatrimotor, turbohélice, regional (motores
   en la cola), ejecutivo y avioneta. El icono cambia solo cuando se sabe qué avión hay: el que se
