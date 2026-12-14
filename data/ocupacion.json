@@ -267,7 +267,14 @@
    "cat": "C",
    "matricula": "CC-BFI",
    "operador": "LATAM Airlines",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0ac9ee",
@@ -284,7 +291,14 @@
    "cat": "C",
    "matricula": "HK-5367",
    "operador": "Viva Air Colombia",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0accd8",
@@ -295,7 +309,14 @@
    "origen_nom": null,
    "psn": null,
    "estado_actual": null,
-   "cs_actual": null
+   "cs_actual": null,
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0ac959",
@@ -312,7 +333,14 @@
    "cat": "C",
    "matricula": "HK-5322",
    "operador": "EasyFly",
-   "fab": "ATR"
+   "fab": "ATR",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "e80246",
@@ -329,7 +357,14 @@
    "cat": "C",
    "matricula": "CC-COH",
    "operador": "LATAM Airlines",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "ad4ebc",
@@ -346,7 +381,14 @@
    "cat": "C",
    "matricula": "N957AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "ad2af4",
@@ -363,7 +405,14 @@
    "cat": "C",
    "matricula": "N948AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "e8407d",
@@ -380,7 +429,55 @@
    "cat": "C",
    "matricula": "HC-CSF",
    "operador": "Avianca Ecuador",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 8372",
+   "banda": "IC05",
+   "zona": "internacional",
+   "zona_txt": "Llegada internacional · Terminal 1",
+   "candidatas": [
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "45",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Quito",
+   "hora_prog": "12:13",
+   "psn_probable": null
   },
   {
    "icao": "e80625",
@@ -391,7 +488,26 @@
    "origen_nom": null,
    "psn": null,
    "estado_actual": null,
-   "cs_actual": null
+   "cs_actual": null,
+   "vuelo": "JA 5381",
+   "banda": "CD3",
+   "zona": "t2",
+   "zona_txt": "Llegada · Terminal 2 (puente aéreo)",
+   "candidatas": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "origen_tab": "Montería",
+   "hora_prog": "12:21",
+   "psn_probable": null
   },
   {
    "icao": "0ac3f7",
@@ -408,7 +524,14 @@
    "cat": "C",
    "matricula": "HK-5292",
    "operador": "EasyFly",
-   "fab": "ATR"
+   "fab": "ATR",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0acac1",
@@ -425,7 +548,14 @@
    "cat": "C",
    "matricula": "HK-5424",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "a1ac91",
@@ -442,7 +572,14 @@
    "cat": "C",
    "matricula": "N207FR",
    "operador": "Frontier Airlines",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0acc95",
@@ -453,7 +590,26 @@
    "origen_nom": null,
    "psn": null,
    "estado_actual": null,
-   "cs_actual": null
+   "cs_actual": null,
+   "vuelo": "9R 8777",
+   "banda": "CD1",
+   "zona": "t2",
+   "zona_txt": "Llegada · Terminal 2 (puente aéreo)",
+   "candidatas": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "origen_tab": "Puerto Leguízamo",
+   "hora_prog": "11:50",
+   "psn_probable": null
   },
   {
    "icao": "0ac9ad",
@@ -470,7 +626,14 @@
    "cat": "C",
    "matricula": "HK-5349",
    "operador": "EasyFly",
-   "fab": "ATR"
+   "fab": "ATR",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0aca47",
@@ -487,7 +650,14 @@
    "cat": "B",
    "matricula": "EJC-1133",
    "operador": "Ejército Nacional",
-   "fab": "Cessna"
+   "fab": "Cessna",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "a52602",
@@ -504,7 +674,14 @@
    "cat": "C",
    "matricula": "N4304",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "ad4397",
@@ -521,7 +698,15 @@
    "cat": "C",
    "matricula": "N954AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 5238",
+   "banda": "DC12",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": null,
+   "origen_tab": "Pereira",
+   "hora_prog": "11:46",
+   "psn_probable": null
   },
   {
    "icao": "a4b06c",
@@ -538,7 +723,41 @@
    "cat": "C",
    "matricula": "N401AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9311",
+   "banda": "DC09",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Medellín",
+   "hora_prog": "11:44",
+   "psn_probable": null
   },
   {
    "icao": "a2d1c6",
@@ -555,7 +774,41 @@
    "cat": "C",
    "matricula": "N281AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 4843",
+   "banda": "DC11",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Bucaramanga",
+   "hora_prog": "11:41",
+   "psn_probable": null
   },
   {
    "icao": "0aca7e",
@@ -566,7 +819,14 @@
    "origen_nom": null,
    "psn": null,
    "estado_actual": null,
-   "cs_actual": null
+   "cs_actual": null,
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "e80239",
@@ -583,7 +843,14 @@
    "cat": "C",
    "matricula": "CC-COD",
    "operador": "LATAM Airlines",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "aa1056",
@@ -600,7 +867,41 @@
    "cat": "C",
    "matricula": "N748AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9725",
+   "banda": "DC13",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Medellín",
+   "hora_prog": "11:32",
+   "psn_probable": null
   },
   {
    "icao": "0ac171",
@@ -617,7 +918,14 @@
    "cat": "B",
    "matricula": "HK-4563",
    "operador": "SEARCA Colombia",
-   "fab": "Beech"
+   "fab": "Beech",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "0ac426",
@@ -634,7 +942,26 @@
    "cat": "C",
    "matricula": "HK-5315",
    "operador": "EasyFly",
-   "fab": "ATR"
+   "fab": "ATR",
+   "vuelo": "VE 8941",
+   "banda": "CD2",
+   "zona": "t2",
+   "zona_txt": "Llegada · Terminal 2 (puente aéreo)",
+   "candidatas": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "origen_tab": "Quibdó",
+   "hora_prog": "11:24",
+   "psn_probable": null
   },
   {
    "icao": "e80626",
@@ -645,7 +972,26 @@
    "origen_nom": null,
    "psn": null,
    "estado_actual": null,
-   "cs_actual": null
+   "cs_actual": null,
+   "vuelo": "JA 5171",
+   "banda": "CD3",
+   "zona": "t2",
+   "zona_txt": "Llegada · Terminal 2 (puente aéreo)",
+   "candidatas": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "origen_tab": "Santa Marta",
+   "hora_prog": "11:31",
+   "psn_probable": null
   },
   {
    "icao": "ad474e",
@@ -662,7 +1008,41 @@
    "cat": "C",
    "matricula": "N955AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9366",
+   "banda": "DC13",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Cali",
+   "hora_prog": "11:19",
+   "psn_probable": null
   },
   {
    "icao": "a7beea",
@@ -679,7 +1059,55 @@
    "cat": "C",
    "matricula": "N599AV",
    "operador": "Avianca Ecuador",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 59",
+   "banda": "IC05",
+   "zona": "internacional",
+   "zona_txt": "Llegada internacional · Terminal 1",
+   "candidatas": [
+    "26",
+    "27",
+    "28",
+    "29",
+    "30",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35",
+    "36",
+    "37",
+    "38",
+    "39",
+    "40",
+    "41",
+    "42",
+    "43",
+    "45",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55",
+    "56",
+    "57",
+    "58",
+    "59",
+    "60",
+    "61",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "C. de Panamá",
+   "hora_prog": "11:18",
+   "psn_probable": null
   },
   {
    "icao": "e8024a",
@@ -696,7 +1124,15 @@
    "cat": "C",
    "matricula": "CC-COP",
    "operador": "LATAM Airlines",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "LA 4197",
+   "banda": "DC07",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": null,
+   "origen_tab": "Bucaramanga",
+   "hora_prog": "11:22",
+   "psn_probable": null
   },
   {
    "icao": "aced2b",
@@ -713,7 +1149,41 @@
    "cat": "C",
    "matricula": "N932AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 8560",
+   "banda": "DC11",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Pereira",
+   "hora_prog": "11:15",
+   "psn_probable": null
   },
   {
    "icao": "0aca8d",
@@ -730,7 +1200,41 @@
    "cat": "C",
    "matricula": "HK-5407",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9449",
+   "banda": "DC11",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Cúcuta",
+   "hora_prog": "11:13",
+   "psn_probable": null
   },
   {
    "icao": "0ac12f",
@@ -747,7 +1251,14 @@
    "cat": "B",
    "matricula": "HK-4758",
    "operador": "Helistar SA",
-   "fab": "Hawker"
+   "fab": "Hawker",
+   "vuelo": null,
+   "banda": null,
+   "zona": null,
+   "zona_txt": null,
+   "candidatas": null,
+   "origen_tab": null,
+   "psn_probable": null
   },
   {
    "icao": "a17ad2",
@@ -764,7 +1275,43 @@
    "cat": "C",
    "matricula": "N195AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9307",
+   "banda": "DC12",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Medellín",
+   "hora_prog": "11:06",
+   "psn_probable": [
+    "73"
+   ]
   },
   {
    "icao": "a4ea7e",
@@ -781,7 +1328,41 @@
    "cat": "C",
    "matricula": "N416AV",
    "operador": "Avianca",
-   "fab": "Airbus"
+   "fab": "Airbus",
+   "vuelo": "AV 9383",
+   "banda": "DC13",
+   "zona": "nacional",
+   "zona_txt": "Llegada nacional · Terminal 1",
+   "candidatas": [
+    "11",
+    "12",
+    "13",
+    "15",
+    "71",
+    "72",
+    "73",
+    "74",
+    "75",
+    "76",
+    "79",
+    "80",
+    "81",
+    "83",
+    "84",
+    "85",
+    "86",
+    "87",
+    "88",
+    "89",
+    "17",
+    "19",
+    "20",
+    "22",
+    "24"
+   ],
+   "origen_tab": "Medellín",
+   "hora_prog": "10:59",
+   "psn_probable": null
   }
  ],
  "tablero": [
@@ -821,5 +1402,321 @@
  "puertas_psn": {
   "D3": "72"
  },
- "nota": "Estimación con datos públicos. No es la asignación real de OPAIN."
+ "nota": "Estimación con datos públicos. No es la asignación real de OPAIN.",
+ "llegadas_tablero": [
+  {
+   "origen": "Medellín",
+   "hora": "11:32",
+   "banda": "DC13",
+   "cd": "AV",
+   "num": "9725",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Medellín",
+   "hora": "12:39",
+   "banda": "DC08",
+   "cd": "P5",
+   "num": "7299",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Santa Marta",
+   "hora": "11:31",
+   "banda": "CD3",
+   "cd": "JA",
+   "num": "5171",
+   "terminal": "2",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Cali",
+   "hora": "10:48",
+   "banda": "DC11",
+   "cd": "AV",
+   "num": "9228",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Montería",
+   "hora": "12:21",
+   "banda": "CD3",
+   "cd": "JA",
+   "num": "5381",
+   "terminal": "2",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Santa Marta",
+   "hora": "10:39",
+   "banda": "DC07",
+   "cd": "LA",
+   "num": "4177",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Pereira",
+   "hora": "11:15",
+   "banda": "DC11",
+   "cd": "AV",
+   "num": "8560",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Manizales",
+   "hora": "10:53",
+   "banda": "CD2",
+   "cd": "VE",
+   "num": "7835",
+   "terminal": "2",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Santa Marta",
+   "hora": "10:43",
+   "banda": "DC09",
+   "cd": "AV",
+   "num": "8487",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Medellín",
+   "hora": "11:06",
+   "banda": "DC12",
+   "cd": "AV",
+   "num": "9307",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Barranquilla",
+   "hora": "10:48",
+   "banda": "DC08",
+   "cd": "LA",
+   "num": "4161",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Cartagena",
+   "hora": "10:43",
+   "banda": "DC08",
+   "cd": "LA",
+   "num": "4133",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Medellín",
+   "hora": "10:59",
+   "banda": "DC13",
+   "cd": "AV",
+   "num": "9383",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "C. de Panamá",
+   "hora": "11:00",
+   "banda": "IC05",
+   "cd": "CM",
+   "num": "332",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Leticia",
+   "hora": "10:51",
+   "banda": "DC10",
+   "cd": "AV",
+   "num": "9489",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Washington",
+   "hora": "10:50",
+   "banda": "IC02",
+   "cd": "AV",
+   "num": "149",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Bucaramanga",
+   "hora": "11:22",
+   "banda": "DC07",
+   "cd": "LA",
+   "num": "4197",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Asunción",
+   "hora": "11:08",
+   "banda": "IC06",
+   "cd": "AV",
+   "num": "212",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Quibdó",
+   "hora": "11:24",
+   "banda": "CD2",
+   "cd": "VE",
+   "num": "8941",
+   "terminal": "2",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Córdoba",
+   "hora": "11:27",
+   "banda": "IC04",
+   "cd": "AV",
+   "num": "138",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Buenos Aires Aeroparque",
+   "hora": "11:34",
+   "banda": "IC04",
+   "cd": "AV",
+   "num": "154",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Cúcuta",
+   "hora": "11:13",
+   "banda": "DC11",
+   "cd": "AV",
+   "num": "9449",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Cali",
+   "hora": "11:19",
+   "banda": "DC13",
+   "cd": "AV",
+   "num": "9366",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "San Salvador",
+   "hora": "11:17",
+   "banda": "IC06",
+   "cd": "AV",
+   "num": "383",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Orlando",
+   "hora": "12:02",
+   "banda": "IC01",
+   "cd": "F9",
+   "num": "548",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Pereira",
+   "hora": "11:46",
+   "banda": "DC12",
+   "cd": "AV",
+   "num": "5238",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Medellín",
+   "hora": "11:44",
+   "banda": "DC09",
+   "cd": "AV",
+   "num": "9311",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Bucaramanga",
+   "hora": "11:41",
+   "banda": "DC11",
+   "cd": "AV",
+   "num": "4843",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "C. de Panamá",
+   "hora": "11:18",
+   "banda": "IC05",
+   "cd": "AV",
+   "num": "59",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Quito",
+   "hora": "12:13",
+   "banda": "IC05",
+   "cd": "AV",
+   "num": "8372",
+   "terminal": "1",
+   "estado": "Aterrizó"
+  },
+  {
+   "origen": "Puerto Leguízamo",
+   "hora": "11:50",
+   "banda": "CD1",
+   "cd": "9R",
+   "num": "8777",
+   "terminal": "2",
+   "estado": "Aterrizó"
+  }
+ ],
+ "tablero_llegadas_hora_local": "2026-12-14 12:50",
+ "zonas": {
+  "nacional": {
+   "n": 25
+  },
+  "internacional": {
+   "n": 39
+  },
+  "t2": {
+   "n": 10
+  }
+ },
+ "bandas_psn": {
+  "DC12": [
+   {
+    "psn": "73",
+    "cs": "AVR5238",
+    "vuelo": "AV 5238",
+    "ts": 1797266815
+   }
+  ],
+  "DC07": [
+   {
+    "psn": "19",
+    "cs": "ARE4197",
+    "vuelo": "LA 4197",
+    "ts": 1797264990
+   }
+  ]
+ },
+ "metodo": {
+  "confirmada": "La aeronave sigue transmitiendo ADS-B y su posición cae sobre una PSN.",
+  "por_banda": "La banda de equipaje de ese vuelo ya se vio antes asociada a una PSN concreta; es una pista, no una certeza.",
+  "zona": "La banda solo dice si la llegada fue nacional, internacional o de Terminal 2; acota el sector, no la posición."
+ }
 }

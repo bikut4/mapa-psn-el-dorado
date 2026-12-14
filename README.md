@@ -77,6 +77,14 @@ Cómo se arma cada dato:
 - **Tipo de aeronave**: ADSBdb da tipo, matrícula y operador a partir del código Mode-S, y de ahí
   sale la categoría (B a F) con la que se calculan las restricciones. No se usa Flightradar24:
   sus términos no permiten la extracción automática de datos.
+- **Cruce avión ↔ vuelo ↔ banda**: el indicativo ADS-B se traduce al número de vuelo (AVA/AVR→AV,
+  ARE→LA, EFY→VE, JEC→JA, RPB→P5, NSE→9R…) y se busca en el tablero de llegadas de OPAIN. De ahí
+  sale la **banda de equipaje**, que indica si la llegada fue nacional, internacional o de
+  Terminal 2. El tablero de llegadas **no publica la sala**, así que la banda acota el sector, no
+  la posición.
+- **Tabla banda ↔ PSN**: cuando un avión con posición confirmada por ADS-B corresponde a un vuelo
+  con banda conocida, queda registrado ese par. Con esa tabla, un avión que ya apagó el
+  transpondedor recibe una PSN **probable**. La tabla crece con cada foto.
 - **Pares puerta ↔ PSN**: cuando una aeronave vista por ADS-B sobre una posición corresponde a un
   vuelo del tablero, queda confirmado un par. Esa tabla crece con cada foto nueva.
 

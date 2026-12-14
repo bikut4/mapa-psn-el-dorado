@@ -1,5 +1,11 @@
 # Historial
 
+## v38
+- Cruce de cada aeronave con su vuelo de llegada y su banda de equipaje (tablero de OPAIN) para
+  acotar la posición: PSN confirmada por ADS-B, PSN probable por banda ya observada, o solo zona.
+- Tabla banda ↔ PSN que se alimenta con cada foto, y validación: las dos posiciones confirmadas
+  caen en la zona que predice su banda.
+
 ## v37
 - Tipo de aeronave, matrícula y operador de cada avión (ADSBdb), y con ellos la categoría real con
   la que se calculan las restricciones en lugar del avión más grande admitido.
