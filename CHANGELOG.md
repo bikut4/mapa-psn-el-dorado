@@ -1,5 +1,10 @@
 # Historial
 
+## v60
+- Las plantas pasan a estar ilustradas: contorno oscuro, góndolas de motor como piezas aparte,
+  winglets en las puntas del ala, deriva marcada, cabina y techo de cabina en claro, y hélices con
+  su disco en los turbohélices. Siguen tomando el color del estado de la posición.
+
 ## v59
 - Siluetas en planta dibujadas con las medidas reales de cada tipo: envergadura y longitud, flecha
   del ala, número y posición de los motores, hélices en los turbohélices y motores en la cola en

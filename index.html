@@ -1819,15 +1819,28 @@ function avDe(modelo,cat){
   return{k,d:ACFT[k]};
 }
 /* dibujo de la planta */
-function avPath(d){
-  const L=d.l,B=d.b,hw=d.w||L*0.052,p=[];
-  p.push('M0 '+(-L/2)+'Q'+hw+' '+(-L*0.455)+' '+hw+' '+(-L*0.30)+'L'+hw+' '+(L*0.16)+'Q'+(hw*0.92)+' '+(L*0.38)+' '+(hw*0.22)+' '+(L*0.49)+'L'+(-hw*0.22)+' '+(L*0.49)+'Q'+(-hw*0.92)+' '+(L*0.38)+' '+(-hw)+' '+(L*0.16)+'L'+(-hw)+' '+(-L*0.30)+'Q'+(-hw)+' '+(-L*0.455)+' 0 '+(-L/2)+'Z');
-  const y0=d.high?-L*0.10:-L*0.03,s=(B/2)*Math.tan((d.sw||27)*Math.PI/180),c0=L*0.23,c1=L*0.075;
-  p.push('M0 '+y0+'L'+(B/2)+' '+(y0+s)+'L'+(B/2)+' '+(y0+s+c1)+'L0 '+(y0+c0)+'L'+(-B/2)+' '+(y0+s+c1)+'L'+(-B/2)+' '+(y0+s)+'Z');
-  const tb=B*0.36,ty=L*0.39,ts=(tb/2)*0.55,tc0=L*0.095,tc1=L*0.04;
-  p.push('M0 '+ty+'L'+(tb/2)+' '+(ty+ts)+'L'+(tb/2)+' '+(ty+ts+tc1)+'L0 '+(ty+tc0)+'L'+(-tb/2)+' '+(ty+ts+tc1)+'L'+(-tb/2)+' '+(ty+ts)+'Z');
-  p.push('M0 '+(L*0.33)+'L'+(L*0.019)+' '+(L*0.465)+'L'+(-L*0.019)+' '+(L*0.465)+'Z');
-  return p.join('');
+function avFus(d){
+  const L=d.l,hw=d.w||L*0.052;
+  return 'M0 '+(-L/2)+'Q'+hw+' '+(-L*0.455)+' '+hw+' '+(-L*0.30)+'L'+hw+' '+(L*0.16)+'Q'+(hw*0.92)+' '+(L*0.38)+' '+(hw*0.22)+' '+(L*0.49)+'L'+(-hw*0.22)+' '+(L*0.49)+'Q'+(-hw*0.92)+' '+(L*0.38)+' '+(-hw)+' '+(L*0.16)+'L'+(-hw)+' '+(-L*0.30)+'Q'+(-hw)+' '+(-L*0.455)+' 0 '+(-L/2)+'Z';
+}
+function avAla(d){
+  const L=d.l,B=d.b,y0=d.high?-L*0.10:-L*0.03,s=(B/2)*Math.tan((d.sw||27)*Math.PI/180),c0=L*0.23,c1=L*0.075;
+  return 'M0 '+y0+'L'+(B/2)+' '+(y0+s)+'L'+(B/2)+' '+(y0+s+c1)+'L0 '+(y0+c0)+'L'+(-B/2)+' '+(y0+s+c1)+'L'+(-B/2)+' '+(y0+s)+'Z';
+}
+function avEstab(d){
+  const L=d.l,B=d.b,tb=B*0.36,ty=L*0.39,ts=(tb/2)*0.55,tc0=L*0.095,tc1=L*0.04;
+  return 'M0 '+ty+'L'+(tb/2)+' '+(ty+ts)+'L'+(tb/2)+' '+(ty+ts+tc1)+'L0 '+(ty+tc0)+'L'+(-tb/2)+' '+(ty+ts+tc1)+'L'+(-tb/2)+' '+(ty+ts)+'Z';
+}
+function avDeriva(d){const L=d.l;return 'M0 '+(L*0.30)+'L'+(L*0.028)+' '+(L*0.47)+'L'+(-L*0.028)+' '+(L*0.47)+'Z';}
+function avWinglets(d){
+  const L=d.l,B=d.b,o=[];
+  if(d.prop||d.nose)return o;
+  const y0=d.high?-L*0.10:-L*0.03,s=(B/2)*Math.tan((d.sw||27)*Math.PI/180),c1=L*0.075,t=L*0.018;
+  for(const sg of [1,-1]){
+    const x=sg*B/2,y=y0+s;
+    o.push('M'+x+' '+y+'L'+(x-sg*t*1.2)+' '+(y-L*0.035)+'L'+(x-sg*t*1.2)+' '+(y+c1*0.8)+'L'+x+' '+(y+c1)+'Z');
+  }
+  return o;
 }
 function avParts(d){
   const L=d.l,B=d.b,o=[];
@@ -1856,14 +1869,20 @@ function avSymbol(k){
   const d=ACFT[k];if(!d)return 'pl-narrow';
   const NS='http://www.w3.org/2000/svg';
   const defs=document.querySelector('#map defs');if(!defs)return 'pl-narrow';
-  const sym=document.createElementNS(NS,'symbol');
-  sym.id='av-'+k;sym.setAttribute('viewBox',(-d.b/2)+' '+(-d.l/2)+' '+d.b+' '+d.l);
-  const pa=document.createElementNS(NS,'path');pa.setAttribute('d',avPath(d));sym.append(pa);
-  for(const [x,y,w,h] of avParts(d).concat(avProps(d))){
-    const r=document.createElementNS(NS,'rect');
-    r.setAttribute('x',x-w/2);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',Math.min(w,h)/2);
-    sym.append(r);
-  }
+  const L=d.l,B=d.b,hw=d.w||L*0.052;
+  const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(par)par.append(e);return e;};
+  const sym=el('symbol',{id:'av-'+k,viewBox:(-B/2)+' '+(-L/2)+' '+B+' '+L});
+  const g=el('g',{stroke:'#0b1220','stroke-opacity':'.6','stroke-width':Math.max(.22,L*0.011),'stroke-linejoin':'round'},sym);
+  el('path',{d:avAla(d)},g);
+  for(const w of avWinglets(d))el('path',{d:w},g);
+  el('path',{d:avEstab(d)},g);
+  for(const [x,y,w,h] of avParts(d))el('rect',{x:x-w/2,y:y,width:w,height:h,rx:w/2},g);
+  el('path',{d:avFus(d)},g);
+  el('path',{d:avDeriva(d)},g);
+  for(const [x,y,w,h] of avProps(d))el('rect',{x:x-w/2,y:y,width:w,height:h,rx:h/2},g);
+  /* cabina y techo de la cabina, en claro */
+  el('path',{d:'M0 '+(-L*0.47)+'Q'+(hw*0.8)+' '+(-L*0.44)+' '+(hw*0.62)+' '+(-L*0.37)+'L'+(-hw*0.62)+' '+(-L*0.37)+'Q'+(-hw*0.8)+' '+(-L*0.44)+' 0 '+(-L*0.47)+'Z',fill:'#ffffff',opacity:'.5',stroke:'none'},g);
+  if(!d.nose)el('rect',{x:-hw*0.34,y:-L*0.33,width:hw*0.68,height:L*0.52,rx:hw*0.34,fill:'#ffffff',opacity:'.26',stroke:'none'},g);
   defs.append(sym);AV_HECHOS[k]=1;return 'av-'+k;
 }
 var PSZ={};   /* escala propia de cada posición, se enlaza con POS.sz al cargarse */
