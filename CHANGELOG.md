@@ -1,5 +1,9 @@
 # Historial
 
+## v40
+- Apartado «Análisis de ocupación»: conclusiones en lenguaje claro, capacidad teórica y práctica por
+  tamaño de avión, posiciones que más capacidad cuestan al ocuparlas y llegadas por zona.
+
 ## v39
 - Apartado «Ocupación por hora» con 19 horas continuas de llegadas, salidas y aeronaves en tierra,
   barras seleccionables y horas de mayor ocupación destacadas primero.

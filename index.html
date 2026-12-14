@@ -893,6 +893,28 @@ body.dark-mode .hist .bar{background:#134e4a}
 body.dark-mode .hist button.pico .bar{background:#b45309}
 body.dark-mode .hist .sel .bar{background:#2dd4bf;outline-color:#2dd4bf}
 body.dark-mode .hist .lb{color:#9ca3af}body.dark-mode .hist .vl{color:#5eead4}
+.an-box{background:#f8fafc;border-radius:14px;padding:4px 12px 12px;margin-top:10px}
+.an-box>summary{list-style:none;font-weight:800;font-size:.9rem;padding:10px 0;cursor:pointer}
+.an-box>summary::-webkit-details-marker{display:none}
+.an-box>summary::after{content:' ▾';color:#64748b}
+.an-box[open]>summary::after{content:' ▴'}
+.an-c{display:flex;gap:9px;align-items:flex-start;margin-bottom:9px;font-size:.81rem;line-height:1.45}
+.an-c i{font-style:normal;flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.72rem;font-weight:900;background:#0f766e;color:#fff;margin-top:1px}
+.an-c.w i{background:#b45309}.an-c.g i{background:#475569}
+.an-t{margin:13px 0 6px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:800}
+.an-tab{display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 8px;font-size:.76rem;align-items:center}
+.an-tab .h{font-weight:800;color:#64748b;font-size:.68rem;text-transform:uppercase}
+.an-tab .c{font-weight:900;background:#e2e8f0;border-radius:7px;padding:3px 7px;text-align:center}
+.an-bar{height:7px;border-radius:4px;background:#99f6e4;min-width:3px}
+.an-car{display:flex;gap:8px;align-items:center;font-size:.78rem;padding:6px 0;border-bottom:1px dashed #e2e8f0}
+.an-car:last-child{border-bottom:0}
+.an-car b{background:#fee2e2;color:#991b1b;border-radius:7px;padding:3px 8px;font-weight:900;flex:none}
+body.dark-mode .an-box{background:#111827}
+body.dark-mode .an-tab .c{background:#374151;color:#f3f4f6}
+body.dark-mode .an-bar{background:#134e4a}
+body.dark-mode .an-car{border-color:#374151}
+body.dark-mode .an-car b{background:#4a2326;color:#fecaca}
+body.dark-mode .an-t{color:#9ca3af}
 </style>
 </head>
 <body>
@@ -1138,6 +1160,17 @@ body.dark-mode .hist .lb{color:#9ca3af}body.dark-mode .hist .vl{color:#5eead4}
   <div class="lp-body">
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
+    <details class="an-box" id="anBox" open>
+      <summary>📊 Análisis de ocupación</summary>
+      <div id="anConc"></div>
+      <div class="an-t">Capacidad por tamaño de avión</div>
+      <div class="an-tab" id="anCap"></div>
+      <div class="an-t">Posiciones que más cuestan al ocuparlas</div>
+      <div id="anCaras"></div>
+      <div class="an-t">Llegadas de hoy por zona</div>
+      <div class="ocu-g" id="anZonas"></div>
+      <small class="lp-note" id="anNota"></small>
+    </details>
     <div class="ocu-sum" id="ocuSum"></div>
     <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
     <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí, usando el tipo real de cada aeronave cuando se conoce.</small>
@@ -4555,7 +4588,7 @@ function renderOcu(){
   bAll.textContent=on?'✕ Quitar las '+nIds+' del mapa':'📍 Poner las '+nIds+' en el mapa';
   bAll.classList.toggle('off',on);
   bAll.disabled=!nIds;
-  renderOcuLand();renderHist();
+  renderOcuLand();renderHist();renderAn();
   const L1=$('ocuList');L1.replaceChildren();
   if(!m.size)L1.innerHTML='<div class="empty-box">Ninguna aeronave coincide con una posición.</div>';
   for(const [pid,a] of [...m].sort((x,y)=>x[0].localeCompare(y[0],undefined,{numeric:true}))){
@@ -4708,6 +4741,41 @@ function selHour(i,quiet){
    <div class="kv"><span><b>${h.nivel}</b> aeronaves en tierra sobre el mínimo de la ventana</span></div>
    <div class="kv"><span>Puesto ${rank||'—'} de ${HIST.horas.filter(x=>!x.parcial).length} horas</span><span>≈ ${Math.round(h.nivel/tot*100)}% de las ${tot} posiciones</span></div>`;
   if(!quiet)toast(hLbl(h)+': '+h.llegadas+' llegadas, '+h.salidas+' salidas, nivel '+h.nivel);
+}
+const AN={"v":1,"capacidad":{"B":{"total":116,"contacto":81,"remotas":35},"C":{"total":116,"contacto":81,"remotas":35},"D":{"total":46,"contacto":44,"remotas":2},"E":{"total":42,"contacto":40,"remotas":2},"F":{"total":5,"contacto":5,"remotas":0}},"costo_ocupacion":{"promedio_bloquea":0.67,"promedio_limita":0.05,"sin_impacto":74,"total_psn":137},"mas_costosas":[{"psn":"E15A","bloquea":["E15","E15B","E15C","E15D","E16"],"limita":[]},{"psn":"E15B","bloquea":["E15","E15A","E15C","E15D","E16"],"limita":[]},{"psn":"E15","bloquea":["E15A","E15B","E15C","E15D"],"limita":[]},{"psn":"E15D","bloquea":["E15","E15A","E15B"],"limita":["E16"]},{"psn":"38","bloquea":["36","37","39"],"limita":[]},{"psn":"E15C","bloquea":["E15","E15A","E15B"],"limita":[]},{"psn":"29","bloquea":["28","30"],"limita":[]},{"psn":"32","bloquea":["31","33"],"limita":[]},{"psn":"41","bloquea":["40","42"],"limita":[]},{"psn":"49","bloquea":["48","50"],"limita":[]},{"psn":"52","bloquea":["51","53"],"limita":[]},{"psn":"55","bloquea":["54","56"],"limita":[]}],"zonas_llegada":{"internacional":2,"t2":4,"nacional":10},"mezcla_categorias":{"C":25,"B":3},"pico":{"dia":"2026-12-14","h":12,"nivel":67,"llegadas":30,"salidas":6},"valle":{"dia":"2026-12-13","h":21,"nivel":9},"pico_mov":{"dia":"2026-12-14","h":9,"mov":57},"en_tierra_ahora":8,"capacidad_practica":{"C_total":115,"C_teorica":116,"C_contacto":80,"C_contacto_teorica":81,"rango":[114,115],"metodo":"Se van ocupando posiciones que admiten tamaño C, saltando las que queden cerradas por las ya ocupadas."},"capacidad_por_tamano":{"B":{"teorica":116,"practica":115,"perdidas":1},"C":{"teorica":116,"practica":115,"perdidas":1},"D":{"teorica":46,"practica":46,"perdidas":0},"E":{"teorica":42,"practica":40,"perdidas":2},"F":{"teorica":5,"practica":4,"perdidas":1}},"ciclo":{"noche_alta":{"dia":"2026-12-14","h":4,"llegadas":11,"salidas":2,"neto":9,"nivel":42,"mov":13,"parcial":false},"manana_baja":{"dia":"2026-12-14","h":8,"llegadas":22,"salidas":28,"neto":-6,"nivel":14,"mov":50,"parcial":false},"pico":{"dia":"2026-12-14","h":12,"nivel":67,"llegadas":30,"salidas":6}}};
+const CATNOM={B:'B · pequeño',C:'C · mediano (A320, B737)',D:'D · med-grande (B757/767)',E:'E · grande (B787/777/A330)',F:'F · súper (A380/B747-8)'};
+function renderAn(){
+  if(!AN)return;
+  const cp=AN.capacidad_practica,pc=AN.pico,co=AN.costo_ocupacion;
+  const mez=AN.mezcla_categorias||{},totMez=Object.values(mez).reduce((a,b)=>a+b,0);
+  const domin=Object.entries(mez).sort((a,b)=>b[1]-a[1])[0];
+  const usoPico=Math.round(pc.nivel/cp.C_total*100);
+  const cs=[];
+  cs.push(['ok','1',`El máximo de hoy fue a las <b>${('0'+pc.h).slice(-2)}:00</b> con <b>${pc.nivel} aeronaves en tierra</b>: alrededor del <b>${usoPico}%</b> de las ${cp.C_total} posiciones que se pueden usar a la vez con aviones tamaño C.`]);
+  if(domin)cs.push(['ok','2',`La flota observada es casi toda tamaño <b>${domin[0]}</b> (${domin[1]} de ${totMez} con tipo conocido). Con ese tamaño las restricciones apenas muerden: de ${AN.capacidad[domin[0]].total} posiciones aptas se pueden ocupar ${cp.C_total} a la vez.`]);
+  cs.push(['w','3',`El cuello de botella son los aviones grandes: solo <b>${AN.capacidad.E.total} posiciones admiten tamaño E</b> y <b>${AN.capacidad.F.total} admiten F</b>. Al pico de hoy, una flota toda tamaño E no habría cabido.`]);
+  cs.push(['g','4',`<b>${co.sin_impacto} de ${co.total_psn}</b> posiciones no cierran ninguna vecina al ocuparlas con un tamaño C. En promedio cada posición ocupada cierra <b>${co.promedio_bloquea}</b> vecinas.`]);
+  const pm=AN.pico_mov,ci=AN.ciclo||{};
+  const hh=x=>('0'+x.h).slice(-2)+':00';
+  if(ci.noche_alta&&ci.manana_baja)
+    cs.push(['g','5',`El ciclo del día: la plataforma se llena de noche (máximo <b>${ci.noche_alta.nivel}</b> a las <b>${hh(ci.noche_alta)}</b>), el banco de salidas de la mañana la vacía (mínimo <b>${ci.manana_baja.nivel}</b> a las <b>${hh(ci.manana_baja)}</b>) y las llegadas de media mañana la vuelven a llenar hasta <b>${pc.nivel}</b>. La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
+  else cs.push(['g','5',`La hora de más movimiento fue las <b>${hh(pm)}</b> con ${pm.mov} operaciones.`]);
+  $('anConc').innerHTML=cs.map(([k,n,txt])=>`<div class="an-c ${k==='ok'?'':k}"><i>${n}</i><span>${txt}</span></div>`).join('');
+  const mxc=Math.max(...Object.values(AN.capacidad).map(x=>x.total));
+  let h='<div class="h">Tamaño</div><div class="h">Admiten</div><div class="h">A la vez</div><div class="h">Con puente</div>';
+  for(const c of ['B','C','D','E','F']){
+    const x=AN.capacidad[c],pr=(AN.capacidad_por_tamano||{})[c];
+    h+=`<div class="c" title="${esc(CATNOM[c])}">${c}</div>`+
+       `<div><div class="an-bar" style="width:${Math.round(x.total/mxc*100)}%"></div><small>${x.total}</small></div>`+
+       `<div>${pr?pr.practica:'—'}</div><div>${x.contacto}</div>`;
+  }
+  $('anCap').innerHTML=h;
+  $('anCaras').innerHTML=(AN.mas_costosas||[]).slice(0,6).map(x=>
+    `<div class="an-car"><b>${esc(x.psn)}</b><span>cierra ${x.bloquea.map(esc).join(', ')}${x.limita.length?' · limita '+x.limita.map(esc).join(', '):''}</span></div>`).join('')
+    ||'<small class="lp-note">Ninguna.</small>';
+  const Z={nacional:'Nacional',internacional:'Internacional',t2:'Terminal 2'};
+  $('anZonas').innerHTML=Object.entries(AN.zonas_llegada||{}).map(([k,v])=>`<span>${esc(Z[k]||k)}: ${v}</span>`).join('')||'<small class="lp-note">Sin datos.</small>';
+  $('anNota').textContent='Las cifras de capacidad salen de las reglas de restricción cargadas en este mapa; las de ocupación, del histórico ADS-B, que cuenta solo las aeronaves que emiten. «A la vez» es cuántas posiciones de ese tamaño podrían usarse simultáneamente repartiendo bien, sin que las reglas se crucen.';
 }
 function openOcuPanel(open){
   const p=$('ocuPanel');

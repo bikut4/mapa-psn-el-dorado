@@ -101,6 +101,22 @@ El acceso anónimo a OpenSky solo entrega ventanas que **terminan en el momento 
 un máximo de unas **18 horas**; cualquier consulta a un día anterior responde 403. Por eso no hay
 días completos previos: el histórico se acumula con cada foto que se publique aquí.
 
+## Análisis de ocupación
+
+`data/analisis.json` cruza las reglas de restricción con el histórico de ocupación y responde tres
+preguntas: cuánta capacidad hay por tamaño de avión, cuánto cuesta ocupar cada posición y cómo es
+el ciclo del día.
+
+Lo que sale del cruce, con los datos del 14 de diciembre de 2026:
+
+- Con flota tamaño C (A320, B737, que es casi toda la observada) **las restricciones apenas
+  muerden**: de 116 posiciones aptas se pueden ocupar 115 a la vez repartiendo bien.
+- El cuello de botella son los aviones grandes: solo **42 posiciones admiten tamaño E** y **5
+  admiten F**.
+- **74 de las 137** posiciones no cierran ninguna vecina al ocuparlas con un tamaño C. En promedio
+  cada posición ocupada cierra 0,67 vecinas.
+- Las más costosas son las **E15**, que se excluyen entre sí, y la **38**, que cierra tres vecinas.
+
 ## Estructura del repositorio
 
 ```
@@ -112,6 +128,7 @@ data/
   osm_raw.txt     Geometría de OpenStreetMap en formato compacto
   ocupacion.json  Última foto de ocupación estimada
   historico.json  Perfil de ocupación por hora
+  analisis.json   Capacidad, costo por posición y ciclo del día
 tools/            Scripts de Python que generan data/ a partir de las fuentes
 ```
 
