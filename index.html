@@ -91,6 +91,29 @@ button,select,input{font:inherit;color:inherit}
 .pos.limited .badge circle{fill:var(--warn)}
 .pos.has-cat .badge circle{fill:var(--navy)}
 .badge text{font:900 15px system-ui;fill:#fff;text-anchor:middle;dominant-baseline:central}
+/* v52: las posiciones de contacto (con puente) van en azul */
+.pos.is-con .ic{fill:#2563eb}
+.pos.is-con text.lb{fill:#1e3a8a}
+body.dark-mode .pos.is-con .ic{fill:#60a5fa}
+.pos.is-con.move .ic{fill:#7c3aed}
+.pos.is-con.blocked .ic{fill:var(--bad)}
+.pos.is-con.limited .ic{fill:var(--warn)}
+.pos.is-con.sel .ic{fill:var(--ok)}
+.pos.is-con.sel.sel-warn .ic{fill:#eab308}
+.pos.is-con.hl .ic{fill:#0284c7}
+.pos.is-con.blocked text.lb{fill:var(--bad-txt)}
+.pos.is-con.limited text.lb{fill:var(--warn-txt)}
+.pos.is-con.sel text.lb{fill:var(--ok-txt)}
+.pos.is-con.sel.sel-warn text.lb{fill:#78350f}
+.pos.is-con.hl text.lb{fill:#0369a1}
+body.dark-mode .pos.is-con text.lb{fill:#f8fafc}
+/* v52: marca en las posiciones donde cabe el avión elegido */
+.fitb{display:none}
+.pos.cabe .fitb{display:block}
+.fitb circle{fill:#16a34a;stroke:#fff;stroke-width:3}
+.fitb text{font:900 14px system-ui;fill:#fff;text-anchor:middle;dominant-baseline:central}
+body.dark-mode .fitb circle{stroke:#0b1120}
+.pos.cabe .ring{display:block;stroke:#16a34a;stroke-width:4;stroke-dasharray:7 6;opacity:.6}
 .edit .pos{cursor:move}
 .edit .pos .hit{stroke:#2563eb;stroke-dasharray:5 4;stroke-width:2}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -1174,7 +1197,8 @@ body.hud-off .modo-row{display:none}
     <span class="lchip"><i style="background:var(--warn)"></i>Con límite</span>
     <span class="lchip"><i style="background:var(--rem)"></i>Remota (bus)</span>
     <span class="lchip"><i style="background:#7c3aed"></i>Movimiento</span>
-    <span class="lchip"><i style="background:#64748b"></i>Contacto (puente)</span>
+    <span class="lchip"><i style="background:#2563eb"></i>Contacto (puente)</span>
+    <span class="lchip"><i style="background:#16a34a"></i>✓ Cabe el avión elegido</span>
   </div>
 
   <!-- Barra de Posiciones Seleccionadas -->
@@ -2177,8 +2201,8 @@ function buildMap(){
   window.__placeAllBlds=()=>{for(let i=0;i<BLDS.length;i++)placeBld(i);};
   for(const id of IDS){
     if(!L[id])continue;
-    const s=SIZE[P[id].max]||42,isRem=isRemotePos(id);
-    const g=S('g',{class:'pos'+(isRem?' is-rem':''),'data-id':id},nodesG);
+    const s=SIZE[P[id].max]||42,isRem=isRemotePos(id),isCon=isContactPos(id);
+    const g=S('g',{class:'pos'+(isRem?' is-rem':'')+(isCon?' is-con':''),'data-id':id},nodesG);
     S('circle',{class:'halo',r:s/2+17},g);
     S('circle',{class:'ring',r:s/2+15},g);
     S('circle',{class:'hit',r:s/2+14},g);
@@ -2190,7 +2214,9 @@ function buildMap(){
     else if(id==='G1'){const sl=S('text',{class:'sublb',y:s/2+29},g);sl.setAttribute('fill','#0369a1');sl.textContent='GRE 24H';}
     const bd=S('g',{class:'badge',transform:`translate(${s/2+3},${-s/2-3})`},g);
     S('circle',{r:12},bd);S('text',{},bd);
-    nodes[id]={g,ig,s,lb,bd,isRem};placeNode(id);
+    const fb=S('g',{class:'fitb',transform:`translate(${-s/2-3},${-s/2-3})`},g);
+    S('circle',{r:11},fb);const ft=S('text',{},fb);ft.textContent='✓';
+    nodes[id]={g,ig,s,lb,bd,fb,isRem,isCon};placeNode(id);
   }
 }
 function placeNode(id){const n=nodes[id],p=L[id];n.g.setAttribute('transform',`translate(${p.x},${p.y})`);n.ig.setAttribute('transform',`rotate(${p.rot})`);}
@@ -2354,7 +2380,9 @@ function renderMap(){
     else if(filterOn()){c=inFilter(id)?'hl':'dim';}
     else if(fits(id)===false)c='dim';
     const was=n.g.classList.contains('flash');
-    n.g.setAttribute('class','pos'+(remNow?' is-rem':'')+' '+c+(was?' flash':''));
+    const conNow=isContactPos(id);
+    const cabe=(state.model||state.cat)&&!isSel&&!af&&fits(id)===true;
+    n.g.setAttribute('class','pos'+(remNow?' is-rem':'')+(conNow?' is-con':'')+(cabe?' cabe':'')+' '+c+(was?' flash':''));
     const bTxt=n.bd.querySelector('text');
     if(isSel&&hasSelRes)bTxt.textContent='!';
     else if(isSel&&scCat)bTxt.textContent=scCat;

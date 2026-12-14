@@ -1,5 +1,11 @@
 # Historial
 
+## v52
+- Las posiciones de contacto (con puente) pasan a azul; las remotas siguen en morado. Los estados
+  (elegida, cerrada, con límite, movimiento) mandan sobre ese color.
+- Al elegir un avión o un tamaño, las posiciones donde cabe quedan marcadas con un ✓ verde y un
+  aro punteado. No se marcan las que están elegidas ni las que quedan cerradas por la selección.
+
 ## v51
 - Línea del tiempo de ocupación en el apartado de Ocupación: barra flotante con ◀ ▶, reproducción
   automática, barra deslizante y salto al pico. Recorre las últimas 18 h de 15 en 15 minutos.
