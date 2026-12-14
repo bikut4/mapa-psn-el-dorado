@@ -166,7 +166,7 @@ body.dark-mode .sug-chip{background:#111827eb;border-color:#334155;color:#f1f5f9
 body.dark-mode .sug-chip:hover{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
 body.dark-mode .sug-chip b{color:#38bdf8}
 
-.icon-btn{width:44px;height:46px;border:0;border-radius:15px;background:#fff;box-shadow:0 4px 16px #0f172a1f;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--navy);flex:none;position:relative}
+.icon-btn{width:44px;height:46px;border:0;border-radius:15px;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 4px 16px #0f172a1f;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--navy);flex:none;position:relative}
 .icon-btn.active{background:var(--navy);color:#fff}
 .icon-btn .dot{display:none;position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#0284c7;border:2px solid #fff}
 .icon-btn.has-filter .dot{display:block}
@@ -249,7 +249,7 @@ body.dark-mode .sug-chip b{color:#38bdf8}
 .dock-fab .pill-cnt{background:var(--ok);color:#fff;padding:2px 8px;border-radius:99px;font-size:.73rem;font-weight:900}
 
 /* Bottom Sheet (Barra de abajo completamente ocultable) */
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:20;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0f172a33;padding-bottom:env(safe-area-inset-bottom);transform:translateY(105%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:20;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0f172a33;padding-bottom:env(safe-area-inset-bottom);transform:translateY(105%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
 .sheet.visible{transform:translateY(0)}
 .sheet-top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 2px}
 .grab{flex:1;border:0;background:none;padding:6px 0;touch-action:none;display:flex;justify-content:center}
@@ -539,7 +539,7 @@ body.geo-mode .estlb{display:block}
 .th-pt{fill:#facc15;stroke:#854d0e;stroke-width:2.5;cursor:grab;pointer-events:all;vector-effect:non-scaling-stroke}
 .th-mid{fill:#fff;stroke:#854d0e;stroke-width:2;cursor:copy;opacity:.85;pointer-events:all;vector-effect:non-scaling-stroke}
 body.dark-mode .rw-name,body.dark-mode .twy-name{stroke:#0b1120;fill:#e2e8f0}
-.layers-panel{display:none;position:fixed;left:10px;right:10px;top:132px;max-width:430px;margin:0 auto;z-index:16;background:#fff;border-radius:18px;box-shadow:0 12px 36px #0f172a40;max-height:calc(100vh - 150px);flex-direction:column;overflow:hidden}
+.layers-panel{display:none;position:fixed;left:10px;right:10px;top:132px;max-width:430px;margin:0 auto;z-index:16;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-radius:18px;box-shadow:0 12px 36px #0f172a40;max-height:calc(100vh - 150px);flex-direction:column;overflow:hidden}
 .layers-panel.open{display:flex}
 .lp-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #e2e8f0;font-size:.95rem}
 .lp-x{border:0;background:#f1f5f9;border-radius:99px;width:34px;height:34px;font-size:1rem;font-weight:800}
@@ -567,7 +567,7 @@ body.geo-mode .scale-bar{display:flex}
 .sb-n{background:#0f172a;color:#fff;border-radius:99px;padding:1px 7px}
 .attrib{position:fixed;right:6px;bottom:2px;z-index:7;font-size:9px;color:#fff;background:#0f172a99;padding:1px 6px;border-radius:6px;pointer-events:none;display:none}
 body.geo-mode.has-bg-on .attrib{display:block}
-body.dark-mode .layers-panel{background:#111827;color:#f1f5f9}
+body.dark-mode .layers-panel{background:rgba(17,24,39,var(--panel-op,1));color:#f1f5f9}
 body.dark-mode .lp-head{border-color:#1e293b}body.dark-mode .lp-x,body.dark-mode .seg{background:#1e293b;color:#f1f5f9}
 body.dark-mode .seg button{color:#cbd5e1}body.dark-mode .seg button.on{background:#f1f5f9;color:#0f172a}
 body.dark-mode .lp-nudge input,body.dark-mode .twy-row input{background:#0b1120;border-color:#334155;color:#f1f5f9}
@@ -649,7 +649,7 @@ details.rg .cnt span{border-radius:99px;padding:2px 8px}
 .rg-row .ac .del{background:#fee2e2;color:#991b1b}
 .rg-row.mod{background:#fffbeb;margin:0 -10px;padding-left:10px;padding-right:10px}
 .rg-add{margin-top:8px;width:100%;border:1px dashed #94a3b8;background:transparent;border-radius:10px;padding:11px;font-weight:800;font-size:.82rem;color:#475569}
-.mv-panel{display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:30;background:#fff;border-radius:20px;box-shadow:0 10px 40px #0f172a55;padding:10px 12px 12px}
+.mv-panel{display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:30;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-radius:20px;box-shadow:0 10px 40px #0f172a55;padding:10px 12px 12px}
 body.mv-on .mv-panel{display:block}
 body.mv-on .dock-fab,body.mv-on .hint,body.mv-on .scale-bar,body.mv-on .sheet{display:none!important}
 .mv-head{display:flex;align-items:center;gap:8px}.mv-head b{font-size:.95rem}.mv-head span{font-size:.76rem;color:#64748b;font-weight:800;flex:1}
@@ -1032,6 +1032,21 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v62: apariencia: escala, transparencia y colocación ===== */
+:root{--ui-fs:1;--panel-op:.93;--panel-w:430px;--panel-vh:72}
+html{font-size:calc(100% * var(--ui-fs,1))}
+.lp-head{position:sticky;top:0;z-index:2;background:inherit}
+@media (pointer:fine) and (min-width:1024px){
+  .layers-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;
+    width:min(var(--panel-w,430px),46vw);max-width:min(var(--panel-w,430px),46vw)!important;
+    max-height:min(calc(var(--panel-vh,72) * 1vh),calc(100vh - 140px))!important}
+  .mv-panel{left:16px!important;right:auto!important;margin:0!important;max-width:min(var(--panel-w,430px),46vw)}
+}
+.ap-row{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:.76rem;font-weight:700;color:#334155}
+.ap-row span{flex:none;width:122px}
+.ap-row input[type=range]{flex:1;accent-color:#0284c7;min-width:70px}
+.ap-row b{flex:none;width:52px;text-align:right;font-variant-numeric:tabular-nums}
+body.dark-mode .ap-row{color:#e2e8f0}
 /* ===== v55: panel compacto, secciones y tamaños ===== */
 .ocu-panel .lp-body{padding:9px 11px}
 .ocu-panel .lp-note{font-size:.71rem;line-height:1.4}
@@ -1133,7 +1148,7 @@ body.dark-mode .lin-uso button{background:#374151;color:#f3f4f6}
   .lin-row button{padding:8px 13px;font-size:.86rem}
   .lin-n{font-size:.8rem}
   .lin-mov{font-size:.78rem;flex-direction:row;flex-wrap:wrap;gap:4px 16px}
-  body.ocu-pc .ocu-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;max-width:min(var(--ocu-w,460px),46vw)!important;width:min(var(--ocu-w,460px),46vw);max-height:min(calc(var(--ocu-vh,72) * 1vh),calc(100vh - 250px))!important}
+  body.ocu-pc .ocu-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;max-width:min(var(--panel-w,430px),46vw)!important;width:min(var(--panel-w,430px),46vw);max-height:min(calc(var(--panel-vh,72) * 1vh),calc(100vh - 250px))!important}
   body.ocu-pc .ocu-panel .lp-body{font-size:.92rem}
   body.ocu-pc .lin-slot{display:none}
 }
@@ -1496,10 +1511,8 @@ body.hud-off .modo-row{display:none}
     <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
       <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
       <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
-      <label class="tam-row"><span>Ancho del menú</span><input type="range" id="tamPanel" min="300" max="680" step="20"><b id="tamPanelV"></b></label>
-      <label class="tam-row"><span>Alto del menú</span><input type="range" id="tamAlto" min="35" max="92" step="1"><b id="tamAltoV"></b></label>
       <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
-      <small class="lp-note">El ancho del menú se aplica en computador; el alto, en cualquier pantalla.</small>
+      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
     </details>
     <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
       <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
@@ -1584,6 +1597,14 @@ body.hud-off .modo-row{display:none}
 <div class="layers-panel" id="layersPanel" role="dialog" aria-label="Capas del mapa">
   <div class="lp-head"><b>🗂 Capas del mapa</b><button class="lp-x" id="lpClose" aria-label="Cerrar">✕</button></div>
   <div class="lp-body">
+    <details class="ocu-sec" id="apBox"><summary>🎨 Apariencia y tamaños</summary>
+      <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
+      <div class="ap-row"><span>Transparencia</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
+      <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
+      <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
+      <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
+      <small class="lp-note">El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
+    </details>
     <div class="lp-t">Vista</div>
     <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
     <div id="lpGeo">
@@ -2980,8 +3001,10 @@ function camBox(b,pad=70){
   let bottom=state.dockVisible?$('sheet').offsetHeight+10:65;
   const bar=$('linBar');
   if(bar&&!bar.hidden&&bar.parentElement===document.body)bottom=Math.max(bottom,bar.offsetHeight+26);
-  const pan=$('ocuPanel');
-  const panW=(pan&&pan.classList.contains('open')&&document.body.classList.contains('ocu-pc'))?pan.offsetWidth+30:0;
+  let panW=0;
+  if(matchMedia('(pointer:fine) and (min-width:1024px)').matches){
+    document.querySelectorAll('.layers-panel.open').forEach(q=>{panW=Math.max(panW,q.offsetWidth+30);});
+  }
   const top=lado?20:Math.max(115,(hud?hud.offsetHeight:109)+8);
   const availH=Math.max(140,ch-bottom-top),availW=Math.max(160,cw-hudW-panW);
   const bw=b.x2-b.x1+2*pad,bh=b.y2-b.y1+2*pad;
@@ -6261,6 +6284,31 @@ function linPlay(on){
 }
 const LIN_PC=()=>matchMedia('(pointer:fine) and (min-width:1024px)').matches;
 /* v55: tamaños ajustables de la línea del tiempo y del menú */
+/* v62: apariencia general */
+const APK='psn_v62_ap';
+let AP={fs:100,op:93,w:430,h:72};
+try{const t=JSON.parse(localStorage.getItem(APK)||'null');if(t)AP=Object.assign(AP,t);}catch(e){}
+function aplicaAp(){
+  const r=document.documentElement.style;
+  r.setProperty('--ui-fs',(AP.fs/100).toFixed(2));
+  r.setProperty('--panel-op',(AP.op/100).toFixed(2));
+  r.setProperty('--panel-w',AP.w+'px');
+  r.setProperty('--panel-vh',AP.h);
+  const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
+  const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+  p('apFs',AP.fs);p('apOp',AP.op);p('apW',AP.w);p('apH',AP.h);
+  t('apFsV',AP.fs+' %');t('apOpV',(100-AP.op)+' %');t('apWV',AP.w+' px');t('apHV',AP.h+' %');
+  try{if(typeof linBarPos==='function')linBarPos();}catch(e){}
+}
+function guardaAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}aplicaAp();}
+setTimeout(()=>{
+  [['apFs','fs'],['apOp','op'],['apW','w'],['apH','h']].forEach(([id,k])=>{
+    const e=$(id);if(!e)return;
+    e.oninput=()=>{AP[k]=+e.value;guardaAp();};
+  });
+  const rb=$('apReset');if(rb)rb.onclick=()=>{AP={fs:100,op:93,w:430,h:72};guardaAp();toast('Apariencia de fábrica.');};
+  aplicaAp();
+},0);
 const TAMK='psn_v55_tam';
 let TAM={curva:0,letra:100,panel:460,alto:72};
 try{const t=JSON.parse(localStorage.getItem(TAMK)||'null');if(t)TAM=Object.assign(TAM,t);}catch(e){}
@@ -6268,12 +6316,10 @@ function aplicaTam(){
   const r=document.documentElement.style;
   if(TAM.curva)r.setProperty('--lin-h',TAM.curva+'px');else r.removeProperty('--lin-h');
   r.setProperty('--lin-fs',(TAM.letra/100).toFixed(2));
-  r.setProperty('--ocu-w',TAM.panel+'px');
-  r.setProperty('--ocu-vh',TAM.alto);
   const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
-  p('tamCurva',TAM.curva||(LIN_PC()?48:34));p('tamLetra',TAM.letra);p('tamPanel',TAM.panel);p('tamAlto',TAM.alto);
+  p('tamCurva',TAM.curva||(LIN_PC()?48:34));p('tamLetra',TAM.letra);
   const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
-  t('tamCurvaV',(TAM.curva||(LIN_PC()?48:34))+' px');t('tamLetraV',TAM.letra+' %');t('tamPanelV',TAM.panel+' px');t('tamAltoV',TAM.alto+' %');
+  t('tamCurvaV',(TAM.curva||(LIN_PC()?48:34))+' px');t('tamLetraV',TAM.letra+' %');
   if(LIN.stays){linPintaStrip();linMarcaStrip();}
   linBarPos();
 }
@@ -6346,11 +6392,11 @@ function renderLinUso(){
   }
   box.append(w);
 }
-['tamCurva','tamLetra','tamPanel','tamAlto'].forEach(id=>{
+['tamCurva','tamLetra'].forEach(id=>{
   const e=$(id);if(!e)return;
   e.oninput=()=>{TAM[id.replace('tam','').toLowerCase()]=+e.value;guardaTam();};
 });
-$('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de fábrica.');};
+$('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de la línea del tiempo de fábrica.');};
 aplicaTam();
 $('linOpen').onclick=()=>linAbrir(!LIN.on);
 $('linPrev').onclick=()=>{linPlay(false);linPaso(-1);};
@@ -6371,6 +6417,23 @@ const _po51=paintOcu;paintOcu=function(){
   _po51();
 };
 const _sync51=window.__v28Sync;window.__v28Sync=function(){if(_sync51)_sync51();linBarPos();};
+/* v62: al abrir o cerrar un menú en computador, el mapa se corre para no quedar debajo */
+setTimeout(()=>{
+  if(!LIN_PC())return;
+  const obs=new MutationObserver(ms=>{
+    for(const m of ms){
+      const el=m.target;if(el.id==='ocuPanel')continue;
+      const now=el.classList.contains('open');
+      if(el.__ab===now)continue;
+      el.__ab=now;
+      if(now)el.__w=el.offsetWidth||el.__w||0;
+      const w=el.__w||0;if(!w||!cam.k)continue;
+      const d=(w+30)/2/cam.k;
+      goTo({cx:cam.cx+(now?-d:d),cy:cam.cy,k:cam.k},320);
+    }
+  });
+  document.querySelectorAll('.layers-panel').forEach(q=>{q.__ab=q.classList.contains('open');obs.observe(q,{attributes:true,attributeFilter:['class']});});
+},0);
 setTimeout(()=>{try{linDock();}catch(e){}},0);
 function init(){const cw=vw(),ch=vh();kMin=Math.min(cw/W,(ch-120)/H)*.8;cam.k=Math.min(cw/W,(ch-120)/H)*1.0;cam.k=clampK(cam.k);cam.cx=W/2;cam.cy=H/2+25/cam.k;applyCam();}
 addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();try{linDock();}catch(e){}});init();

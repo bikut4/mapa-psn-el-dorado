@@ -1,5 +1,15 @@
 # Historial
 
+## v62
+- Apartado «🎨 Apariencia y tamaños» en Capas: tamaño de letra (85–135 %), transparencia de los
+  menús, y ancho y alto de los menús, con botón para volver a lo de fábrica. Se recuerda entre
+  sesiones.
+- Menús, hoja inferior, botones del HUD y editor pasan a fondo translúcido con desenfoque, en claro
+  y en oscuro.
+- En computador todos los menús se acomodan al costado izquierdo, a la misma altura y con el mismo
+  ancho, y el mapa se corre al abrirlos o cerrarlos para que lo que se está mirando no quede debajo.
+  El encuadre también tiene en cuenta el menú abierto.
+
 ## v61
 - Arreglado el recorte de los iconos: el recuadro de cada silueta se amplía hasta donde llega el
   dibujo (estabilizador, winglets y trazo del contorno), que antes quedaba cortado en los aviones
