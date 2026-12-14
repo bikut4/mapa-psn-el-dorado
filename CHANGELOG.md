@@ -1,5 +1,12 @@
 # Historial
 
+## v50
+- Al elegir un sector en la lista, el mapa lo centra, oculta su letrero y deja a la vista solo las
+  posiciones de ese sector (y las que estén elegidas o restringidas). «Todo el aeropuerto» vuelve
+  a mostrarlo todo.
+- Corregido el encuadre en horizontal y en pantallas anchas: antes el alto disponible se calculaba
+  con los controles del costado y el mapa quedaba descentrado.
+
 ## v49
 - La tarjeta que sale sobre una PSN es translúcida (se ve el mapa detrás), más corta y se cierra
   con un clic fuera de ella.

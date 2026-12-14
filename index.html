@@ -1004,6 +1004,12 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v50: ver un solo sector ===== */
+.pos.sec-off{display:none}
+body.sec-focus #zones g.zone>text{display:none}
+body.sec-focus #zones g.zone.sec-out>rect{opacity:.35}
+.sec-sel.solo{background:var(--navy);color:#fff}
+body.dark-mode .sec-sel.solo{background:#38bdf8;color:#0f172a}
 /* ===== v48: lista de sectores y pestañas ===== */
 .sec-sel{flex:none;border:0;background:#ffffffee;backdrop-filter:blur(6px);color:var(--navy);border-radius:99px;height:40px;padding:0 14px;font-weight:800;font-size:.84rem;box-shadow:0 3px 10px #0f172a1f;max-width:62vw}
 body.dark-mode .sec-sel{background:#111827eb;color:#f1f5f9}
@@ -2492,11 +2498,17 @@ const vw=()=>svg.clientWidth,vh=()=>svg.clientHeight;
 function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
 const clampK=k=>Math.max(kMin,Math.min(kMax,k));
 function camBox(b,pad=70){
-  const cw=vw(),ch=vh(),bottom=state.dockVisible?$('sheet').offsetHeight+10:65,top=Math.max(115,(document.querySelector('.hud')||{offsetHeight:109}).offsetHeight+8),availH=ch-bottom-top;
+  const hud=document.querySelector('.hud');
+  const lado=matchMedia('(orientation:landscape) and (min-width:560px)').matches;
+  const hudW=(lado&&hud)?hud.offsetWidth:0;          /* en horizontal los controles van a la derecha */
+  const cw=vw(),ch=vh();
+  const bottom=state.dockVisible?$('sheet').offsetHeight+10:65;
+  const top=lado?20:Math.max(115,(hud?hud.offsetHeight:109)+8);
+  const availH=Math.max(140,ch-bottom-top),availW=Math.max(160,cw-hudW);
   const bw=b.x2-b.x1+2*pad,bh=b.y2-b.y1+2*pad;
-  const k=clampK(Math.min(cw/bw,availH/bh));
+  const k=clampK(Math.min(availW/bw,availH/bh));
   const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
-  return{cx,cy:cy+(ch/2-(top+availH/2))/k,k};
+  return{cx:cx+(cw/2-availW/2)/k,cy:cy+(ch/2-(top+availH/2))/k,k};
 }
 function goTo(t,ms=400){cancelAnimationFrame(anim);if(!isFinite(t.cx)||!isFinite(t.cy)||!isFinite(t.k)||t.k<=0)return;if(!(ms>0)){Object.assign(cam,t);applyCam();renderMap();return;}const s={...cam},t0=performance.now();const step=now=>{const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cam.cx=s.cx+(t.cx-s.cx)*e;cam.cy=s.cy+(t.cy-s.cy)*e;cam.k=s.k*Math.pow(t.k/s.k,e);applyCam();if(u<1)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);}
 function boxOf(ids){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const id of ids){if(!L[id])continue;const s=(nodes[id]?nodes[id].s:50)/2+22;x1=Math.min(x1,L[id].x-s);x2=Math.max(x2,L[id].x+s);y1=Math.min(y1,L[id].y-s);y2=Math.max(y2,L[id].y+s+22);}return{x1,y1,x2,y2};}
@@ -3514,18 +3526,58 @@ buildMap();syncFilterOptions();renderSuggestedStrip();setTab('res',false);render
 /* ===== v28: navegación por sectores, aviso inicial y guía ===== */
 const SECTOR_NAMES={espin_norte:'Espigón norte',norte:'Muelle norte',sur:'Espigón sur',rem_norte:'Remotas norte',rem_sur:'Remotas sur',t2:'Puente aéreo',carga:'Carga',manto:'Mantenimiento',recinto:'Prueba de motores'};
 const SECTOR_ORDER=['espin_norte','norte','sur','rem_norte','rem_sur','t2','carga','manto'];
+/* v50: qué PSN pertenece a cada sector del mapa */
+const SECTOR_PSN={
+  norte:id=>inR(id,11,24),
+  espin_norte:id=>inR(id,25,61),
+  rem_norte:id=>inR(id,62,68),
+  sur:id=>inR(id,71,89),
+  rem_sur:id=>inR(id,101,107),
+  carga:id=>/^E/.test(id),
+  t2:id=>/^F\d+$/.test(id),
+  manto:id=>!!P[id]&&P[id].gate==='Manto',
+  recinto:id=>!!P[id]&&P[id].gate==='Recinto'
+};
+let SECFOCUS=null;const APROFF=new Set();
+function enSector(id,k){const f=SECTOR_PSN[k];return !f||f(id);}
+function nSector(k){let n=0;for(const id in P)if(enSector(id,k))n++;return n;}
+function applySectorFocus(){
+  const k=SECFOCUS;
+  document.body.classList.toggle('sec-focus',!!k);
+  const s=$('secSel');if(s)s.classList.toggle('solo',!!k);
+  zonesG.querySelectorAll('g.zone').forEach(g=>{
+    g.classList.toggle('sec-out',!!k&&g.getAttribute('data-group')!==k);
+  });
+  const aff=k?computeAllAffected():null;
+  for(const id in nodes){
+    const fuera=!!k&&!enSector(id,k)&&!state.selected.includes(id)&&!(aff&&aff.has(id));
+    nodes[id].g.classList.toggle('sec-off',fuera);
+    if(APR[id]){
+      if(fuera){APR[id].style.display='none';APROFF.add(id);}
+      else if(APROFF.has(id)){APR[id].style.display='';APROFF.delete(id);}
+    }
+  }
+}
 function zoneBoxOf(key){const z=zrect(key);return z?{x1:z.x,y1:z.y,x2:z.x+z.w,y2:z.y+z.h}:null;}
 const quickRow=$('quickRow'),secChips={};
 function markSector(key){const s=$('secSel');if(s)s.value=key||'';}
 function gotoSector(key){
   const b=key==='todo'?null:zoneBoxOf(key);
-  if(!b){markSector('todo');return fitAll();}
-  let t=camBox(b,40);
-  if(t.k<.3){ /* sector muy largo: mostrar su inicio a tamaño legible */
-    const k=.42,w=(vw()-30)/k;
-    t=camBox({x1:b.x1,x2:b.x1+w,y1:b.y1,y2:b.y2},0);
+  if(!b){
+    SECFOCUS=null;markSector('todo');render();fitAll();
+    return;
+  }
+  SECFOCUS=SECTOR_PSN[key]?key:null;
+  render();
+  /* se encuadra sobre las posiciones reales del sector, no sobre el rectángulo de la zona */
+  const ids=SECFOCUS?Object.keys(P).filter(id=>L[id]&&nodes[id]&&enSector(id,SECFOCUS)):[];
+  let t=camBox(ids.length?boxOf(ids):b,ids.length?60:40);
+  if(t.k<.3){ /* sector muy largo: centrarlo a un tamaño legible */
+    const k=.42,w=(vw()-30)/k,cx=(b.x1+b.x2)/2;
+    t=camBox({x1:cx-w/2,x2:cx+w/2,y1:b.y1,y2:b.y2},0);
   }
   goTo(t,450);markSector(key);
+  if(SECFOCUS)toast(SECTOR_NAMES[key]+' · solo sus '+nSector(key)+' posiciones. Elige «Todo el aeropuerto» para ver el resto.');
 }
 (function buildSectorUI(){
   const sel=document.createElement('select');sel.className='sec-sel';sel.id='secSel';
@@ -3556,7 +3608,7 @@ function gotoSector(key){
     }
   };
   /* el chip activo se apaga cuando el usuario mueve el mapa a mano */
-  svg.addEventListener('pointerdown',()=>{if(!ptrs.size)markSector('');});
+  svg.addEventListener('pointerdown',()=>{if(!ptrs.size&&!SECFOCUS)markSector('');});
 })();
 
 /* Aviso inicial y leyenda solo cuando hace falta */
@@ -4802,10 +4854,11 @@ function paintOcu(){
   const m=ocuByPsn();
   for(const [pid,a] of m){
     const n=nodes[pid],p=L[pid];if(!n||!p||n.g.style.display==='none')continue;
+    if(SECFOCUS&&!enSector(pid,SECFOCUS)&&!state.selected.includes(pid))continue;
     S('circle',{cx:p.x,cy:p.y,r:(n.s/2+30),class:'ocu-ring'},g);
     const tt=S('text',{x:p.x,y:p.y-(n.s/2+40),class:'ocu-lb'},g);tt.textContent=a.cs;
   }
-  if(window.__geoOn)for(const a of (OCU.aeronaves||[])){
+  if(window.__geoOn&&!SECFOCUS)for(const a of (OCU.aeronaves||[])){
     if(a.estado!=='rodando'&&a.estado!=='fuera')continue;
     const w=ll2w(a.lat,a.lon);
     S('circle',{cx:w.x,cy:w.y,r:11,class:'ocu-dot'},g);
@@ -4813,6 +4866,7 @@ function paintOcu(){
   }
 }
 const _rm35=renderMap;renderMap=function(){_rm35();paintOcu();};
+const _rm50=renderMap;renderMap=function(){_rm50();applySectorFocus();};
 const _al35=applyLayers;applyLayers=function(){_al35();$('g-ocu').style.display=LAY.ocu?'':'none';};
 function renderOcu(){
   if(!OCU)return;
