@@ -1,5 +1,10 @@
 # Historial
 
+## v46
+- Tarjeta flotante en computador al elegir una posición: sala, tamaños, restricciones que genera y
+  las aeronaves más comunes ahí, elegibles con un clic. Se detecta el equipo por el tipo de puntero
+  y el ancho de pantalla; en móvil no aparece.
+
 ## v45
 - Una salida se considera ocupando su posición desde 40 min antes del despegue en tamaño C o menor,
   y desde 90 min antes en tamaño mayor, hasta que el tablero la dé como despegada. Las demoras

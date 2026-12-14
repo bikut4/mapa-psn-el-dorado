@@ -25,6 +25,9 @@ se abre con doble clic en el computador o en el celular, sin instalar nada.
 - **Ocupación estimada**: cruza la señal ADS-B pública de las aeronaves en tierra con el tablero de
   vuelos para mostrar qué posiciones parecen ocupadas ahora. Es una estimación, no la asignación
   real de OPAIN.
+- **En computador**: al elegir una posición se abre junto a ella una tarjeta con la sala, los
+  tamaños admitidos, lo que cierra o limita y las aeronaves más comunes ahí, para elegir el avión
+  sin abrir el panel. Se desactiva en «Capas → Controles en pantalla».
 - **Horizontal**: con el teléfono acostado los controles se van al costado derecho. El botón ◉ los
   oculta todos para despejar el mapa, y en «Capas» se elige cuáles se ven.
 - Modo claro y oscuro.
