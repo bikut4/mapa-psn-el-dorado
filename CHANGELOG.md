@@ -1,5 +1,11 @@
 # Historial
 
+## v49
+- La tarjeta que sale sobre una PSN es translúcida (se ve el mapa detrás), más corta y se cierra
+  con un clic fuera de ella.
+- Al elegir una PSN sin decir qué avión llega, se asume la aeronave de mayor categoría que admite
+  esa posición, de modo que las restricciones se ven de una vez.
+
 ## v48
 - La aplicación se divide en dos pestañas: Restricciones (mapa, lista de PSN, filtros, editor de
   reglas, selección manual) y Ocupación (datos públicos y escenarios de máxima ocupación). La

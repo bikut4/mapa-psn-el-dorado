@@ -962,39 +962,42 @@ body.dark-mode .asg-leg .l-sa{background:#1d3a4d;color:#bae6fd}
 body.dark-mode .asg-leg .l-cr{background:#4a3a1a;color:#fde68a}
 body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
 /* ===== v46: tarjeta flotante en computador ===== */
-.psn-pop{display:none;position:fixed;z-index:17;width:252px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 12px 36px #0f172a4d;padding:10px 11px 11px;font-size:.82rem}
-.psn-pop::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-9px;bottom:-16px;border:9px solid transparent;border-top-color:#fff;filter:drop-shadow(0 6px 4px #0f172a1a)}
-.psn-pop.abajo::after{bottom:auto;top:-16px;border-top-color:transparent;border-bottom-color:#fff}
-body.dark-mode .psn-pop::after{border-top-color:#1f2937}
-body.dark-mode .psn-pop.abajo::after{border-top-color:transparent;border-bottom-color:#1f2937}
+.psn-pop{display:none;position:fixed;z-index:17;width:228px;max-width:92vw;background:#ffffffd4;-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid #ffffff99;border-radius:14px;box-shadow:0 10px 30px #0f172a3d;padding:9px 10px 10px;font-size:.82rem}
+.psn-pop::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-9px;bottom:-16px;border:9px solid transparent;border-top-color:#ffffffd4;filter:drop-shadow(0 5px 3px #0f172a1a)}
+.psn-pop.abajo::after{bottom:auto;top:-16px;border-top-color:transparent;border-bottom-color:#ffffffd4}
+body.dark-mode .psn-pop::after{border-top-color:#1f2937d9}
+body.dark-mode .psn-pop.abajo::after{border-top-color:transparent;border-bottom-color:#1f2937d9}
 .pp-cats{display:flex;gap:5px;flex-wrap:wrap}
-.pp-cats button{flex:1;min-width:38px;border:0;background:#eef2f6;border-radius:10px;padding:8px 4px;font-weight:900;font-size:.92rem;color:#0f172a;line-height:1}
-.pp-cats button small{display:block;font-size:.56rem;font-weight:700;opacity:.65;margin-top:2px}
+.pp-cats button{flex:1;min-width:34px;border:0;background:#0f172a12;border-radius:9px;padding:6px 3px;font-weight:900;font-size:.86rem;color:#0f172a;line-height:1}
+.pp-cats button small{display:block;font-size:.54rem;font-weight:700;opacity:.62;margin-top:1px}
 .pp-cats button.on{background:#0f172a;color:#fff}
 body.dark-mode .pp-cats button{background:#374151;color:#f3f4f6}
 body.dark-mode .pp-cats button.on{background:#38bdf8;color:#0f172a}
 .psn-pop.on{display:block}
-.pp-h{display:flex;align-items:center;gap:9px;margin-bottom:7px}
-.pp-n{min-width:44px;height:38px;border-radius:11px;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex:none}
+.pp-h{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pp-n{min-width:38px;height:32px;border-radius:10px;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:.95rem;flex:none}
 .pp-n.rem{background:#6d28d9}.pp-n.car{background:#a16207}
 .pp-t{flex:1;min-width:0}
-.pp-t b{display:block;font-size:.88rem;line-height:1.2}
-.pp-t small{color:#64748b;font-size:.73rem}
-.pp-x{border:0;background:#f1f5f9;border-radius:9px;width:28px;height:28px;font-weight:800;flex:none;color:#334155}
-.pp-kv{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.pp-kv span{background:#f1f5f9;border-radius:8px;padding:4px 9px;font-size:.73rem;font-weight:700;color:#334155}
+.pp-t b{display:block;font-size:.82rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-t small{display:block;color:#64748b;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-x{border:0;background:#0f172a14;border-radius:8px;width:24px;height:24px;font-weight:800;flex:none;color:#334155;font-size:.7rem}
+.pp-kv{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:7px 0 0}
+.pp-kv span{background:#0f172a0f;border-radius:8px;padding:3px 8px;font-size:.71rem;font-weight:700;color:#334155}
+.pp-kv .go{margin-left:auto;background:none;padding:3px 2px;color:#0f172a;text-decoration:underline;cursor:pointer}
+body.dark-mode .pp-kv .go{background:none;color:#7dd3fc}
 .pp-kv .bad{background:#fee2e2;color:#991b1b}.pp-kv .warn{background:#fef3c7;color:#92400e}.pp-kv .ok{background:#dcfce7;color:#166534}
 .pp-lb{margin:9px 0 5px;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:800}
 .pp-ms{display:flex;flex-wrap:wrap;gap:5px}
 .pp-ms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
-.pp-ms button{border:0;background:#eef2f6;border-radius:9px;padding:7px 4px;font-weight:800;font-size:.8rem;color:#0f172a;text-align:center}
+.pp-ms{margin-top:5px}
+.pp-ms button{border:0;background:#0f172a12;border-radius:9px;padding:6px 3px;font-weight:800;font-size:.76rem;color:#0f172a;text-align:center}
 .pp-ms button.on{background:#0f172a;color:#fff}
 .pp-ms button.off{opacity:.42;text-decoration:line-through}
 .pp-ms button small{display:block;font-size:.62rem;font-weight:700;opacity:.7}
 .pp-act{display:flex;gap:6px;margin-top:10px}
 .pp-act button{flex:1;border:0;border-radius:10px;padding:9px;font-weight:800;font-size:.78rem;background:#eef2f6;color:#334155}
 .pp-act .pri{background:#0f172a;color:#fff}
-body.dark-mode .psn-pop{background:#1f2937;color:#f3f4f6}
+body.dark-mode .psn-pop{background:#1f2937d9;border-color:#ffffff1f;color:#f3f4f6}
 body.dark-mode .pp-t small,body.dark-mode .pp-lb{color:#9ca3af}
 body.dark-mode .pp-kv span,body.dark-mode .pp-ms button,body.dark-mode .pp-act button,body.dark-mode .pp-x{background:#374151;color:#f3f4f6}
 body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;color:#0f172a}
@@ -1811,15 +1814,19 @@ const state={
 };
 
 /* Calcula restricciones combinadas de TODAS las posiciones seleccionadas */
+/* v49: si no se eligio avion, se asume la aeronave de mayor categoria que admite la PSN */
+function catAsumida(id){
+  if(state.scenarioAssign[id])return state.scenarioAssign[id];
+  if(state.model&&fits(id))return catOf(state.model);
+  if(state.cat&&fits(id))return state.cat;
+  return P[id]?P[id].max:null;
+}
 function computeAllAffected(){
   const combined=new Map();
   for(const src of state.selected){
-    const srcCat=state.scenarioAssign[src]||state.cat;
+    const srcCat=catAsumida(src);
     const srcModel=state.scenarioAssign[src]?null:state.model;
-    if(!state.scenarioAssign[src]){
-      if(srcModel&&!fits(src))continue;
-      if(srcCat&&!fits(src))continue;
-    }
+    if(!state.scenarioAssign[src]&&(state.model||state.cat)&&!fits(src))continue;
     const m=computeAffectedFor(src,srcModel,srcCat);
     for(const [tgt,ef] of m){
       if(state.selected.includes(tgt))continue;
@@ -2030,7 +2037,7 @@ function verdictLines(targetId=state.psn){
   if(state.selected.length){
     for(const src of state.selected){
       if(src===targetId)continue;
-      const srcCat=state.scenarioAssign[src]||state.cat;
+      const srcCat=catAsumida(src);
       const srcModel=state.scenarioAssign[src]?null:state.model;
       const m=computeAffectedFor(src,srcModel,srcCat);
       if(m.has(targetId)){
@@ -2132,7 +2139,7 @@ function getSelectedRestrictionMap(){
 
   const checkPair = (src, tgt) => {
     if(src === tgt) return;
-    const srcCat = state.scenarioAssign[src] || state.cat;
+    const srcCat = catAsumida(src);
     const srcModel = state.scenarioAssign[src] ? null : state.model;
     const m = computeAffectedFor(src, srcModel, srcCat);
     if(m.has(tgt)){
@@ -2681,7 +2688,7 @@ function renderPeek(){
   const p=P[state.psn],sInfo=getSalaInfo(state.psn),allAff=computeAllAffected();
   const nb=[...allAff.values()].filter(r=>r.kind==='blocked').length,nl=allAff.size-nb,w=worstOf(verdictLines());
   const scCat=state.scenarioAssign[state.psn];
-  const ctx=scCat?`Escenario: tamaño ${scCat}`:state.model?`Tu avión: ${state.model}`:state.cat?`Tu avión: tamaño ${state.cat}`:`Sin avión elegido (máx. tamaño ${p.max})`;
+  const ctx=scCat?`Escenario: tamaño ${scCat}`:state.model?`Tu avión: ${state.model}`:state.cat?`Tu avión: tamaño ${state.cat}`:`Asumido: tamaño ${p.max} (el mayor que admite)`;
   const multiTxt=state.selected.length>1?` (${state.selected.length} ocupadas)`:'';
   el.innerHTML=`
     <div class="pbadge ${w}">${state.psn}</div>
@@ -5300,25 +5307,20 @@ function showPop(id){
   let nb=0,nl=0;for(const [,e2] of aff)e2.kind==='blocked'?nb++:nl++;
   const rem=isRemotePos(id),car=/^E/.test(id);
   const cats=CATS.filter(c=>CATS.indexOf(c)>=CATS.indexOf(p.min)&&CATS.indexOf(c)<=CATS.indexOf(p.max));
-  const sel=state.model?catOf(state.model):state.cat;
+  const sel=catAsumida(id);
   const sug=sel?sugeridas(id,sel,3):[];
+  const asum=!state.model&&!state.cat&&!state.scenarioAssign[id];
   el.innerHTML=`<div class="pp-h"><span class="pp-n${rem?' rem':car?' car':''}">${esc(id)}</span>
       <span class="pp-t"><b>${esc(si.shortTag||'')}</b><small>${esc((si.sala||'').split(' · ')[0])}</small></span>
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
-    <div class="pp-lb">¿Qué tamaño de avión entra?</div>
-    <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
-    ${sel?`<div class="pp-lb">Las 3 más usadas en El Dorado${sug.some(x=>x.visto)?' · ✓ visto hoy':''}</div>
-      <div class="pp-ms" id="ppMs">${sug.length?sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join(''):'<small style="grid-column:1/4">Sin modelos de ese tamaño aquí.</small>'}</div>`:''}
-    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">no cierra vecinas</span>':''}${sel?'<span>'+esc(CAT_INFO[sel].span)+'</span>':''}</div>
-    <div class="pp-act"><button class="pri" id="ppDet">Ver detalle</button>${sel?'<button id="ppClr">Quitar</button>':''}</div>`;
+    <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}" title="Tamaño ${c}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
+    ${sug.length?`<div class="pp-ms" id="ppMs">${sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join('')}</div>`:''}
+    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">libre</span>':''}${asum?'<span>asumido</span>':''}<span class="go" id="ppDet">detalle ›</span></div>`;
   el.classList.add('on');
   $('ppX').onclick=hidePop;
   $('ppDet').onclick=()=>{hidePop();setDockVisible(true);setTab('res',false);setOpen(true);};
-  const clr=$('ppClr');if(clr)clr.onclick=()=>{state.model=null;state.cat=null;render();};
   el.querySelectorAll('#ppCats button').forEach(b=>b.onclick=()=>{
-    const c=b.dataset.c;
-    if(sel===c&&!state.model){state.cat=null;}else{state.cat=c;state.model=null;}
-    render();
+    state.cat=b.dataset.c;state.model=null;render();
   });
   el.querySelectorAll('#ppMs button').forEach(b=>b.onclick=()=>{
     if(state.model===b.dataset.m){state.model=null;state.cat=sel;}
@@ -5343,6 +5345,13 @@ function placePop(){
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
+/* v49: un clic fuera de la tarjeta la cierra */
+addEventListener('pointerdown',e=>{
+  if(!popId)return;
+  const el=$('psnPop');
+  if(el&&(el===e.target||el.contains(e.target)))return;
+  hidePop();
+},true);
 function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();renderOcu();render();}
