@@ -874,6 +874,25 @@ body.dark-mode .ocu-row .oc-zon{background:#374151;color:#cbd5e1}
 body.dark-mode .ocu-leg .c1{background:#134e4a;color:#99f6e4}
 body.dark-mode .ocu-leg .c2{background:#4a3a1a;color:#fde68a}
 body.dark-mode .ocu-leg .c3{background:#374151;color:#cbd5e1}
+.hist-wrap{overflow-x:auto;scrollbar-width:none;margin:8px -2px 0;padding:0 2px}
+.hist-wrap::-webkit-scrollbar{display:none}
+.hist{display:flex;gap:3px;align-items:flex-end;height:132px;min-width:max-content}
+.hist button{width:28px;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.hist .bar{width:100%;border-radius:5px 5px 0 0;background:#99f6e4;min-height:3px;transition:.15s}
+.hist .pk .bar,.hist button.pico .bar{background:#f59e0b}
+.hist .sel .bar{background:#0f766e;outline:2px solid #0f766e;outline-offset:1px}
+.hist .lb{font-size:.6rem;font-weight:800;color:#64748b;margin-top:4px}
+.hist .vl{font-size:.58rem;font-weight:800;color:#0f766e;margin-bottom:2px}
+.hist .par{opacity:.45}
+.hist-det{margin-top:9px;background:#f1f5f9;border-radius:12px;padding:10px 12px;font-size:.8rem;line-height:1.45;min-height:42px}
+.hist-det b{font-weight:800}
+.hist-det .kv{display:flex;gap:10px;flex-wrap:wrap;margin-top:5px;font-size:.76rem;color:#475569}
+body.dark-mode .hist-det{background:#111827;color:#e5e7eb}
+body.dark-mode .hist-det .kv{color:#9ca3af}
+body.dark-mode .hist .bar{background:#134e4a}
+body.dark-mode .hist button.pico .bar{background:#b45309}
+body.dark-mode .hist .sel .bar{background:#2dd4bf;outline-color:#2dd4bf}
+body.dark-mode .hist .lb{color:#9ca3af}body.dark-mode .hist .vl{color:#5eead4}
 </style>
 </head>
 <body>
@@ -1132,6 +1151,13 @@ body.dark-mode .ocu-leg .c3{background:#374151;color:#cbd5e1}
     <div id="ocuLand"></div>
     <div class="lp-t">En movimiento (rodaje)</div>
     <div id="ocuMov"></div>
+    <div class="lp-t">Ocupación por hora <small>(últimas 18 h)</small></div>
+    <div class="ocu-stamp" id="histWin"></div>
+    <div class="ocu-stamp" style="margin-top:6px">Horas de mayor ocupación</div>
+    <div class="psn-chips" id="histTop"></div>
+    <div class="hist-wrap"><div class="hist" id="histBars"></div></div>
+    <div class="hist-det" id="histDet"></div>
+    <small class="lp-note" id="histNote"></small>
     <div class="lp-t">Puertas en uso <small>(tablero público)</small></div>
     <div id="ocuGates"></div>
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
@@ -4529,7 +4555,7 @@ function renderOcu(){
   bAll.textContent=on?'✕ Quitar las '+nIds+' del mapa':'📍 Poner las '+nIds+' en el mapa';
   bAll.classList.toggle('off',on);
   bAll.disabled=!nIds;
-  renderOcuLand();
+  renderOcuLand();renderHist();
   const L1=$('ocuList');L1.replaceChildren();
   if(!m.size)L1.innerHTML='<div class="empty-box">Ninguna aeronave coincide con una posición.</div>';
   for(const [pid,a] of [...m].sort((x,y)=>x[0].localeCompare(y[0],undefined,{numeric:true}))){
@@ -4644,6 +4670,45 @@ function landTap(a){
   }
   toast('Esta aeronave dejó de transmitir y no aparece en el tablero, así que no hay pista de su posición.');
 }
+const HIST_EMB={"v":1,"generado":"2026-12-14T18:15:04+00:00","ventana":{"desde":1797207239,"hasta":1797272039,"horas":18,"desde_txt":"2026-12-13 19:13","hasta_txt":"2026-12-14 13:13"},"fuente":"OpenSky Network · /flights/arrival y /flights/departure (SKBO)","horas":[{"dia":"2026-12-13","h":19,"llegadas":8,"salidas":7,"neto":1,"nivel":6,"mov":15,"parcial":true},{"dia":"2026-12-13","h":20,"llegadas":19,"salidas":13,"neto":6,"nivel":12,"mov":32,"parcial":false},{"dia":"2026-12-13","h":21,"llegadas":21,"salidas":24,"neto":-3,"nivel":9,"mov":45,"parcial":false},{"dia":"2026-12-13","h":22,"llegadas":26,"salidas":25,"neto":1,"nivel":11,"mov":51,"parcial":false},{"dia":"2026-12-13","h":23,"llegadas":23,"salidas":19,"neto":4,"nivel":14,"mov":42,"parcial":false},{"dia":"2026-12-14","h":0,"llegadas":14,"salidas":6,"neto":8,"nivel":22,"mov":20,"parcial":false},{"dia":"2026-12-14","h":1,"llegadas":4,"salidas":3,"neto":1,"nivel":23,"mov":7,"parcial":false},{"dia":"2026-12-14","h":2,"llegadas":9,"salidas":3,"neto":6,"nivel":29,"mov":12,"parcial":false},{"dia":"2026-12-14","h":3,"llegadas":7,"salidas":3,"neto":4,"nivel":33,"mov":10,"parcial":false},{"dia":"2026-12-14","h":4,"llegadas":11,"salidas":2,"neto":9,"nivel":42,"mov":13,"parcial":false},{"dia":"2026-12-14","h":5,"llegadas":21,"salidas":32,"neto":-11,"nivel":30,"mov":53,"parcial":false},{"dia":"2026-12-14","h":6,"llegadas":14,"salidas":27,"neto":-13,"nivel":18,"mov":41,"parcial":false},{"dia":"2026-12-14","h":7,"llegadas":27,"salidas":24,"neto":3,"nivel":21,"mov":51,"parcial":false},{"dia":"2026-12-14","h":8,"llegadas":22,"salidas":28,"neto":-6,"nivel":14,"mov":50,"parcial":false},{"dia":"2026-12-14","h":9,"llegadas":28,"salidas":29,"neto":-1,"nivel":14,"mov":57,"parcial":false},{"dia":"2026-12-14","h":10,"llegadas":23,"salidas":22,"neto":1,"nivel":14,"mov":45,"parcial":false},{"dia":"2026-12-14","h":11,"llegadas":35,"salidas":7,"neto":28,"nivel":42,"mov":42,"parcial":false},{"dia":"2026-12-14","h":12,"llegadas":30,"salidas":6,"neto":24,"nivel":67,"mov":36,"parcial":false},{"dia":"2026-12-14","h":13,"llegadas":2,"salidas":7,"neto":-5,"nivel":62,"mov":9,"parcial":true}],"max_nivel":67,"curva":{"paso":900,"desde":1797207239,"valores":[2,0,3,6,10,13,12,12,11,12,9,9,6,9,11,11,11,16,12,14,19,19,19,22,22,23,24,23,23,25,25,29,28,27,27,33,33,35,38,42,40,32,29,30,30,27,22,18,17,17,17,21,14,18,17,14,11,9,13,14,14,15,14,14,18,25,33,42,52,61,67,67,62]},"pico_ocupacion":[{"dia":"2026-12-14","h":12,"nivel":67},{"dia":"2026-12-14","h":4,"nivel":42},{"dia":"2026-12-14","h":11,"nivel":42}],"pico_movimientos":[{"dia":"2026-12-14","h":9,"mov":57},{"dia":"2026-12-14","h":5,"mov":53},{"dia":"2026-12-13","h":22,"mov":51}],"metrica":"Aeronaves en tierra por encima del mínimo de la ventana. Es un mínimo: solo cuenta las que emiten ADS-B.","limite":"El acceso anónimo a OpenSky solo entrega ventanas que terminan en el momento de la consulta, con un máximo de unas 18 horas. Por eso no hay días completos anteriores: el histórico se va acumulando con cada foto."};
+let HIST=HIST_EMB, histSel=null;
+const hLbl=x=>('0'+x.h).slice(-2)+':00';
+function renderHist(){
+  if(!HIST||!HIST.horas)return;
+  $('histWin').textContent='Desde '+HIST.ventana.desde_txt+' hasta '+HIST.ventana.hasta_txt+' (hora de Bogotá) · '+HIST.horas.length+' horas';
+  const mx=Math.max(1,HIST.max_nivel||1);
+  const pk=new Set((HIST.pico_ocupacion||[]).map(x=>x.dia+' '+x.h));
+  const tc=$('histTop');tc.replaceChildren();
+  for(const p of (HIST.pico_ocupacion||[])){
+    const b=document.createElement('button');
+    b.textContent=('0'+p.h).slice(-2)+':00 · '+p.nivel;
+    b.onclick=()=>selHour(HIST.horas.findIndex(h=>h.dia===p.dia&&h.h===p.h));
+    tc.append(b);
+  }
+  const box=$('histBars');box.replaceChildren();
+  HIST.horas.forEach((h,i)=>{
+    const b=document.createElement('button');
+    b.className=(pk.has(h.dia+' '+h.h)?'pico ':'')+(h.parcial?'par ':'')+(histSel===i?'sel':'');
+    b.innerHTML=`<span class="vl">${h.nivel}</span><span class="bar" style="height:${Math.max(3,Math.round(h.nivel/mx*86))}px"></span><span class="lb">${('0'+h.h).slice(-2)}</span>`;
+    b.onclick=()=>selHour(i);
+    box.append(b);
+  });
+  if(histSel==null)histSel=HIST.horas.reduce((a,h,i,arr)=>h.parcial?a:(arr[a].nivel>=h.nivel&&!arr[a].parcial?a:i),0);
+  selHour(histSel,true);
+  $('histNote').textContent=(HIST.metrica||'')+' '+(HIST.limite||'');
+}
+function selHour(i,quiet){
+  if(i==null||i<0||!HIST.horas[i])return;
+  histSel=i;const h=HIST.horas[i];
+  document.querySelectorAll('#histBars button').forEach((b,j)=>{b.classList.toggle('sel',j===i);if(j===i)try{b.scrollIntoView({block:'nearest',inline:'center',behavior:quiet?'auto':'smooth'});}catch(e){}});
+  const rank=[...HIST.horas].filter(x=>!x.parcial).sort((a,b)=>b.nivel-a.nivel).findIndex(x=>x.dia===h.dia&&x.h===h.h)+1;
+  const tot=IDS.length;
+  $('histDet').innerHTML=`<b>${esc(h.dia)} · ${hLbl(h)}</b>${h.parcial?' <span style="opacity:.7">(hora incompleta)</span>':''}
+   <div class="kv"><span>↓ ${h.llegadas} llegadas</span><span>↑ ${h.salidas} salidas</span><span>neto ${h.neto>0?'+':''}${h.neto}</span></div>
+   <div class="kv"><span><b>${h.nivel}</b> aeronaves en tierra sobre el mínimo de la ventana</span></div>
+   <div class="kv"><span>Puesto ${rank||'—'} de ${HIST.horas.filter(x=>!x.parcial).length} horas</span><span>≈ ${Math.round(h.nivel/tot*100)}% de las ${tot} posiciones</span></div>`;
+  if(!quiet)toast(hLbl(h)+': '+h.llegadas+' llegadas, '+h.salidas+' salidas, nivel '+h.nivel);
+}
 function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';LAY.ocu=true;applyLayers();renderOcu();render();}
@@ -4659,7 +4724,10 @@ $('ocuRef').onclick=async()=>{
     const j=await r.json();
     if(!j||!Array.isArray(j.aeronaves))throw new Error('archivo inesperado');
     const nuevo=(j.adsb_epoch||0)>(OCU.adsb_epoch||0);
-    OCU=j;renderOcu();render();
+    OCU=j;
+    try{const rh=await fetch(OCU_URL.replace('ocupacion.json','historico.json')+'?t='+Date.now(),{cache:'no-store'});
+      if(rh.ok){const jh=await rh.json();if(jh&&jh.horas){HIST=jh;histSel=null;}}}catch(e){}
+    renderOcu();render();
     toast(nuevo?'Datos actualizados: '+(j.adsb_hora_local||''):'Ya tenías la versión más reciente.');
   }catch(e){toast('No se pudo actualizar ('+e.message+'). Se mantiene la última foto.',true);}
   b.disabled=false;b.textContent='↻ Buscar datos más recientes';

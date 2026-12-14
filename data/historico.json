@@ -1,0 +1,320 @@
+{
+ "v": 1,
+ "generado": "2026-12-14T18:15:04+00:00",
+ "ventana": {
+  "desde": 1797207239,
+  "hasta": 1797272039,
+  "horas": 18,
+  "desde_txt": "2026-12-13 19:13",
+  "hasta_txt": "2026-12-14 13:13"
+ },
+ "fuente": "OpenSky Network · /flights/arrival y /flights/departure (SKBO)",
+ "horas": [
+  {
+   "dia": "2026-12-13",
+   "h": 19,
+   "llegadas": 8,
+   "salidas": 7,
+   "neto": 1,
+   "nivel": 6,
+   "mov": 15,
+   "parcial": true
+  },
+  {
+   "dia": "2026-12-13",
+   "h": 20,
+   "llegadas": 19,
+   "salidas": 13,
+   "neto": 6,
+   "nivel": 12,
+   "mov": 32,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-13",
+   "h": 21,
+   "llegadas": 21,
+   "salidas": 24,
+   "neto": -3,
+   "nivel": 9,
+   "mov": 45,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-13",
+   "h": 22,
+   "llegadas": 26,
+   "salidas": 25,
+   "neto": 1,
+   "nivel": 11,
+   "mov": 51,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-13",
+   "h": 23,
+   "llegadas": 23,
+   "salidas": 19,
+   "neto": 4,
+   "nivel": 14,
+   "mov": 42,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 0,
+   "llegadas": 14,
+   "salidas": 6,
+   "neto": 8,
+   "nivel": 22,
+   "mov": 20,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 1,
+   "llegadas": 4,
+   "salidas": 3,
+   "neto": 1,
+   "nivel": 23,
+   "mov": 7,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 2,
+   "llegadas": 9,
+   "salidas": 3,
+   "neto": 6,
+   "nivel": 29,
+   "mov": 12,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 3,
+   "llegadas": 7,
+   "salidas": 3,
+   "neto": 4,
+   "nivel": 33,
+   "mov": 10,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 4,
+   "llegadas": 11,
+   "salidas": 2,
+   "neto": 9,
+   "nivel": 42,
+   "mov": 13,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 5,
+   "llegadas": 21,
+   "salidas": 32,
+   "neto": -11,
+   "nivel": 30,
+   "mov": 53,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 6,
+   "llegadas": 14,
+   "salidas": 27,
+   "neto": -13,
+   "nivel": 18,
+   "mov": 41,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 7,
+   "llegadas": 27,
+   "salidas": 24,
+   "neto": 3,
+   "nivel": 21,
+   "mov": 51,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 8,
+   "llegadas": 22,
+   "salidas": 28,
+   "neto": -6,
+   "nivel": 14,
+   "mov": 50,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 9,
+   "llegadas": 28,
+   "salidas": 29,
+   "neto": -1,
+   "nivel": 14,
+   "mov": 57,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 10,
+   "llegadas": 23,
+   "salidas": 22,
+   "neto": 1,
+   "nivel": 14,
+   "mov": 45,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 11,
+   "llegadas": 35,
+   "salidas": 7,
+   "neto": 28,
+   "nivel": 42,
+   "mov": 42,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 12,
+   "llegadas": 30,
+   "salidas": 6,
+   "neto": 24,
+   "nivel": 67,
+   "mov": 36,
+   "parcial": false
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 13,
+   "llegadas": 2,
+   "salidas": 7,
+   "neto": -5,
+   "nivel": 62,
+   "mov": 9,
+   "parcial": true
+  }
+ ],
+ "max_nivel": 67,
+ "curva": {
+  "paso": 900,
+  "desde": 1797207239,
+  "valores": [
+   2,
+   0,
+   3,
+   6,
+   10,
+   13,
+   12,
+   12,
+   11,
+   12,
+   9,
+   9,
+   6,
+   9,
+   11,
+   11,
+   11,
+   16,
+   12,
+   14,
+   19,
+   19,
+   19,
+   22,
+   22,
+   23,
+   24,
+   23,
+   23,
+   25,
+   25,
+   29,
+   28,
+   27,
+   27,
+   33,
+   33,
+   35,
+   38,
+   42,
+   40,
+   32,
+   29,
+   30,
+   30,
+   27,
+   22,
+   18,
+   17,
+   17,
+   17,
+   21,
+   14,
+   18,
+   17,
+   14,
+   11,
+   9,
+   13,
+   14,
+   14,
+   15,
+   14,
+   14,
+   18,
+   25,
+   33,
+   42,
+   52,
+   61,
+   67,
+   67,
+   62
+  ]
+ },
+ "pico_ocupacion": [
+  {
+   "dia": "2026-12-14",
+   "h": 12,
+   "nivel": 67
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 4,
+   "nivel": 42
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 11,
+   "nivel": 42
+  }
+ ],
+ "pico_movimientos": [
+  {
+   "dia": "2026-12-14",
+   "h": 9,
+   "mov": 57
+  },
+  {
+   "dia": "2026-12-14",
+   "h": 5,
+   "mov": 53
+  },
+  {
+   "dia": "2026-12-13",
+   "h": 22,
+   "mov": 51
+  }
+ ],
+ "metrica": "Aeronaves en tierra por encima del mínimo de la ventana. Es un mínimo: solo cuenta las que emiten ADS-B.",
+ "limite": "El acceso anónimo a OpenSky solo entrega ventanas que terminan en el momento de la consulta, con un máximo de unas 18 horas. Por eso no hay días completos anteriores: el histórico se va acumulando con cada foto."
+}

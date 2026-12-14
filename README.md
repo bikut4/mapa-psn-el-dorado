@@ -92,6 +92,15 @@ Dos límites que conviene tener presentes: las aeronaves con el transpondedor ap
 así que el conteo es un **mínimo**; y eldorado.aero tiene control antibot, por lo que el tablero se
 lee a mano y no se puede automatizar.
 
+## Ocupación por hora
+
+`data/historico.json` guarda el perfil horario: llegadas, salidas y aeronaves en tierra por hora,
+con las horas de mayor ocupación destacadas y seleccionables en la aplicación.
+
+El acceso anónimo a OpenSky solo entrega ventanas que **terminan en el momento de la consulta**, con
+un máximo de unas **18 horas**; cualquier consulta a un día anterior responde 403. Por eso no hay
+días completos previos: el histórico se acumula con cada foto que se publique aquí.
+
 ## Estructura del repositorio
 
 ```
@@ -102,6 +111,7 @@ data/
   stands.csv      Coordenadas de las posiciones, tal como las publica el AIP
   osm_raw.txt     Geometría de OpenStreetMap en formato compacto
   ocupacion.json  Última foto de ocupación estimada
+  historico.json  Perfil de ocupación por hora
 tools/            Scripts de Python que generan data/ a partir de las fuentes
 ```
 

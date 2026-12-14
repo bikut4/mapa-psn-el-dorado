@@ -1,5 +1,9 @@
 # Historial
 
+## v39
+- Apartado «Ocupación por hora» con 19 horas continuas de llegadas, salidas y aeronaves en tierra,
+  barras seleccionables y horas de mayor ocupación destacadas primero.
+
 ## v38
 - Cruce de cada aeronave con su vuelo de llegada y su banda de equipaje (tablero de OPAIN) para
   acotar la posición: PSN confirmada por ADS-B, PSN probable por banda ya observada, o solo zona.
