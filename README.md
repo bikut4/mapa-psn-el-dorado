@@ -25,6 +25,8 @@ se abre con doble clic en el computador o en el celular, sin instalar nada.
 - **Ocupación estimada**: cruza la señal ADS-B pública de las aeronaves en tierra con el tablero de
   vuelos para mostrar qué posiciones parecen ocupadas ahora. Es una estimación, no la asignación
   real de OPAIN.
+- **Horizontal**: con el teléfono acostado los controles se van al costado derecho. El botón ◉ los
+  oculta todos para despejar el mapa, y en «Capas» se elige cuáles se ven.
 - Modo claro y oscuro.
 
 ## Cómo se guardan los cambios
@@ -100,6 +102,20 @@ con las horas de mayor ocupación destacadas y seleccionables en la aplicación.
 El acceso anónimo a OpenSky solo entrega ventanas que **terminan en el momento de la consulta**, con
 un máximo de unas **18 horas**; cualquier consulta a un día anterior responde 403. Por eso no hay
 días completos previos: el histórico se acumula con cada foto que se publique aquí.
+
+## Asignación sugerida de llegadas
+
+A partir de los vuelos de la ventana elegida, reparte cada llegada en una posición:
+
+1. Los que tienen posición confirmada por ADS-B quedan fijos.
+2. El resto va, en orden: a las posiciones donde ya se vio a esa aerolínea, luego a las de su zona
+   habitual (`data/ocupacion.json` guarda lo observado y el mapa trae las zonas típicas de cada
+   compañía), **llenando contacto antes que remotas**.
+3. Los vuelos de carga van a posiciones E.
+4. Antes de ocupar una posición se comprueba que admita ese tamaño y que no esté cerrada por otra
+   ya asignada, usando las mismas reglas de restricción del mapa.
+
+Es una propuesta, no la asignación real: OPAIN decide con criterios que no son públicos.
 
 ## Análisis de ocupación
 

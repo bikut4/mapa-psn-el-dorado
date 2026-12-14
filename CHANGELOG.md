@@ -1,5 +1,12 @@
 # Historial
 
+## v41
+- Asignación sugerida de llegadas: reparte los vuelos priorizando las posiciones ya vistas con cada
+  aerolínea y su zona habitual, llena contacto antes que remotas y manda la carga a posiciones E,
+  respetando categoría y restricciones.
+- En horizontal los controles pasan al costado derecho; botón ◉ para ocultarlos todos y lista en
+  «Capas» para elegir cuáles se ven, que se recuerda entre sesiones.
+
 ## v40
 - Apartado «Análisis de ocupación»: conclusiones en lenguaje claro, capacidad teórica y práctica por
   tamaño de avión, posiciones que más capacidad cuestan al ocuparlas y llegadas por zona.

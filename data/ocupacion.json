@@ -1718,5 +1718,21 @@
   "confirmada": "La aeronave sigue transmitiendo ADS-B y su posición cae sobre una PSN.",
   "por_banda": "La banda de equipaje de ese vuelo ya se vio antes asociada a una PSN concreta; es una pista, no una certeza.",
   "zona": "La banda solo dice si la llegada fue nacional, internacional o de Terminal 2; acota el sector, no la posición."
- }
+ },
+ "preferencias": {
+  "LA": {
+   "19": 1,
+   "12": 1
+  },
+  "AV": {
+   "73": 1,
+   "71": 1,
+   "78": 1,
+   "86": 1
+  },
+  "P5": {
+   "30": 1
+  }
+ },
+ "preferencias_nota": "Posiciones vistas en uso por cada aerolínea. Se acumula con cada foto; hoy es una muestra pequeña."
 }
