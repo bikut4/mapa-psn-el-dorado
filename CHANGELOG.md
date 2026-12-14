@@ -1,5 +1,14 @@
 # Historial
 
+## v55
+- Arreglado: la capa de ocupación (anillos, línea del tiempo y aviones) no se veía en el modo
+  esquema porque colgaba del grupo del mapa real. Ahora es independiente y funciona en los dos modos.
+- Apartado «📐 Tamaños» en Ocupación: alto de la curva, tamaño de letra de la línea del tiempo, y
+  ancho y alto del menú, con botón para volver a los de fábrica. Se recuerdan entre sesiones.
+- Panel de ocupación más compacto: todo queda en secciones plegables (análisis, línea del tiempo,
+  aeronaves, asignación, aterrizajes, rodaje, ocupación por hora, puertas) con solo dos abiertas de
+  entrada, menos relleno y notas más cortas.
+
 ## v54
 - Disposición de análisis en computador: el panel de ocupación pasa al costado izquierdo, el mapa
   queda en el centro y la línea del tiempo se extiende a lo ancho de la parte de abajo.

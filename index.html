@@ -1027,6 +1027,28 @@ body.dark-mode .pp-ms button.on,body.dark-mode .pp-act .pri{background:#38bdf8;c
 body.dark-mode .pp-kv .bad{background:#4a2326;color:#fecaca}
 body.dark-mode .pp-kv .warn{background:#4a3a1a;color:#fde68a}
 body.dark-mode .pp-kv .ok{background:#14391f;color:#bbf7d0}
+/* ===== v55: panel compacto, secciones y tamaños ===== */
+.ocu-panel .lp-body{padding:9px 11px}
+.ocu-panel .lp-note{font-size:.71rem;line-height:1.4}
+.ocu-panel .ocu-warn{font-size:.72rem;padding:7px 9px;line-height:1.35}
+.ocu-panel .ocu-stamp{font-size:.69rem}
+.ocu-panel .lp-actions{margin:6px 0}
+.ocu-sec{border:1px solid #e2e8f0;border-radius:12px;margin:7px 0;overflow:hidden}
+.ocu-sec>summary{padding:8px 10px;font-weight:800;font-size:.8rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc}
+.ocu-sec>summary::-webkit-details-marker{display:none}
+.ocu-sec>summary::after{content:'▾';font-size:.72rem;opacity:.55}
+.ocu-sec[open]>summary::after{content:'▴'}
+.ocu-sec>*:not(summary){margin-left:10px;margin-right:10px}
+.ocu-sec>*:last-child{margin-bottom:9px}
+.ocu-sec .lp-t{margin-top:7px}
+body.dark-mode .ocu-sec{border-color:#334155}
+body.dark-mode .ocu-sec>summary{background:#0b1222}
+.tam-row{display:flex;align-items:center;gap:8px;margin:7px 10px;font-size:.74rem;font-weight:700;color:#334155}
+.tam-row span{flex:none;width:112px}
+.tam-row input{flex:1;accent-color:#0284c7}
+.tam-row b{flex:none;width:46px;text-align:right;font-variant-numeric:tabular-nums}
+body.dark-mode .tam-row{color:#e2e8f0}
+.ocu-panel{max-height:calc(var(--ocu-vh,72) * 1vh)!important}
 /* ===== v54: disposición de análisis en pantalla grande ===== */
 .lin-kpi{display:none;gap:7px;margin-bottom:7px}
 .lin-kpi i{flex:1;background:#0f172a0d;border-radius:11px;padding:7px 9px;font-style:normal;display:flex;flex-direction:column;gap:1px;font-size:.68rem;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.03em}
@@ -1052,7 +1074,7 @@ body.dark-mode .lin-mk{stroke:#0b1120}
 body.dark-mode .lin-lb{fill:#7dd3fc;stroke:#0b1120}
 .lin-bar{position:fixed;left:50%;transform:translateX(-50%);z-index:16;width:min(560px,94vw);background:#ffffffe6;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:16px;box-shadow:0 10px 30px #0f172a3d;padding:8px 10px 9px}
 .lin-bar[hidden]{display:none}
-.lin-strip{display:flex;align-items:flex-end;gap:1px;height:34px;margin-bottom:4px}
+.lin-strip{display:flex;align-items:flex-end;gap:1px;height:var(--lin-h,34px);margin-bottom:4px}
 .lin-strip i{flex:1;background:#cbd5e1;border-radius:2px 2px 0 0;min-height:2px;cursor:pointer}
 .lin-strip i.on{background:#0284c7}
 .lin-strip i.now{background:#0f172a}
@@ -1096,7 +1118,7 @@ body.dark-mode .lin-uso button{background:#374151;color:#f3f4f6}
 @media (pointer:fine) and (min-width:1024px){
   .lin-bar{left:16px;right:calc(min(42vw,340px) + 14px);transform:none;width:auto;bottom:14px;padding:11px 14px 12px}
   body.ocu-pc .lin-bar{left:calc(min(460px,32vw) + 28px)}
-  .lin-strip{height:48px}
+  .lin-strip{height:var(--lin-h,48px)}
   .lin-n{display:none}
   .lin-bar .lin-mov{margin-top:6px}
   .lin-leg{margin-top:4px}
@@ -1106,7 +1128,7 @@ body.dark-mode .lin-uso button{background:#374151;color:#f3f4f6}
   .lin-row button{padding:8px 13px;font-size:.86rem}
   .lin-n{font-size:.8rem}
   .lin-mov{font-size:.78rem;flex-direction:row;flex-wrap:wrap;gap:4px 16px}
-  body.ocu-pc .ocu-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;max-width:min(460px,32vw)!important;width:min(460px,32vw);max-height:calc(100vh - 290px)!important}
+  body.ocu-pc .ocu-panel{left:16px!important;right:auto!important;top:104px!important;margin:0!important;max-width:min(var(--ocu-w,460px),46vw)!important;width:min(var(--ocu-w,460px),46vw);max-height:min(calc(var(--ocu-vh,72) * 1vh),calc(100vh - 250px))!important}
   body.ocu-pc .ocu-panel .lp-body{font-size:.92rem}
   body.ocu-pc .lin-slot{display:none}
 }
@@ -1127,6 +1149,20 @@ body.dark-mode .modo-row button{color:#cbd5e1}
 body.dark-mode .modo-row button.on{background:#38bdf8;color:#0f172a}
 body.hud-off .modo-row{display:none}
 @media (orientation:landscape) and (min-width:560px){.sec-sel{max-width:100%;width:100%}}
+/* v55: tamaño de letra de la línea del tiempo */
+.lin-row{font-size:calc(.78rem * var(--lin-fs,1))}
+.lin-row button{font-size:calc(.8rem * var(--lin-fs,1))}
+.lin-n{font-size:calc(.74rem * var(--lin-fs,1))}
+.lin-mov{font-size:calc(.73rem * var(--lin-fs,1))}
+.lin-leg{font-size:calc(.68rem * var(--lin-fs,1))}
+.lin-kpi i{font-size:calc(.68rem * var(--lin-fs,1))}
+.lin-kpi i b{font-size:calc(1.32rem * var(--lin-fs,1))}
+.lin-ticks{font-size:calc(.6rem * var(--lin-fs,1))}
+@media (pointer:fine) and (min-width:1024px){
+  .lin-row{font-size:calc(.84rem * var(--lin-fs,1))}
+  .lin-row button{font-size:calc(.86rem * var(--lin-fs,1))}
+  .lin-mov{font-size:calc(.78rem * var(--lin-fs,1))}
+}
 </style>
 </head>
 <body>
@@ -1143,8 +1179,9 @@ body.hud-off .modo-row{display:none}
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
     </marker>
   </defs>
-  <g id="geo" style="display:none"><g id="g-tiles"></g><g id="g-apron"></g><g id="g-apsel"></g><g id="g-ocu"></g><g id="g-bld"></g><g id="g-rw"></g><g id="g-twy"></g><g id="g-spot"></g><g id="g-twyedit"></g></g>
+  <g id="geo" style="display:none"><g id="g-tiles"></g><g id="g-apron"></g><g id="g-apsel"></g><g id="g-bld"></g><g id="g-rw"></g><g id="g-twy"></g><g id="g-spot"></g><g id="g-twyedit"></g></g>
   <g id="zones"></g>
+  <g id="g-ocu"></g>
   <g id="lines"></g>
   <g id="nodes"></g>
 </svg>
@@ -1379,7 +1416,7 @@ body.hud-off .modo-row{display:none}
   <div class="lp-body">
     <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
     <div class="ocu-stamp" id="ocuStamp"></div>
-    <details class="an-box" id="anBox" open>
+    <details class="an-box ocu-sec" id="anBox">
       <summary>📊 Análisis de ocupación</summary>
       <div id="anConc"></div>
       <div class="an-t">Capacidad por tamaño de avión</div>
@@ -1391,39 +1428,54 @@ body.hud-off .modo-row{display:none}
       <small class="lp-note" id="anNota"></small>
     </details>
     <div class="ocu-sum" id="ocuSum"></div>
-    <div class="lp-t">⏱ Línea del tiempo</div>
-    <small class="lp-note">Recorre las últimas 18 horas de 15 en 15 minutos. En cada momento el mapa resalta <b>las posiciones ocupadas</b> y, en rojo, <b>las que quedan cerradas</b> por las restricciones. El número de aeronaves en tierra es el que midió el ADS-B; el reparto entre posiciones es una estimación con los mismos criterios de la asignación sugerida.</small>
-    <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
-    <div class="ocu-stamp" id="linResumen"></div>
-    <div id="linUso"></div>
-    <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
-    <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí, usando el tipo real de cada aeronave cuando se conoce.</small>
-    <div class="lp-t">Aeronaves sobre una posición</div>
-    <div id="ocuList"></div>
-    <div class="lp-t">Asignación sugerida de llegadas</div>
+    <details class="ocu-sec" open><summary>⏱ Línea del tiempo</summary>
+      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
+      <div class="ocu-stamp" id="linResumen"></div>
+      <div id="linUso"></div>
+      <small class="lp-note">Recorre las últimas 18 h de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
+    </details>
+    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
+      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
+      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
+      <label class="tam-row"><span>Ancho del menú</span><input type="range" id="tamPanel" min="300" max="680" step="20"><b id="tamPanelV"></b></label>
+      <label class="tam-row"><span>Alto del menú</span><input type="range" id="tamAlto" min="35" max="92" step="1"><b id="tamAltoV"></b></label>
+      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
+      <small class="lp-note">El ancho del menú se aplica en computador; el alto, en cualquier pantalla.</small>
+    </details>
+    <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
+      <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
+      <div id="ocuList"></div>
+      <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí, usando el tipo real de cada aeronave cuando se conoce.</small>
+    </details>
+    <details class="ocu-sec"><summary>Asignación sugerida de llegadas</summary>
     <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28. Una salida se da por ocupando su posición desde <b>40 min antes</b> de la hora de despegue (tamaño C o menor) o <b>90 min antes</b> (tamaño mayor), y hasta que el tablero la dé como despegada.</small>
     <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
     <div class="ocu-stamp" id="asgSum"></div>
     <div id="asgList"></div>
     <div class="lp-actions ocu-act" id="asgPutWrap" hidden><button id="asgPut">📍 Poner la asignación en el mapa</button><button id="asgSolo">👁 Ver solo asignadas</button></div>
     <div id="asgRestr"></div>
-    <div class="lp-t">Últimos aterrizajes <small>(ADS-B)</small></div>
+    </details>
+    <details class="ocu-sec"><summary>Últimos aterrizajes (ADS-B)</summary>
     <div class="psn-chips" id="ocuWin"><button data-m="30">30 min</button><button data-m="60" class="on">1 hora</button><button data-m="120">2 horas</button></div>
     <div class="ocu-leg"><span class="c1">PSN confirmada (ADS-B)</span><span class="c2">PSN probable (banda vista antes)</span><span class="c3">solo zona</span></div>
     <div class="ocu-stamp" id="ocuLandSum"></div>
     <div class="lp-actions ocu-act"><button id="ocuLandAll"></button></div>
     <div id="ocuLand"></div>
-    <div class="lp-t">En movimiento (rodaje)</div>
+    </details>
+    <details class="ocu-sec"><summary>En movimiento (rodaje)</summary>
     <div id="ocuMov"></div>
-    <div class="lp-t">Ocupación por hora <small>(últimas 18 h)</small></div>
+    </details>
+    <details class="ocu-sec"><summary>Ocupación por hora (últimas 18 h)</summary>
     <div class="ocu-stamp" id="histWin"></div>
     <div class="ocu-stamp" style="margin-top:6px">Horas de mayor ocupación</div>
     <div class="psn-chips" id="histTop"></div>
     <div class="hist-wrap"><div class="hist" id="histBars"></div></div>
     <div class="hist-det" id="histDet"></div>
     <small class="lp-note" id="histNote"></small>
-    <div class="lp-t">Puertas en uso <small>(tablero público)</small></div>
+    </details>
+    <details class="ocu-sec"><summary>Puertas en uso (tablero público)</summary>
     <div id="ocuGates"></div>
+    </details>
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
   </div>
@@ -5773,10 +5825,11 @@ const esCargaPsn=id=>/^E/.test(id);
 function linPintaStrip(){
   const st=$('linStrip');st.replaceChildren();
   const mx=Math.max(1,...(LIN.niv.length?LIN.niv:[1]));
+  const alto=st.clientHeight||(LIN_PC()?48:34);
   for(let i=0;i<LIN.n;i++){
     const b=document.createElement('i');
     const v=LIN.niv[i]||0;
-    b.style.height=Math.max(2,Math.round(v/mx*34))+'px';
+    b.style.height=Math.max(2,Math.round(v/mx*alto))+'px';
     b.title=linTxt(LIN.t0+i*LIN.paso)+' · '+v;
     b.onclick=()=>linIr(i);
     st.append(b);
@@ -5846,6 +5899,24 @@ function linPlay(on){
   }else{b.textContent='▶';b.setAttribute('aria-label','Reproducir');}
 }
 const LIN_PC=()=>matchMedia('(pointer:fine) and (min-width:1024px)').matches;
+/* v55: tamaños ajustables de la línea del tiempo y del menú */
+const TAMK='psn_v55_tam';
+let TAM={curva:0,letra:100,panel:460,alto:72};
+try{const t=JSON.parse(localStorage.getItem(TAMK)||'null');if(t)TAM=Object.assign(TAM,t);}catch(e){}
+function aplicaTam(){
+  const r=document.documentElement.style;
+  if(TAM.curva)r.setProperty('--lin-h',TAM.curva+'px');else r.removeProperty('--lin-h');
+  r.setProperty('--lin-fs',(TAM.letra/100).toFixed(2));
+  r.setProperty('--ocu-w',TAM.panel+'px');
+  r.setProperty('--ocu-vh',TAM.alto);
+  const p=(id,v)=>{const e=$(id);if(e)e.value=v;};
+  p('tamCurva',TAM.curva||(LIN_PC()?48:34));p('tamLetra',TAM.letra);p('tamPanel',TAM.panel);p('tamAlto',TAM.alto);
+  const t=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+  t('tamCurvaV',(TAM.curva||(LIN_PC()?48:34))+' px');t('tamLetraV',TAM.letra+' %');t('tamPanelV',TAM.panel+' px');t('tamAltoV',TAM.alto+' %');
+  if(LIN.stays){linPintaStrip();linMarcaStrip();}
+  linBarPos();
+}
+function guardaTam(){try{localStorage.setItem(TAMK,JSON.stringify(TAM));}catch(e){}aplicaTam();}
 function linDock(){
   const b=$('linBar'),slot=$('linSlot'),abierto=$('ocuPanel').classList.contains('open');
   if(!b||!slot)return;
@@ -5914,6 +5985,12 @@ function renderLinUso(){
   }
   box.append(w);
 }
+['tamCurva','tamLetra','tamPanel','tamAlto'].forEach(id=>{
+  const e=$(id);if(!e)return;
+  e.oninput=()=>{TAM[id.replace('tam','').toLowerCase()]=+e.value;guardaTam();};
+});
+$('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de fábrica.');};
+aplicaTam();
 $('linOpen').onclick=()=>linAbrir(!LIN.on);
 $('linPrev').onclick=()=>{linPlay(false);linPaso(-1);};
 $('linNext').onclick=()=>{linPlay(false);linPaso(1);};
