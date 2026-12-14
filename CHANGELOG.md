@@ -1,5 +1,17 @@
 # Historial
 
+## v51
+- Línea del tiempo de ocupación en el apartado de Ocupación: barra flotante con ◀ ▶, reproducción
+  automática, barra deslizante y salto al pico. Recorre las últimas 18 h de 15 en 15 minutos.
+- En cada momento el mapa resalta en azul las posiciones ocupadas (con la matrícula del vuelo) y en
+  rojo las que quedan cerradas por restricción; la barra cuenta ocupadas, de contacto, remotas y
+  cerradas.
+- Resumen del uso de cada posición en la ventana: posiciones distintas usadas, estancias y las que
+  más horas acumulan, con un toque para verlas en el mapa.
+- El número de aeronaves en tierra en cada paso es el medido por ADS-B; el reparto entre posiciones
+  se calcula con los mismos criterios de la asignación sugerida (aerolínea, muelle, contacto antes
+  que remotas y menor cierre de vecinas).
+
 ## v50
 - Al elegir un sector en la lista, el mapa lo centra, oculta su letrero y deja a la vista solo las
   posiciones de ese sector (y las que estén elegidas o restringidas). «Todo el aeropuerto» vuelve
