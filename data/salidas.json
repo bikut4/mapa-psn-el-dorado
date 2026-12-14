@@ -1,0 +1,193 @@
+{
+ "v": 1,
+ "generado": "2026-12-14T23:10:00Z",
+ "dia": "2026-12-14",
+ "fuente": "Tablero público de salidas de El Dorado (muestra en vivo del 14-dic-2026, 18:10 hora de Bogotá) y tablero de OPAIN",
+ "nota": "Horas programadas y puerta real de cada vuelo. Las puertas de Terminal 2 (G y H) se asignan a posiciones F1-F10 por orden; no es la asignación oficial.",
+ "salidas": [
+  {
+   "h": "16:10",
+   "v": "JA 5871",
+   "d": "Santiago de Chile",
+   "p": "A7A",
+   "t": "1",
+   "z": "internacional"
+  },
+  {
+   "h": "17:00",
+   "v": "AV 4847",
+   "d": "Pereira",
+   "p": "D12",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "17:15",
+   "v": "JA 5302",
+   "d": "Cali",
+   "p": "G3",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "17:30",
+   "v": "9R 8898",
+   "d": "Apartadó",
+   "p": "H1",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "17:40",
+   "v": "VE 9038",
+   "d": "Florencia",
+   "p": "G4",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "17:45",
+   "v": "JA 5364",
+   "d": "San Andrés",
+   "p": "G2",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "17:55",
+   "v": "9R 8886",
+   "d": "Florencia",
+   "p": "H2",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "18:05",
+   "v": "JA 5118",
+   "d": "Medellín",
+   "p": "G1",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "18:08",
+   "v": "AV 9554",
+   "d": "Santa Marta",
+   "p": "D6B",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:10",
+   "v": "AV 9532",
+   "d": "Barranquilla",
+   "p": "D14",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:10",
+   "v": "CM 414",
+   "d": "Ciudad de Panamá",
+   "p": "A8",
+   "t": "1",
+   "z": "internacional"
+  },
+  {
+   "h": "18:10",
+   "v": "AV 9801",
+   "d": "Cali",
+   "p": "D10",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:15",
+   "v": "JA 5180",
+   "d": "Santa Marta",
+   "p": "G1",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "18:15",
+   "v": "LA 4180",
+   "d": "Santa Marta",
+   "p": "C1",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:15",
+   "v": "LA 4138",
+   "d": "Cartagena",
+   "p": "C6",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:20",
+   "v": "IB 152",
+   "d": "Madrid",
+   "p": "A9B",
+   "t": "1",
+   "z": "internacional"
+  },
+  {
+   "h": "18:25",
+   "v": "AV 9750",
+   "d": "Cartagena",
+   "p": "D15B",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:30",
+   "v": "LA 4146",
+   "d": "Barranquilla",
+   "p": "C7A",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "18:40",
+   "v": "P5 7244",
+   "d": "Armenia",
+   "p": "D9",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "10:20",
+   "v": "VE 7884",
+   "d": "Tumaco",
+   "p": "G5",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "10:25",
+   "v": "9R 8752",
+   "d": "Saravena",
+   "p": "H2",
+   "t": "2",
+   "z": "t2"
+  },
+  {
+   "h": "11:55",
+   "v": "AV 8412",
+   "d": "Riohacha",
+   "p": "D3",
+   "t": "1",
+   "z": "nacional"
+  },
+  {
+   "h": "13:33",
+   "v": "P5 7230",
+   "d": "Cartagena",
+   "p": "D",
+   "t": "1",
+   "z": "nacional"
+  }
+ ]
+}

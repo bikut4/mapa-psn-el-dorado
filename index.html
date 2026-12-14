@@ -1524,6 +1524,14 @@ body.hud-off .modo-row{display:none}
       <div id="ocuList"></div>
       <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí, usando el tipo real de cada aeronave cuando se conoce.</small>
     </details>
+    <details class="ocu-sec" id="salBox"><summary>🛫 Ejemplo: banco de salidas</summary>
+      <small class="lp-note">Vuelos de salida con su <b>hora programada y la puerta real</b> del tablero. Cada uno ocupa su posición desde <b>40 min antes</b> del despegue (tamaño C o menor) o <b>90 min antes</b> (mayor), así que el banco de la tarde llena el muelle antes de vaciarlo. La PSN sale de la <b>sala</b> cuando está en la tabla; si no, se elige con los criterios propios. La categoría es la del avión que suele operar cada ruta.</small>
+      <div class="psn-chips" id="salHoras"></div>
+      <div class="ocu-stamp" id="salSum"></div>
+      <div class="lp-actions ocu-act"><button id="salPut">📍 Poner el banco en el mapa</button></div>
+      <div id="salList"></div>
+      <small class="lp-note" id="salNota"></small>
+    </details>
     <details class="ocu-sec"><summary>Asignación sugerida de llegadas</summary>
     <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28. Una salida se da por ocupando su posición desde <b>40 min antes</b> de la hora de despegue (tamaño C o menor) o <b>90 min antes</b> (tamaño mayor), y hasta que el tablero la dé como despegada.</small>
     <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
@@ -5847,6 +5855,116 @@ function asignar(){
   }
   return res;
 }
+/* ===== v65: ejemplo de banco de salidas ===== */
+const SAL_EMB={"v": 1, "generado": "2026-12-14T23:10:00Z", "dia": "2026-12-14", "fuente": "Tablero público de salidas de El Dorado (muestra en vivo del 14-dic-2026, 18:10 hora de Bogotá) y tablero de OPAIN", "nota": "Horas programadas y puerta real de cada vuelo. Las puertas de Terminal 2 (G y H) se asignan a posiciones F1-F10 por orden; no es la asignación oficial.", "salidas": [{"h": "16:10", "v": "JA 5871", "d": "Santiago de Chile", "p": "A7A", "t": "1", "z": "internacional"}, {"h": "17:00", "v": "AV 4847", "d": "Pereira", "p": "D12", "t": "1", "z": "nacional"}, {"h": "17:15", "v": "JA 5302", "d": "Cali", "p": "G3", "t": "2", "z": "t2"}, {"h": "17:30", "v": "9R 8898", "d": "Apartadó", "p": "H1", "t": "2", "z": "t2"}, {"h": "17:40", "v": "VE 9038", "d": "Florencia", "p": "G4", "t": "2", "z": "t2"}, {"h": "17:45", "v": "JA 5364", "d": "San Andrés", "p": "G2", "t": "2", "z": "t2"}, {"h": "17:55", "v": "9R 8886", "d": "Florencia", "p": "H2", "t": "2", "z": "t2"}, {"h": "18:05", "v": "JA 5118", "d": "Medellín", "p": "G1", "t": "2", "z": "t2"}, {"h": "18:08", "v": "AV 9554", "d": "Santa Marta", "p": "D6B", "t": "1", "z": "nacional"}, {"h": "18:10", "v": "AV 9532", "d": "Barranquilla", "p": "D14", "t": "1", "z": "nacional"}, {"h": "18:10", "v": "CM 414", "d": "Ciudad de Panamá", "p": "A8", "t": "1", "z": "internacional"}, {"h": "18:10", "v": "AV 9801", "d": "Cali", "p": "D10", "t": "1", "z": "nacional"}, {"h": "18:15", "v": "JA 5180", "d": "Santa Marta", "p": "G1", "t": "2", "z": "t2"}, {"h": "18:15", "v": "LA 4180", "d": "Santa Marta", "p": "C1", "t": "1", "z": "nacional"}, {"h": "18:15", "v": "LA 4138", "d": "Cartagena", "p": "C6", "t": "1", "z": "nacional"}, {"h": "18:20", "v": "IB 152", "d": "Madrid", "p": "A9B", "t": "1", "z": "internacional"}, {"h": "18:25", "v": "AV 9750", "d": "Cartagena", "p": "D15B", "t": "1", "z": "nacional"}, {"h": "18:30", "v": "LA 4146", "d": "Barranquilla", "p": "C7A", "t": "1", "z": "nacional"}, {"h": "18:40", "v": "P5 7244", "d": "Armenia", "p": "D9", "t": "1", "z": "nacional"}, {"h": "10:20", "v": "VE 7884", "d": "Tumaco", "p": "G5", "t": "2", "z": "t2"}, {"h": "10:25", "v": "9R 8752", "d": "Saravena", "p": "H2", "t": "2", "z": "t2"}, {"h": "11:55", "v": "AV 8412", "d": "Riohacha", "p": "D3", "t": "1", "z": "nacional"}, {"h": "13:33", "v": "P5 7230", "d": "Cartagena", "p": "D", "t": "1", "z": "nacional"}]};
+let SAL=SAL_EMB, salRef=null;
+/* puertas de Terminal 2 a posiciones del puente aéreo (asignación por orden, no oficial) */
+const T2_PSN={G1:'F1',G2:'F2',G3:'F3',G4:'F4',G5:'F5',H1:'F6',H2:'F7',H3:'F8',H4:'F9',H5:'F10'};
+const SAL_MODELO={AV:'320',LA:'320',JA:'32N',P5:'73H',VE:'AT7','9R':'AT4',CM:'73H',IB:'359',AA:'73H',UA:'7M8',CO:'320',VB:'32N'};
+function salCod(v){return (v||'').split(' ')[0];}
+function salModelo(s){
+  const c=salCod(s.v);
+  if(SAL_MODELO[c])return SAL_MODELO[c];
+  const al=AL[c];
+  if(al&&al.models&&al.models.length){
+    const cuenta={};let mejor=al.models[0],n=0;
+    for(const m of al.models){const k=catOf(m)||'C';cuenta[k]=(cuenta[k]||0)+1;if(cuenta[k]>n){n=cuenta[k];mejor=m;}}
+    return mejor;
+  }
+  return '320';
+}
+function salPsnDe(s,ocupadas){
+  const g=(s.p||'').toUpperCase();
+  if(T2_PSN[g]){
+    if(!ocupadas.has(T2_PSN[g]))return{psn:T2_PSN[g],via:'sala'};
+    /* si esa puerta ya tiene avión, el siguiente usa otra posición del puente aéreo */
+    for(const k in T2_PSN)if(!ocupadas.has(T2_PSN[k])&&P[T2_PSN[k]])return{psn:T2_PSN[k],via:'criterio'};
+    return{psn:T2_PSN[g],via:'sala'};
+  }
+  const ofi=(SALA_PSN[g]||[]).filter(x=>P[x]);
+  for(const x of ofi)if(!ocupadas.has(x))return{psn:x,via:'sala'};
+  if(ofi.length)return{psn:ofi[0],via:'sala'};
+  return{psn:null,via:'criterio'};
+}
+function salVentana(s){
+  const m=(s.h||'').match(/^(\d{1,2}):(\d{2})$/);
+  const mod=salModelo(s),cat=catOf(mod)||'C';
+  const antic=CATS.indexOf(cat)>=CATS.indexOf('D')?ANTIC_GRANDE:ANTIC_C;
+  if(!m)return{cat,mod,antic,desde:null,std:null};
+  const std=(+m[1])*60+(+m[2]);
+  return{cat,mod,antic,std,desde:std-antic};
+}
+function salHoras(){
+  const hs=[];
+  for(const s of (SAL.salidas||[])){const v=salVentana(s);if(v.std!=null)hs.push(v.std);}
+  hs.sort((a,b)=>a-b);
+  const out=[];
+  for(const h of hs){const q=Math.floor(h/30)*30;if(!out.includes(q))out.push(q);}
+  return out;
+}
+const salTxt=m=>('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+function salEnMomento(t){
+  const ocupadas=new Set(),res=[];
+  for(const s of (SAL.salidas||[])){
+    const v=salVentana(s);
+    if(v.std==null)continue;
+    if(t!=null&&!(t>=v.desde&&t<=v.std))continue;
+    let{psn,via}=salPsnDe(s,ocupadas);
+    if(!psn){
+      const cod=salCod(s.v),mn=MUELLE_NAL[cod];
+      const zs=s.z==='t2'?['puente']:s.z==='internacional'?['inter']:(mn?[mn,mn==='sur'?'norte':'sur']:['sur','norte']);
+      for(const z of zs){
+        const cand=IDS.filter(id=>!ocupadas.has(id)&&P[id]&&zonaPsn(z,id)&&isContactPos(id)&&
+          CATS.indexOf(v.cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(v.cat)<=CATS.indexOf(P[id].max));
+        if(cand.length){cand.sort((x,y)=>costoPsn(x,v.cat)-costoPsn(y,v.cat)||x.localeCompare(y,undefined,{numeric:true}));psn=cand[0];break;}
+      }
+    }
+    if(psn)ocupadas.add(psn);
+    res.push({s,v,psn,via});
+  }
+  return res;
+}
+function renderSal(){
+  const box=$('salList');if(!box)return;
+  const hs=salHoras();
+  if(salRef==null&&hs.length)salRef=hs[Math.floor(hs.length*0.75)];
+  const ch=$('salHoras');ch.replaceChildren();
+  for(const h of hs){
+    const b=document.createElement('button');b.textContent=salTxt(h);b.className=(h===salRef?'on':'');
+    b.onclick=()=>{salRef=h;renderSal();};
+    ch.append(b);
+  }
+  const todos=document.createElement('button');todos.textContent='Todo el día';todos.className=(salRef==null?'on':'');
+  todos.onclick=()=>{salRef=null;renderSal();};ch.append(todos);
+  const l=salEnMomento(salRef);
+  const con=l.filter(x=>x.psn),sala=con.filter(x=>x.via==='sala');
+  $('salSum').innerHTML='<b>'+con.length+'</b> posiciones ocupadas'+(salRef!=null?' a las '+salTxt(salRef):' en todo el día')+
+    ' · '+sala.length+' por sala · '+(con.length-sala.length)+' por criterio';
+  box.replaceChildren();
+  for(const x of l){
+    const r=document.createElement('div');r.className='ocu-row'+(x.psn?'':' sinpos');
+    r.innerHTML='<b style="background:'+(x.via==='sala'?'#7dd3fc':'#a16207')+';color:'+(x.via==='sala'?'#0f172a':'#fff')+'">'+esc(x.psn||'—')+'</b>'+
+      '<span>'+esc(x.s.v)+' → '+esc(x.s.d)+'<small>'+esc(x.s.h)+' · sala '+esc(x.s.p)+' · '+esc(x.v.mod)+' cat '+esc(x.v.cat)+' · ocupa desde '+salTxt(Math.max(0,x.v.desde))+'</small></span>';
+    box.append(r);
+  }
+  $('salNota').textContent=(SAL.fuente||'')+' '+(SAL.nota||'');
+}
+function salPutMap(){
+  const l=salEnMomento(salRef).filter(x=>x.psn);
+  if(!l.length){toast('No hay salidas ocupando posición en ese momento.',true);return;}
+  const ids=[...new Set(l.map(x=>x.psn))];
+  const as={};for(const x of l)as[x.psn]=x.v.cat;
+  if(typeof clearFocus==='function')clearFocus(true);
+  state.activeScenario=null;state.scenarioAssign=as;
+  state.selected=ids.slice();state.psn=ids[0];state.model=null;state.cat=null;
+  $('toggleOcc').classList.remove('occ-on');
+  if(LIN.on)linAbrir(false);
+  openOcuPanel(false);setDockVisible(true);setTab('res',false);render();
+  goTo(camBox(boxOf(ids),110),460);
+  const aff=computeAllAffected();let nb=0,nl=0;for(const [,i] of aff)i.kind==='blocked'?nb++:nl++;
+  toast('Banco de salidas'+(salRef!=null?' de las '+salTxt(salRef):'')+': '+ids.length+' posiciones ocupadas · '+(nb?nb+' vecinas se cierran':'ninguna se cierra')+(nl?' · '+nl+' con límite':''));
+}
+setTimeout(()=>{const b=$('salPut');if(b)b.onclick=salPutMap;renderSal();},0);
 let ASG=null;
 function renderAsg(){
   const box=$('asgList');box.replaceChildren();

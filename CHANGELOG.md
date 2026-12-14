@@ -1,5 +1,15 @@
 # Historial
 
+## v65
+- Apartado «🛫 Ejemplo: banco de salidas» en Ocupación, con los vuelos de salida del tablero
+  público: hora programada, puerta real, destino y el avión que suele operar la ruta.
+- Cada salida ocupa su posición desde 40 min antes del despegue (tamaño C o menor) o 90 min antes
+  (mayor). Se elige el momento con las fichas de hora y se ve cuántas posiciones estaban ocupadas.
+- La PSN sale de la sala cuando está en la tabla (D12→85, D14→84, D10→86, C1→11, C6→17, C7A→19,
+  D3→72, D9→74, D15B→80/81, A8→47); las puertas G y H de Terminal 2 van a F1–F10 por orden, y las
+  salas que no están en la tabla se resuelven con los criterios propios.
+- Botón para poner el banco en el mapa como escenario, con las restricciones que genera.
+
 ## v64
 - Arreglado: la E15 del mapa (que representa a E15, E15A, E15B, E15C y E15D) no cambiaba de tamaño
   ni de silueta al elegir una variante. Ahora toma la categoría, el avión y el tamaño de la
