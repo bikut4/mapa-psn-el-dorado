@@ -1,5 +1,9 @@
 # Historial
 
+## v47
+- El globo de la posición sale encima de ella, con flecha, y en dos pasos: primero los tamaños que
+  admite y después las tres aeronaves de ese tamaño con más operación en el aeropuerto.
+
 ## v46
 - Tarjeta flotante en computador al elegir una posición: sala, tamaños, restricciones que genera y
   las aeronaves más comunes ahí, elegibles con un clic. Se detecta el equipo por el tipo de puntero

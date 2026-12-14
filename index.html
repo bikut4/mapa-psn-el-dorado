@@ -962,7 +962,17 @@ body.dark-mode .asg-leg .l-sa{background:#1d3a4d;color:#bae6fd}
 body.dark-mode .asg-leg .l-cr{background:#4a3a1a;color:#fde68a}
 body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
 /* ===== v46: tarjeta flotante en computador ===== */
-.psn-pop{display:none;position:fixed;z-index:17;width:308px;max-width:92vw;background:#fff;border-radius:16px;box-shadow:0 14px 44px #0f172a44;padding:12px 13px 13px;font-size:.84rem}
+.psn-pop{display:none;position:fixed;z-index:17;width:252px;max-width:92vw;background:#fff;border-radius:14px;box-shadow:0 12px 36px #0f172a4d;padding:10px 11px 11px;font-size:.82rem}
+.psn-pop::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-9px;bottom:-16px;border:9px solid transparent;border-top-color:#fff;filter:drop-shadow(0 6px 4px #0f172a1a)}
+.psn-pop.abajo::after{bottom:auto;top:-16px;border-top-color:transparent;border-bottom-color:#fff}
+body.dark-mode .psn-pop::after{border-top-color:#1f2937}
+body.dark-mode .psn-pop.abajo::after{border-top-color:transparent;border-bottom-color:#1f2937}
+.pp-cats{display:flex;gap:5px;flex-wrap:wrap}
+.pp-cats button{flex:1;min-width:38px;border:0;background:#eef2f6;border-radius:10px;padding:8px 4px;font-weight:900;font-size:.92rem;color:#0f172a;line-height:1}
+.pp-cats button small{display:block;font-size:.56rem;font-weight:700;opacity:.65;margin-top:2px}
+.pp-cats button.on{background:#0f172a;color:#fff}
+body.dark-mode .pp-cats button{background:#374151;color:#f3f4f6}
+body.dark-mode .pp-cats button.on{background:#38bdf8;color:#0f172a}
 .psn-pop.on{display:block}
 .pp-h{display:flex;align-items:center;gap:9px;margin-bottom:7px}
 .pp-n{min-width:44px;height:38px;border-radius:11px;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:900;font-size:1rem;flex:none}
@@ -976,7 +986,8 @@ body.dark-mode #asgSolo{background:#374151;color:#f3f4f6}
 .pp-kv .bad{background:#fee2e2;color:#991b1b}.pp-kv .warn{background:#fef3c7;color:#92400e}.pp-kv .ok{background:#dcfce7;color:#166534}
 .pp-lb{margin:9px 0 5px;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;font-weight:800}
 .pp-ms{display:flex;flex-wrap:wrap;gap:5px}
-.pp-ms button{border:0;background:#eef2f6;border-radius:9px;padding:7px 10px;font-weight:800;font-size:.78rem;color:#0f172a}
+.pp-ms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.pp-ms button{border:0;background:#eef2f6;border-radius:9px;padding:7px 4px;font-weight:800;font-size:.8rem;color:#0f172a;text-align:center}
 .pp-ms button.on{background:#0f172a;color:#fff}
 .pp-ms button.off{opacity:.42;text-decoration:line-through}
 .pp-ms button small{display:block;font-size:.62rem;font-weight:700;opacity:.7}
@@ -5234,44 +5245,58 @@ function aeronavesComunes(id){
 }
 let popId=null;
 function hidePop(){popId=null;$('psnPop').classList.remove('on');}
+const CAT_CORTO={B:'pequeño',C:'mediano',D:'med-grande',E:'grande',F:'súper'};
+function sugeridas(id,cat,n){
+  return aeronavesComunes(id).filter(x=>x.cat===cat).slice(0,n||3);
+}
 function showPop(id){
   if(!ESCRITORIO||HUDV.__pop===false||!P[id]){hidePop();return;}
   popId=id;
   const p=P[id],si=getSalaInfo(id),el=$('psnPop');
   const aff=computeAffectedFor(id,state.model,state.cat);
   let nb=0,nl=0;for(const [,e2] of aff)e2.kind==='blocked'?nb++:nl++;
-  const ms=aeronavesComunes(id);
   const rem=isRemotePos(id),car=/^E/.test(id);
-  const act=state.model?('Tu avión: '+state.model):(state.cat?('Tamaño '+state.cat):'Sin avión elegido');
+  const cats=CATS.filter(c=>CATS.indexOf(c)>=CATS.indexOf(p.min)&&CATS.indexOf(c)<=CATS.indexOf(p.max));
+  const sel=state.model?catOf(state.model):state.cat;
+  const sug=sel?sugeridas(id,sel,3):[];
   el.innerHTML=`<div class="pp-h"><span class="pp-n${rem?' rem':car?' car':''}">${esc(id)}</span>
-      <span class="pp-t"><b>${esc(si.shortTag||'')}</b><small>${esc(si.sala||'')}</small></span>
+      <span class="pp-t"><b>${esc(si.shortTag||'')}</b><small>${esc((si.sala||'').split(' · ')[0])}</small></span>
       <button class="pp-x" id="ppX" aria-label="Cerrar">✕</button></div>
-    <div class="pp-kv"><span>Tamaños ${esc(p.min)}–${esc(p.max)}</span>
-      ${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}
-      ${!nb&&!nl?'<span class="ok">no cierra vecinas</span>':''}</div>
-    ${p.physical&&p.physical!=='N/A'?`<div class="pp-kv"><span>${esc(p.physical)}</span></div>`:''}
-    <div class="pp-lb">Aeronaves más comunes aquí · ${esc(act)}</div>
-    <div class="pp-ms" id="ppMs">${ms.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}<small>${x.cat}${x.visto?' · visto hoy':''}</small></button>`).join('')||'<small>Sin modelos para esta posición.</small>'}</div>
-    <div class="pp-act"><button class="pri" id="ppDet">Ver detalle</button><button id="ppClr">Quitar avión</button></div>`;
+    <div class="pp-lb">¿Qué tamaño de avión entra?</div>
+    <div class="pp-cats" id="ppCats">${cats.map(c=>`<button data-c="${c}" class="${sel===c?'on':''}">${c}<small>${CAT_CORTO[c]}</small></button>`).join('')}</div>
+    ${sel?`<div class="pp-lb">Las 3 más usadas en El Dorado${sug.some(x=>x.visto)?' · ✓ visto hoy':''}</div>
+      <div class="pp-ms" id="ppMs">${sug.length?sug.map(x=>`<button data-m="${esc(x.m)}" class="${state.model===x.m?'on':''}">${esc(x.m)}${x.visto?'<small>✓ hoy</small>':''}</button>`).join(''):'<small style="grid-column:1/4">Sin modelos de ese tamaño aquí.</small>'}</div>`:''}
+    <div class="pp-kv">${nb?`<span class="bad">cierra ${nb}</span>`:''}${nl?`<span class="warn">limita ${nl}</span>`:''}${!nb&&!nl?'<span class="ok">no cierra vecinas</span>':''}${sel?'<span>'+esc(CAT_INFO[sel].span)+'</span>':''}</div>
+    <div class="pp-act"><button class="pri" id="ppDet">Ver detalle</button>${sel?'<button id="ppClr">Quitar</button>':''}</div>`;
   el.classList.add('on');
   $('ppX').onclick=hidePop;
   $('ppDet').onclick=()=>{hidePop();setDockVisible(true);setTab('res',false);setOpen(true);};
-  $('ppClr').onclick=()=>{state.model=null;state.cat=null;render();};
+  const clr=$('ppClr');if(clr)clr.onclick=()=>{state.model=null;state.cat=null;render();};
+  el.querySelectorAll('#ppCats button').forEach(b=>b.onclick=()=>{
+    const c=b.dataset.c;
+    if(sel===c&&!state.model){state.cat=null;}else{state.cat=c;state.model=null;}
+    render();
+  });
   el.querySelectorAll('#ppMs button').forEach(b=>b.onclick=()=>{
-    state.model=(state.model===b.dataset.m)?null:b.dataset.m;state.cat=null;render();
+    if(state.model===b.dataset.m){state.model=null;state.cat=sel;}
+    else{state.model=b.dataset.m;state.cat=null;}
+    render();
   });
   placePop();
 }
 function placePop(){
   if(!popId)return;
-  const el=$('psnPop'),p=L[popId];
+  const el=$('psnPop'),p=L[popId],n=nodes[popId];
   if(!p){hidePop();return;}
   const x=(p.x-cam.cx)*cam.k+vw()/2, y=(p.y-cam.cy)*cam.k+vh()/2;
-  const w=el.offsetWidth||308,h=el.offsetHeight||240;
-  let left=x+34, top=y-h/2;
-  if(left+w>innerWidth-10)left=x-34-w;
-  if(left<10)left=10;
-  top=Math.max(10,Math.min(innerHeight-h-10,top));
+  const r=((n?n.s/2:22)+16)*cam.k;
+  const w=el.offsetWidth||252,h=el.offsetHeight||190;
+  let left=x-w/2, top=y-r-h, abajo=false;
+  if(top<8){top=y+r;abajo=true;}
+  if(top+h>innerHeight-8)top=Math.max(8,innerHeight-h-8);
+  left=Math.max(8,Math.min(innerWidth-w-8,left));
+  el.classList.toggle('abajo',abajo);
+  el.style.setProperty('--ax',Math.max(14,Math.min(w-14,x-left))+'px');
   el.style.left=left+'px';el.style.top=top+'px';
 }
 const _ac46=applyCam;applyCam=function(){_ac46();placePop();};
