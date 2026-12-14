@@ -1856,9 +1856,17 @@ function baseLayout(){
   ['E1','E2','E3','E4','E5'].forEach((id,i)=>put(id, 1460 + i*105, 955, 0));
   ['E1A','E1B','E2A','E2B','E3A','E3B','E4A','E4B','E5A','E5B'].forEach((id,i)=>put(id, 1435 + i*56, 1075, 0));
 
-  ['E15A','E15B','E15','E15C','E15D','E16'].forEach((id,i)=>put(id, 2125 + i*96, 755, 0));
-  ['E17','E18','E19','E20','E21','E22'].forEach((id,i)=>put(id, 2125 + i*96, 955, 0));
-  ['E23','E24','E25','E26','E27','E28'].forEach((id,i)=>put(id, 2125 + i*96, 1075, 0));
+  /* v57: la carga del esquema sigue la forma real de la plataforma */
+  ['E15','E15A','E15B','E15C','E15D'].forEach(id=>put(id, 2160, 765, -5));
+  put('E16', 2265, 762, 0);
+  put('E17', 2383, 771, -10);
+  put('E19', 2511, 771, -90);
+  put('E20', 2666, 769, 90);
+  put('E18', 2506, 882, -90);
+  put('E21', 2666, 895, 90);
+  put('E22', 2665, 993, 90);
+  ['E28','E27','E26','E25','E24'].forEach((id,i)=>put(id, 2262 + i*78, 1090, 180));
+  put('E23', 2660, 1092, 215);
 
   // 7. Puente Aéreo T2 (F1-F10) al LADO DERECHO de Remotas Norte (62-68), alineado en Y y columnas
   [['F10',3240,255,90],['F9',3240,325,90],['F8',3240,395,90],['F7',3240,465,90],['F6',3240,535,90]].forEach(([id,x,y,r])=>put(id,x,y,r));

@@ -1,5 +1,10 @@
 # Historial
 
+## v57
+- La zona de carga del esquema se reorganiza como la plataforma real: E15, E16, E17, E19 y E20 en
+  la fila de arriba; E18 bajo E19; E21 y E22 en la columna de la derecha, y la fila de abajo de
+  E28 a E23. Cada avión queda con la orientación que le corresponde.
+
 ## v56
 - El selector de sectores admite varios a la vez: se abre con casillas (cada una con cuántas
   posiciones tiene), el mapa deja a la vista la suma de los elegidos y los encuadra juntos.
