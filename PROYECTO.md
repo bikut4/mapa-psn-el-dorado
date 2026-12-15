@@ -71,6 +71,13 @@ editar la pieza que toca y publicar con `release.sh`. Nunca abrir `index.html` (
   de Flightradar24 descargado por el usuario, o una API de horarios de pago (AeroDataBox, AeroAPI,
   Cirium, OAG). Con cualquiera de esas, la semana deja de ser banco de pruebas y pasa a ser real.
 
+## Hilos de trabajo
+
+En `HILOS.md` del repositorio están los hilos sugeridos con el texto listo para pegar como primer
+mensaje de cada chat: operación real con datos de OPAIN, publicación en línea e instalable, reglas
+y límites, análisis de capacidad, asignación y sugeridas, y apariencia en campo. Cada hilo toca
+piezas distintas de `src/` y publica con `tools/release.sh`, así no se pisan.
+
 ## Ideas pendientes
 
 - Publicar en GitHub Pages (Settings → Pages → `main` / root) para abrirlo desde un enlace.
