@@ -64,24 +64,46 @@ const deISO = (s: string): number => {
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 5, 0, 0) / 1000 : medianocheBogota();
 };
 
+/* ---------- pantalla de carga ---------- */
+let saltarPrecarga = false;
+
+function paso(texto: string, pct: number, detalle = ''): void {
+  txt('cargaPaso', texto);
+  txt('cargaDetalle', detalle);
+  const r = document.getElementById('cargaRelleno');
+  if (r) r.style.width = Math.max(0, Math.min(100, pct)) + '%';
+}
+const respirar = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
+
 async function arrancar(p: Paquete, fuenteHilo: string | null): Promise<void> {
   const t0 = performance.now();
+  $('cargaSaltar').onclick = () => { saltarPrecarga = true; };
+
+  paso('Preparando las posiciones y las reglas…', 4);
+  await respirar();
   compilarRed(p.reglas);
   compilarTablas(p.sala);
   cargarFlota(p.aerolineas);
   cargarGeometriaFlota(p.flota);
   compilarSectores();
 
+  paso('Dibujando las aeronaves…', 10);
+  await respirar();
+  /* cada tipo de avión se convierte ahora en su silueta, no al vuelo mientras se usa */
+  for (const modelo in p.flota.acft) silueta(modelo);
+
+  paso('Armando el mapa…', 16);
+  await respirar();
   iniciarLienzo($('lienzo') as HTMLCanvasElement, p.geo, p.esquema);
   iniciarFondo($('fondoCapa'));
   conectarGestos($('lienzo'), tocarPosicion);
   window.addEventListener('resize', () => { ajustarTamano(); if (window.__fondoCam) window.__fondoCam(); });
-
   encuadrar(0, 0, MUNDO.w, MUNDO.h, 20, 0);
   if (window.__fondoCam) window.__fondoCam();
   marcarSucio();
-  txt('estado', `${RED.n} posiciones · ${RED.m} reglas · listo en ${Math.round(performance.now() - t0)} ms`);
 
+  paso('Encendiendo el hilo de cálculo…', 20);
+  await respirar();
   conectarHilo(fuenteHilo);
   await pedir({ tipo: 'init', reglas: p.reglas, sala: p.sala, aerolineas: p.aerolineas, banco: p.operacion.salidas });
 
@@ -89,6 +111,39 @@ async function arrancar(p: Paquete, fuenteHilo: string | null): Promise<void> {
   ($('fIni') as HTMLInputElement).value = aISO(hoy - 6 * 86400);
   ($('fFin') as HTMLInputElement).value = aISO(hoy);
   conectarPaneles();
+
+  /* la parte larga: la foto satelital de todo el aeropuerto, de una vez */
+  $('cargaSaltar').hidden = false;
+  const tTeselas = performance.now();
+  await precargarTeselas(
+    (hechas, total) => paso('Bajando la foto satelital del aeropuerto…', 20 + (hechas / total) * 60,
+      hechas + ' de ' + total + ' imágenes'),
+    () => saltarPrecarga,
+  );
+  $('cargaSaltar').hidden = true;
+  const msTeselas = Math.round(performance.now() - tTeselas);
+
+  paso('Armando la operación de la semana…', 86, 'siete días con sus rotaciones');
+  await respirar();
+  await armarPeriodoUI(true);
+
+  paso('Listo', 100);
+  await respirar();
+  ponerTeselas();
+  const total = Math.round(performance.now() - t0);
+  txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · ' + teselas.size + ' imágenes · listo en ' +
+    (total / 1000).toFixed(1) + ' s');
+  const capa = $('carga');
+  capa.classList.add('listo');
+  setTimeout(() => { capa.hidden = true; }, 400);
+  /* si el usuario entró antes de tiempo, lo que falte se sigue bajando por detrás */
+  if (saltarPrecarga) {
+    saltarPrecarga = false;
+    precargarTeselas(() => {}, () => false).then(() => {
+      txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · ' + teselas.size + ' imágenes · satélite completo');
+    });
+  }
+  console.log('[arranque] total', total, 'ms · satélite', msTeselas, 'ms');
 }
 
 /* ---------- selección y hoja inferior ---------- */
@@ -155,6 +210,7 @@ function conectarPaneles(): void {
   for (const c of Array.from(document.querySelectorAll<HTMLInputElement>('[data-capa]'))) {
     c.onchange = () => {
       (EST.capas as Record<string, boolean>)[c.dataset.capa!] = c.checked;
+      invalidarFija();
       if (c.dataset.capa === 'fondo') { if (window.__fondoCam) window.__fondoCam(); else ponerTeselas(); }
       marcarSucio();
     };
@@ -170,16 +226,16 @@ function conectarPaneles(): void {
   };
   $('btnPeriodo').onclick = () => { $('panel').hidden = !$('panel').hidden; };
   $('cerrarPanel').onclick = () => { $('panel').hidden = true; };
-  $('btnArmar').onclick = armarPeriodoUI;
+  $('btnArmar').onclick = () => { void armarPeriodoUI(); };
   const barra = $('linea') as HTMLInputElement;
   barra.oninput = () => mostrarPaso(+barra.value);
 }
 
-async function armarPeriodoUI(): Promise<void> {
+async function armarPeriodoUI(silencioso = false): Promise<void> {
   const ini = deISO(($('fIni') as HTMLInputElement).value);
   const fin = deISO(($('fFin') as HTMLInputElement).value);
   const nDias = Math.max(1, Math.min(31, Math.round((fin - ini) / 86400) + 1));
-  txt('panelEstado', `Armando ${nDias} ${nDias === 1 ? 'día' : 'días'}…`);
+  if (!silencioso) txt('panelEstado', `Armando ${nDias} ${nDias === 1 ? 'día' : 'días'}…`);
   const t = performance.now();
   const r = await pedir({ tipo: 'periodo', t0: ini, nDias });
   if (r.error) { txt('panelEstado', r.error); return; }
@@ -259,15 +315,21 @@ function escribirConclusiones(r: any): void {
     `<table><caption>Por tamaño de avión</caption><thead><tr><th>Tamaño</th><th>Pico</th><th>Aptas</th></tr></thead><tbody>${cat}</tbody></table>`;
 }
 
-let pasoPendiente = 0;
-async function mostrarPaso(i: number): Promise<void> {
+/** Mover la barra del tiempo no calcula nada: los pasos vienen resueltos del hilo. */
+function mostrarPaso(i: number): void {
   if (!periodoActual) return;
   EST.pasoLinea = i;
   txt('lineaHora', horaDe(periodoActual, i) + ' · ' + periodoActual.per.niveles[i] + ' en tierra');
-  const mio = ++pasoPendiente;
-  const r = await pedir({ tipo: 'paso', i });
-  if (mio !== pasoPendiente) return;
-  EST.ocupadas = new Set<number>(r.ocupadas);
-  EST.cerradasLinea = new Set<number>(r.cerradas);
+  const ps = periodoActual.pasos;
+  if (!ps) return;
+  const w = ps.palabras, base = i * w;
+  const ocu = new Set<number>(), cer = new Set<number>();
+  for (let q = 0; q < RED.n; q++) {
+    const bit = 1 << (q & 31), pal = base + (q >> 5);
+    if (ps.ocupadas[pal] & bit) ocu.add(q);
+    else if (ps.cerradas[pal] & bit) cer.add(q);
+  }
+  EST.ocupadas = ocu;
+  EST.cerradasLinea = cer;
   marcarSucio();
 }

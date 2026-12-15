@@ -14,6 +14,22 @@ y es la que se usa**; esta carpeta es el núcleo nuevo, con paridad verificada c
 | Entrega | un archivo HTML | **un archivo + app instalable** con service worker |
 | Pruebas | humo en tres pantallas | humo + **paridad del motor** + medición de cuadros |
 
+## Todo se baja al abrir
+
+Hay una **pantalla de carga** que trae de una vez lo que antes se iba pidiendo mientras uno usaba
+la aplicación. Tarda uno o dos segundos más al abrir y a cambio después no se espera nada:
+
+- La **foto satelital de todo el aeropuerto**, en cinco niveles de acercamiento (del 13 al 17).
+  Son unas **220 imágenes**; el máximo detalle solo se baja donde hay posiciones, no sobre los
+  potreros. Moverse por el mapa después **no pide una sola imagen más**.
+- Las **siluetas de los 81 tipos de avión**, convertidas antes de empezar.
+- La **operación de la semana ya armada**, con los **336 pasos de la línea del tiempo resueltos**:
+  mover la barra no calcula nada (120 pasos en 9,5 ms).
+- Hay un botón para **entrar antes de tiempo**; lo que falte del satélite se sigue bajando por detrás.
+
+En la versión instalable el service worker **guarda también las imágenes del satélite**, así que
+la segunda vez abre sin red.
+
 ## Lo medido
 
 | | v1 | v2 |
@@ -22,7 +38,9 @@ y es la que se usa**; esta carpeta es el núcleo nuevo, con paridad verificada c
 | Armar 7 días de operación | ~2,5 s | **22–35 ms** |
 | Armar 30 días (15.277 estancias) | no se podía | **340 ms** con el procesador frenado 4×, y en la app va en el hilo aparte |
 | Arrancar | 1,13 s (procesador frenado 4×) | **21–29 ms** |
-| Arrastrar el mapa real (procesador frenado 4×) | 66 ms por cuadro (17 ms tras la v75) | **16,7 ms**, que es el tope de la pantalla |
+| Arrastrar el mapa real (procesador frenado 4×) | 66 ms por cuadro (17 ms tras la v75) | **16,7 ms** a cualquier acercamiento, que es el tope de la pantalla |
+| Recorrer la línea del tiempo | recalculaba cada paso | **0,08 ms por paso** (vienen resueltos) |
+| Imágenes pedidas mientras se usa el mapa | las que hicieran falta | **ninguna** |
 | Tamaño | 660 KB | **267 KB** |
 
 Paridad del motor: **21.235 comparaciones** (137 posiciones × 6 categorías + 137 × 149 modelos)
@@ -87,5 +105,12 @@ Mientras tanto, **la v1 es la que se usa en la operación**.
 - Se arma **un día antes y otro después** del periodo y se descartan.
 - El recorte y la transformación del fondo van en **elementos distintos**: si el mismo elemento
   recorta y se escala, el recorte se escala con él y el satélite se encoge a una esquina.
+- Lo que no cambia (plataformas, edificios, pistas, calles) se dibuja **una vez** en un lienzo
+  aparte más grande que la pantalla y se pega corrido mientras se arrastra. Se rehace solo al
+  cambiar el acercamiento o al salirse del margen.
+- Las teselas **viven en memoria pero se cuelgan en la página solo si se ven**: 200 imágenes
+  colgadas obligan al navegador a mantener una capa enorme.
+- Mientras se arrastra **no se escriben los rótulos**: el texto es lo más caro de dibujar.
+- La respuesta del hilo **siempre lleva el número de la petición**, o la página se queda esperando.
 - Al abrir desde el disco el navegador no deja crear el hilo: el archivo suelto lleva el mismo
   calculador adentro y lo corre en la página. La versión instalable sí usa el hilo.

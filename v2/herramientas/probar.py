@@ -44,11 +44,11 @@ with sync_playwright() as p:
         pg = c.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: m.type == 'error' and 'net::' not in m.text and errs.append(m.text[:160]))
-        pg.route('**/*arcgisonline.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
-        pg.route('**/*tile.openstreetmap.org/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
+        c.route('**/*arcgisonline.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
+        c.route('**/*tile.openstreetmap.org/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
         t0 = pg.evaluate("Date.now()") if False else None
         pg.goto('file://' + R + 'dist/index.html')
-        pg.wait_for_timeout(900)
+        pg.wait_for_function("document.getElementById('carga').hidden===true", timeout=120000)
         listo = pg.evaluate("document.getElementById('estado').textContent")
         n = pg.evaluate("RED ? RED.n : 0")
         hilo = pg.evaluate("!!hilo")
@@ -56,11 +56,9 @@ with sync_playwright() as p:
         pg.evaluate("EST.seleccion.clear();EST.seleccion.add(RED.indice.get('38'));recalcularAfectadas();pintarHoja();marcarSucio()")
         pg.wait_for_timeout(200)
         afecta = pg.evaluate("AFECTADAS.size")
-        # periodo de 7 días en el hilo
+        # el periodo ya viene armado desde la pantalla de carga
         pg.evaluate("document.getElementById('btnPeriodo').click()")
-        pg.wait_for_timeout(100)
-        pg.evaluate("document.getElementById('btnArmar').click()")
-        pg.wait_for_timeout(4000)
+        pg.wait_for_timeout(300)
         est = pg.evaluate("document.getElementById('panelEstado').textContent")
         estancias = pg.evaluate("periodoActual?periodoActual.per.estancias.length:0")
         pico = pg.evaluate("periodoActual?periodoActual.an.pico.valor:0")
@@ -75,16 +73,17 @@ with sync_playwright() as p:
             pg.screenshot(path=R + 'dist/_vista_%s.png' % nombre)
         c.close()
 
-    # la versión instalable, servida por http
-    c = b.new_context(viewport={'width': 1440, 'height': 900})
+    # la versión instalable, servida por http.  Se bloquea el service worker para que las
+    # teselas falsas lleguen a la página; que el worker se registre se comprueba aparte.
+    c = b.new_context(viewport={'width': 1440, 'height': 900}, service_workers='block')
     pg = c.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.route('**/*arcgisonline.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
+    c.route('**/*arcgisonline.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=PNG))
     pg.goto('http://127.0.0.1:8731/')
-    pg.wait_for_timeout(1500)
+    pg.wait_for_function("document.getElementById('carga').hidden===true", timeout=120000)
     nApp = pg.evaluate("RED ? RED.n : 0")
     hiloApp = pg.evaluate("!!hilo")
-    sw = pg.evaluate("!!navigator.serviceWorker.controller || !!navigator.serviceWorker")
+    sw = pg.evaluate("!!navigator.serviceWorker")
     print(('OK  ' if (nApp == 137 and not errs) else 'FALLA') + '  app instalable  posiciones=%d · hilo=%s · serviceWorker=%s %s' % (
         nApp, hiloApp, sw, ('errores:' + str(errs[:2]) if errs else '')))
     if nApp != 137: fallos.append('app')
@@ -92,7 +91,7 @@ with sync_playwright() as p:
     # medición de fluidez, con el procesador frenado
     cdp = c.new_cdp_session(pg)
     pg.goto('file://' + R + 'dist/index.html')
-    pg.wait_for_timeout(900)
+    pg.wait_for_function("document.getElementById('carga').hidden===true", timeout=120000)
     pg.evaluate("CAM.k=1.2;CAM.cx=MUNDO.w*0.5;CAM.cy=MUNDO.h*0.45;marcarSucio();if(window.__fondoCam)window.__fondoCam()")
     pg.wait_for_timeout(900)
     cdp.send('Emulation.setCPUThrottlingRate', {'rate': CPU})

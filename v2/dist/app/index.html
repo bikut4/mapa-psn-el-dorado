@@ -114,9 +114,37 @@ body{
   .barra{background:rgba(15,23,42,.86)}
   .conc i{background:#0c4a6e;color:#e0f2fe}
 }
+
+/* ===== pantalla de carga: todo se baja aquí para que después no se espere nada ===== */
+.carga{
+  position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+  background:#0f172a;color:#e2e8f0;transition:opacity .35s;
+}
+.carga.listo{opacity:0;pointer-events:none}
+.cargaCaja{width:min(420px,86vw);text-align:center;display:grid;gap:10px}
+.cargaCaja h1{margin:0;font-size:20px;letter-spacing:-.01em}
+#cargaPaso{margin:0;font-size:14px;color:#94a3b8}
+.cargaBarra{height:6px;border-radius:999px;background:#1e293b;overflow:hidden}
+.cargaBarra i{display:block;height:100%;width:0;background:#38bdf8;border-radius:999px;transition:width .25s}
+.cargaChico{margin:0;font-size:12px;color:#64748b;min-height:16px}
+.cargaSaltar{
+  justify-self:center;margin-top:6px;border:1px solid #334155;background:transparent;color:#94a3b8;
+  border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;
+}
+.cargaSaltar:hover{color:#e2e8f0;border-color:#64748b}
 </style>
 </head>
 <body>
+
+<div id="carga" class="carga">
+  <div class="cargaCaja">
+    <h1>Mapa PSN · El Dorado</h1>
+    <p id="cargaPaso">Preparando…</p>
+    <div class="cargaBarra"><i id="cargaRelleno"></i></div>
+    <p id="cargaDetalle" class="cargaChico"></p>
+    <button id="cargaSaltar" class="cargaSaltar" hidden>Entrar ya y seguir bajando el satélite</button>
+  </div>
+</div>
 
 <div id="fondo"><div id="fondoCapa"></div></div>
 <canvas id="lienzo"></canvas>
