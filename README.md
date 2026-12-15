@@ -6,6 +6,20 @@ se abre con doble clic en el computador o en el celular, sin instalar nada.
 
 👉 La aplicación es [`index.html`](index.html).
 
+## Cómo se trabaja este repositorio
+
+`index.html` es un **archivo armado**: no se edita a mano. El código vive partido en `src/`
+(hoja de estilos, marcado y 21 piezas de JavaScript) y los datos grandes en `data/`.
+
+```
+python3 -I tools/build.py        # arma index.html desde src/ y data/
+python3 -I tools/test.py         # prueba de humo en teléfono, horizontal y computador
+bash tools/release.sh "mensaje"  # arma, prueba, commit y push
+```
+
+En `CLAUDE.md` está la guía completa: qué hay en cada archivo, las decisiones ya tomadas
+(criterios de asignación, colores, tamaños, tabla de salas) y los límites de cada fuente de datos.
+
 ## Dos pestañas
 
 La aplicación se divide en dos espacios de trabajo, con un conmutador arriba:

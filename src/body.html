@@ -1,0 +1,549 @@
+</head>
+<body>
+
+<svg id="map" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="pl" viewBox="0 0 24 24">
+      <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+    </symbol>
+    <!-- v58: siluetas por tipo de aeronave -->
+    <symbol id="pl-narrow" viewBox="0 0 24 24">
+      <path d="M12 2.2c1 0 1.5 1.1 1.5 2.4v15.1l3 2v1.4L12 21.6l-4.5 1.5v-1.4l3-2V4.6c0-1.3.5-2.4 1.5-2.4z"/>
+      <path d="M12 8.2 22.4 15v2L12 13.6 1.6 17v-2z"/>
+      <ellipse cx="7.3" cy="11.6" rx="1.05" ry="1.85"/><ellipse cx="16.7" cy="11.6" rx="1.05" ry="1.85"/>
+    </symbol>
+    <symbol id="pl-wide" viewBox="0 0 24 24">
+      <path d="M12 1.6c1.3 0 2 1.25 2 2.8v15.2l3.5 2.2v1.5L12 21.6l-5.5 1.6v-1.5l3.5-2.2V4.4c0-1.55.7-2.8 2-2.8z"/>
+      <path d="M12 7.4 23.2 15.4v2.4L12 13.8.8 17.8v-2.4z"/>
+      <ellipse cx="6.5" cy="11.1" rx="1.55" ry="2.45"/><ellipse cx="17.5" cy="11.1" rx="1.55" ry="2.45"/>
+    </symbol>
+    <symbol id="pl-quad" viewBox="0 0 24 24">
+      <path d="M12 1.4c1.4 0 2.1 1.3 2.1 2.9v15.3l3.7 2.3v1.5L12 21.7l-5.8 1.7v-1.5l3.7-2.3V4.3c0-1.6.7-2.9 2.1-2.9z"/>
+      <path d="M12 7 23.6 15.5v2.5L12 13.9.4 17.9v-2.5z"/>
+      <ellipse cx="8.2" cy="11.8" rx="1.3" ry="2.1"/><ellipse cx="4.5" cy="14.1" rx="1.3" ry="2.1"/>
+      <ellipse cx="15.8" cy="11.8" rx="1.3" ry="2.1"/><ellipse cx="19.5" cy="14.1" rx="1.3" ry="2.1"/>
+    </symbol>
+    <symbol id="pl-turbo" viewBox="0 0 24 24">
+      <path d="M12 2.6c.95 0 1.45 1 1.45 2.2v14.6l2.9 1.9v1.3L12 21.2l-4.35 1.4v-1.3l2.9-1.9V4.8c0-1.2.5-2.2 1.45-2.2z"/>
+      <path d="M1.8 10.6h20.4v2.3H1.8z"/>
+      <rect x="6.05" y="7" width="2" height="6.2" rx=".95"/><rect x="15.95" y="7" width="2" height="6.2" rx=".95"/>
+      <rect x="3.4" y="6.5" width="7.3" height="1.2" rx=".6"/><rect x="13.3" y="6.5" width="7.3" height="1.2" rx=".6"/>
+    </symbol>
+    <symbol id="pl-regional" viewBox="0 0 24 24">
+      <path d="M12 2.4c.9 0 1.35 1 1.35 2.2v14.8l2.8 1.9v1.3L12 21.3l-4.15 1.3v-1.3l2.8-1.9V4.6c0-1.2.45-2.2 1.35-2.2z"/>
+      <path d="M12 9.4 21.6 15.6v2L12 14.5 2.4 17.6v-2z"/>
+      <ellipse cx="9" cy="18.1" rx="1.35" ry="2"/><ellipse cx="15" cy="18.1" rx="1.35" ry="2"/>
+    </symbol>
+    <symbol id="pl-biz" viewBox="0 0 24 24">
+      <path d="M12 3.4c.8 0 1.2.9 1.2 2v13.9l2.5 1.7v1.2L12 21l-3.7 1.2v-1.2l2.5-1.7V5.4c0-1.1.4-2 1.2-2z"/>
+      <path d="M12 11.4 20.4 16.6v1.8L12 15.7 3.6 18.4v-1.8z"/>
+      <ellipse cx="9.5" cy="17.9" rx="1.15" ry="1.7"/><ellipse cx="14.5" cy="17.9" rx="1.15" ry="1.7"/>
+    </symbol>
+    <symbol id="pl-light" viewBox="0 0 24 24">
+      <path d="M12 3.2c.8 0 1.25.9 1.25 2v14.2l2.6 1.8v1.2L12 21.1l-3.85 1.3v-1.2l2.6-1.8V5.2c0-1.1.45-2 1.25-2z"/>
+      <path d="M2.6 11.1h18.8v2H2.6z"/>
+      <rect x="8.2" y="1.8" width="7.6" height="1.35" rx=".67"/>
+      <path d="M12 17.4 16.2 19.6v1.2L12 19.4l-4.2 1.4v-1.2z"/>
+    </symbol>
+    <marker id="arrow-move" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrow-ok" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+  <g id="geo" style="display:none"><g id="g-tiles"></g><g id="g-apron"></g><g id="g-apsel"></g><g id="g-bld"></g><g id="g-rw"></g><g id="g-twy"></g><g id="g-spot"></g><g id="g-twyedit"></g></g>
+  <g id="zones"></g>
+  <g id="g-ocu"></g>
+  <g id="lines"></g>
+  <g id="nodes"></g>
+</svg>
+
+<div class="zone-pills" id="zonePills" aria-label="Sectores del aeropuerto"></div>
+<div class="hint" id="hint" role="status">👆 Toca un avión del mapa para ver qué bloquea</div>
+
+<button class="hud-fab" id="hudFab" aria-label="Mostrar u ocultar los controles" title="Mostrar u ocultar los controles">◉</button>
+<!-- HUD Superior -->
+<div class="hud">
+  <div class="modo-row" id="modoRow">
+    <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
+    <button data-m="ocu" title="Ocupación" aria-label="Ocupación">🛩<span class="mlbl"> Ocupación</span></button>
+  </div>
+  <div class="search-row">
+    <div class="search-wrap" id="searchWrap">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input class="search" id="go" placeholder="Busca una posición (ej. 29), aerolínea o avión" autocomplete="off" enterkeyhint="search">
+      <button class="clear-btn" id="clearSearch" aria-label="Limpiar">✕</button>
+      <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
+    </div>
+    
+    <button class="icon-btn" id="openHelp" aria-label="Cómo usar este mapa" title="Cómo usar este mapa">?</button>
+  </div>
+  <div class="quick-row" id="quickRow">
+    <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
+    <button class="icon-btn pill" id="openPsn" title="Lista de posiciones y lo que restringe cada una"><span>📋</span><span class="plbl">Lista de PSN</span></button>
+    <button class="icon-btn pill" id="toggleFilters" aria-label="Filtros" title="Filtrar por aerolínea, sector, tipo o avión">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
+      <span class="dot"></span>
+    <span class="plbl">Filtros</span></button>
+    <button class="icon-btn pill" id="toggleOcc" aria-label="Máxima Ocupación" title="Escenarios de Máxima Ocupación">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+    <span class="plbl">Máx. ocupación</span></button>
+    <button class="icon-btn pill" id="toggleGeo" aria-pressed="true" title="Cambiar entre mapa real y esquema"><span>🛰</span><span class="plbl">Mapa real</span></button>
+    <button class="icon-btn pill" id="openLayers" title="Mostrar u ocultar capas del mapa"><span>🗂</span><span class="plbl">Capas</span></button>
+    <button class="icon-btn pill" id="openRules" title="Editar todas las restricciones"><span>✏️</span><span class="plbl">Editar restricciones</span></button>
+    <span class="qsep"></span>
+  </div>
+
+  <!-- Lista de búsquedas sugeridas según los filtros seleccionados -->
+  <div class="sug-strip" id="sugStrip"></div>
+
+  <!-- Menú Desplegable: Escenarios de Máxima Ocupación -->
+  <div class="occ-drawer" id="occDrawer">
+    <div class="occ-head">
+      <strong>✈ Escenarios de Máxima Ocupación</strong>
+      <button id="clearOcc">Quitar escenario</button>
+    </div>
+    <div class="occ-list" id="occList"></div>
+  </div>
+
+  <!-- Cajón de filtros plegable -->
+  <div class="filter-drawer" id="filterDrawer">
+    <div class="filter-grid">
+      <label class="full">Aerolínea (Orden por operación en BOG)
+        <select id="fa">
+          <option value="">Todas las aerolíneas</option>
+        </select>
+      </label>
+      <label>Sector
+        <select id="fz"></select>
+      </label>
+      <label>Tipo de posición
+        <select id="ft">
+          <option value="">Todas</option>
+          <option value="contacto">Solo Contacto (Puente)</option>
+          <option value="remotas">Solo Remotas (Bus)</option>
+        </select>
+      </label>
+      <label>Tamaño avión
+        <select id="fc">
+          <option value="">Todos</option>
+          <option value="B">Pequeño (Cat. B)</option>
+          <option value="C">Mediano (Cat. C)</option>
+          <option value="D">Med-Grande (Cat. D)</option>
+          <option value="E">Grande (Cat. E)</option>
+          <option value="F">Súper (Cat. F)</option>
+        </select>
+      </label>
+      <label>Aeronave (BOG)
+        <select id="fm">
+          <option value="">Todas las aeronaves</option>
+        </select>
+      </label>
+    </div>
+    <div class="filter-footer">
+      <span id="fcount">Mostrando todas las posiciones</span>
+      <button id="resetFilters">Limpiar filtros</button>
+    </div>
+  </div>
+
+  <!-- Leyenda visual compacta -->
+  <div class="legend-strip">
+    <span class="lchip"><i style="background:var(--ok)"></i>Elegida (ocupada)</span>
+    <span class="lchip"><i style="background:var(--bad)"></i>No se puede usar</span>
+    <span class="lchip"><i style="background:var(--warn)"></i>Con límite</span>
+    <span class="lchip"><i style="background:var(--rem)"></i>Remota (bus)</span>
+    <span class="lchip"><i style="background:#7c3aed"></i>Movimiento</span>
+    <span class="lchip"><i style="background:#2563eb"></i>Contacto (puente)</span>
+    <span class="lchip"><i style="background:#16a34a"></i>✓ Cabe el avión elegido</span>
+  </div>
+
+  <!-- Barra de Posiciones Seleccionadas -->
+  <div class="sel-bar" id="selBar">
+    <div class="sel-chips" id="selChips"></div>
+    <button class="clear-sel" id="clearAllSel">Limpiar</button>
+  </div>
+
+  <div class="banner" id="banner">
+    <div class="banner-top">
+      <span class="banner-title" id="editHint">Arrastra una PSN para moverla</span>
+      <div class="banner-actions">
+        <button class="danger" id="resetL">Reset</button>
+        <button id="doneL">Listo</button>
+      </div>
+    </div>
+    <div class="mode-switch">
+      <button type="button" class="mode-pill on" id="modeSingle">1 PSN</button>
+      <button type="button" class="mode-pill" id="modeGroup">Por grupo</button>
+      <select class="grp-select" id="editGroupSelect" style="display:none" aria-label="Seleccionar grupo de posiciones">
+        <option value="t2">Puente Aéreo T2 (F1–F10)</option>
+        <option value="carga">Terminal de Carga (E1–E28)</option>
+        <option value="manto">Mantenimiento (G2–G9)</option>
+        <option value="recinto">Recinto de Prueba de Motores (G1)</option>
+        <option value="norte">Muelle Norte (11–24)</option>
+        <option value="espin_norte">Espigón Norte (26–61)</option>
+        <option value="rem_norte">Remotas Norte (62–68)</option>
+        <option value="sur">Espigón Sur (71–89)</option>
+        <option value="rem_sur">Remotas Sur (101–107)</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Pestaña Acoplada al Borde Derecho para Herramientas de Vista -->
+<div class="tools-dock" id="toolsDock">
+  <button class="tools-tab" id="toggleTools" aria-label="Desplegar herramientas de vista" title="Herramientas de vista">
+    <span class="chev">‹</span>
+    <span class="lbl">Zoom y vista</span>
+  </button>
+  <div class="tools-panel" id="toolsMenu">
+    <button id="zin" data-label="Acercar" aria-label="Acercar" title="Acercar">+</button>
+    <button id="zout" data-label="Alejar" aria-label="Alejar" title="Alejar">−</button>
+    <button id="zfit" data-label="Todo" aria-label="Ver todo" title="Ver mapa completo">⤢</button>
+    <button id="zsel" data-label="Centrar" aria-label="Centrar" title="Centrar selección">◎</button>
+    <button id="ztheme" data-label="Tema" aria-label="Tema oscuro" title="Alternar modo oscuro / claro">🌙</button>
+    <button id="zmove" data-label="Ubicar" aria-label="Ubicar posiciones" title="Elegir posiciones y moverlas con precisión">✥</button>
+    <button id="zrules" data-label="Reglas" aria-label="Lista de restricciones" title="Ver y editar la lista de restricciones">☰</button>
+    <button id="openShapes" data-label="Formas" aria-label="Editar calles y edificios" title="Editar calles de rodaje y edificios">🏢</button>
+    <button id="zsave" data-label="Guardar" aria-label="Guardar y descargar" title="Guardar y descargar la versión con tus cambios">💾</button>
+    <button id="zedit" data-label="Mover" aria-label="Editar" title="Mover nodos">✎</button>
+  </div>
+</div>
+
+<!-- Botón flotante para desplegar la barra inferior cuando está oculta -->
+<button class="dock-fab" id="showDockBtn">
+  <span>▲ Ver resultados y elegir avión</span>
+  <span class="pill-cnt" id="fabCount" style="display:none">0</span>
+</button>
+
+<!-- Panel Inferior (Oculto por defecto, se despliega con botón) -->
+<section class="sheet" id="sheet">
+  <div class="sheet-top-bar">
+    <span style="width:52px"></span>
+    <button class="grab" id="grab" aria-label="Expandir o contraer detalles"><i></i></button>
+    <button class="hide-sheet-btn" id="hideDockBtn">Ocultar ▼</button>
+  </div>
+  <div class="peek" id="peek"></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="res">⚠ Qué bloquea</button>
+    <button class="tab" role="tab" data-tab="air">✈ Mi avión</button>
+    <button class="tab" role="tab" data-tab="dat">ℹ Sala y datos</button>
+  </div>
+  <div class="body" id="body">
+    <div class="panel" id="p-res"></div>
+    <div class="panel" id="p-air">
+      <div id="ctx"></div>
+      <div class="cat-pills" id="cbtns"></div>
+      <input class="msearch" id="mq" type="search" placeholder="Buscar el modelo de tu avión (ej. 320, 788, ATR)" autocomplete="off" autocapitalize="characters">
+      <div id="mlist"></div>
+    </div>
+    <div class="panel" id="p-dat"></div>
+  </div>
+</section>
+
+<!-- Pop-up de Restricción -->
+<div class="modal" id="restrictModal" role="dialog" aria-modal="true">
+  <div class="mbox" id="restrictBox"></div>
+</div>
+
+<!-- Ubicar posiciones -->
+<div class="mv-panel" id="mvPanel" role="dialog" aria-label="Ubicar posiciones">
+  <div class="mv-head"><b>✥ Ubicar posiciones</b><span id="mvCount">0 elegidas</span><button id="mvMore" aria-label="Más opciones">⋯</button><button id="mvDone">Listo</button></div>
+  <div class="mv-hint" id="mvHint">Toca posiciones para elegirlas. Arrastra una para moverla (si hay varias elegidas, se mueven juntas) o usa las flechas para afinar.</div>
+  <div class="mv-grid">
+    <div class="mv-pad"><i></i><button data-d="u" aria-label="Subir">▲</button><i></i><button data-d="l" aria-label="Izquierda">◀</button><button data-d="o" aria-label="Quitar selección" class="mv-o">✕</button><button data-d="r" aria-label="Derecha">▶</button><i></i><button data-d="d" aria-label="Bajar">▼</button><i></i></div>
+    <div class="mv-side">
+      <div class="seg" id="mvStep"><button data-s="1">1 m</button><button data-s="5" class="on">5 m</button><button data-s="20">20 m</button></div>
+      <div class="mv-rot"><button data-r="-5">↺ 5°</button><button data-r="5">↻ 5°</button><button data-r="-45">↺ 45°</button><button data-r="45">↻ 45°</button></div>
+    </div>
+  </div>
+  <div class="mv-extra" id="mvExtra">
+    <div class="mv-ll" id="mvLL"><label>Latitud<input type="number" step="0.000001" id="mvLat"></label><label>Longitud<input type="number" step="0.000001" id="mvLon"></label><button id="mvApply">Aplicar</button></div>
+    <div class="mv-row"><select id="mvSector"><option value="">Elegir todo un sector…</option></select><button id="mvClear">Limpiar elección</button></div>
+    <div class="mv-row mv-size"><label>✈ Tamaño <input type="range" id="mvSize" min="40" max="220" step="5" value="100"></label><b id="mvSizeV">100 %</b><button id="mvSizeR">↺</button></div>
+    <div class="mv-row"><button id="mvUndo">↶ Deshacer</button><button id="mvReset">Restablecer elegidas</button><button id="mvResetAll" class="danger">Restablecer todas</button></div>
+  </div>
+  <button class="mv-save" id="mvSave">💾 Guardar y descargar mi versión</button>
+</div>
+<div class="fe-bar" id="feBar">
+  <div class="fe-top"><div class="fe-ttl"><b id="feTitle"></b><small id="feSub"></small></div><button id="feMin" aria-label="Plegar o desplegar">▾</button><button id="feDone">Listo</button></div>
+  <div class="fe-fields"><input id="feName" list="twyNames" placeholder="Nombre"><input id="feW" type="number" min="4" max="120" title="Ancho en metros"><select id="feType"></select></div>
+  <div class="seg" id="feModes"><button data-m="move">✥ Mover</button><button data-m="pts">⬦ Puntos</button><button data-m="draw">✏ Calcar</button></div>
+  <div class="fe-grid">
+    <div class="fe-pad" id="fePad"><i></i><button data-d="u">▲</button><i></i><button data-d="l">◀</button><i></i><button data-d="r">▶</button><i></i><button data-d="d">▼</button><i></i></div>
+    <div class="fe-side">
+      <div class="seg sm" id="feStep"><button data-s="1">1 m</button><button data-s="5" class="on">5 m</button><button data-s="20">20 m</button></div>
+      <div class="fe-rot" id="feRot"><button data-r="-5">↺ 5°</button><button data-r="5">↻ 5°</button><button data-r="-45">↺ 45°</button><button data-r="45">↻ 45°</button><button data-sc="0.95">− tamaño</button><button data-sc="1.05">+ tamaño</button></div>
+    </div>
+  </div>
+  <small id="feHint"></small>
+  <div class="fe-acts"><button id="feDup">⧉ Duplicar</button><button id="feUndo">↶ Deshacer</button><button id="feDel" class="danger">🗑 Borrar</button><button id="feSave2" class="ok">💾</button></div>
+</div>
+<div class="dv-banner" id="dvBanner"></div>
+<div class="modal" id="e15Modal" role="dialog" aria-modal="true" aria-label="Elegir cuál E15 se usa"><div class="mbox" id="e15Box"></div></div>
+<datalist id="twyNames"></datalist>
+<div class="psn-pop" id="psnPop" role="dialog" aria-label="Resumen de la posición"></div>
+<div class="toast" id="toast" role="status"></div>
+<!-- Ocupación estimada -->
+<div class="layers-panel ocu-panel" id="ocuPanel" role="dialog" aria-label="Ocupación estimada">
+  <div class="lp-head"><b>🛩 Ocupación estimada</b><button class="lp-x" id="ocuClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <div class="ocu-warn">Estimación hecha con <b>datos públicos</b>. No es la asignación real de OPAIN: sirve para hacerse una idea, no para operar.</div>
+    <div class="ocu-stamp" id="ocuStamp"></div>
+    <details class="an-box ocu-sec" id="anBox">
+      <summary>📊 Análisis de ocupación</summary>
+      <div id="anConc"></div>
+      <div class="an-t">Capacidad por tamaño de avión</div>
+      <div class="an-tab" id="anCap"></div>
+      <div class="an-t">Posiciones que más cuestan al ocuparlas</div>
+      <div id="anCaras"></div>
+      <div class="an-t">Llegadas de hoy por zona</div>
+      <div class="ocu-g" id="anZonas"></div>
+      <small class="lp-note" id="anNota"></small>
+    </details>
+    <div class="ocu-sum" id="ocuSum"></div>
+    <details class="ocu-sec" open><summary>⏱ Línea del tiempo</summary>
+      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
+      <div class="ocu-stamp" id="linResumen"></div>
+      <div id="linUso"></div>
+      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
+    </details>
+    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
+      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
+      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
+      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
+      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
+    </details>
+    <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
+      <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
+      <div id="ocuList"></div>
+      <small class="lp-note" id="ocuAllNote">Marca de una vez todas las posiciones con avión y muestra las restricciones que generan entre sí, usando el tipo real de cada aeronave cuando se conoce.</small>
+    </details>
+    <details class="ocu-sec" id="salBox"><summary>🛫 Ejemplo: banco de salidas</summary>
+      <small class="lp-note">Vuelos de salida con su <b>hora programada y la puerta real</b> del tablero. Cada uno ocupa su posición desde <b>40 min antes</b> del despegue (tamaño C o menor) o <b>90 min antes</b> (mayor), así que el banco de la tarde llena el muelle antes de vaciarlo. La PSN sale de la <b>sala</b> cuando está en la tabla; si no, se elige con los criterios propios. La categoría es la del avión que suele operar cada ruta.</small>
+      <div class="psn-chips" id="salHoras"></div>
+      <div class="ocu-stamp" id="salSum"></div>
+      <div class="lp-actions ocu-act"><button id="salPut">📍 Poner el banco en el mapa</button></div>
+      <div id="salList"></div>
+      <small class="lp-note" id="salNota"></small>
+    </details>
+    <details class="ocu-sec"><summary>Asignación sugerida de llegadas</summary>
+    <small class="lp-note">Reparte los vuelos de la ventana elegida: primero las posiciones donde ya se vio a esa aerolínea, luego las de su muelle habitual, llenando <b>contacto antes que remotas</b> y procurando cerrar la menor cantidad de posiciones grandes. En nacional: <b>Avianca y Wingo en el muelle D</b> (71–89), <b>LATAM en el C</b> (11–24). La carga va a posiciones E; la de tamaño C o menor, a E18–E28. Una salida se da por ocupando su posición desde <b>40 min antes</b> de la hora de despegue (tamaño C o menor) o <b>90 min antes</b> (tamaño mayor), y hasta que el tablero la dé como despegada.</small>
+    <div class="lp-actions ocu-act"><button id="asgRun">🧩 Asignar llegadas</button></div>
+    <div class="ocu-stamp" id="asgSum"></div>
+    <div id="asgList"></div>
+    <div class="lp-actions ocu-act" id="asgPutWrap" hidden><button id="asgPut">📍 Poner la asignación en el mapa</button><button id="asgSolo">👁 Ver solo asignadas</button></div>
+    <div id="asgRestr"></div>
+    </details>
+    <details class="ocu-sec"><summary>Últimos aterrizajes (ADS-B)</summary>
+    <div class="psn-chips" id="ocuWin"><button data-m="30">30 min</button><button data-m="60" class="on">1 hora</button><button data-m="120">2 horas</button></div>
+    <div class="ocu-leg"><span class="c1">PSN confirmada (ADS-B)</span><span class="c2">PSN probable (banda vista antes)</span><span class="c3">solo zona</span></div>
+    <div class="ocu-stamp" id="ocuLandSum"></div>
+    <div class="lp-actions ocu-act"><button id="ocuLandAll"></button></div>
+    <div id="ocuLand"></div>
+    </details>
+    <details class="ocu-sec"><summary>En movimiento (rodaje)</summary>
+    <div id="ocuMov"></div>
+    </details>
+    <details class="ocu-sec"><summary>Ocupación por hora (últimas 18 h)</summary>
+    <div class="ocu-stamp" id="histWin"></div>
+    <div class="ocu-stamp" style="margin-top:6px">Horas de mayor ocupación</div>
+    <div class="psn-chips" id="histTop"></div>
+    <div class="hist-wrap"><div class="hist" id="histBars"></div></div>
+    <div class="hist-det" id="histDet"></div>
+    <small class="lp-note" id="histNote"></small>
+    </details>
+    <details class="ocu-sec"><summary>Puertas en uso (tablero público)</summary>
+    <div id="ocuGates"></div>
+    </details>
+    <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
+    <small class="lp-note" id="ocuSrc"></small>
+  </div>
+  <div class="lin-slot" id="linSlot"></div>
+</div>
+
+<!-- v51: barra de la línea del tiempo -->
+<div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Operación del día</span></button></div>
+  <div class="lin-kpi" id="linKpi"></div>
+  <div class="lin-strip" id="linStrip"></div>
+  <div class="lin-ticks" id="linTicks"></div>
+  <input type="range" id="linRange" min="0" max="10" step="1" value="0" aria-label="Momento del día">
+  <div class="lin-row">
+    <button id="linPrev" aria-label="15 minutos atrás">◀</button>
+    <button id="linPlay" class="pri" aria-label="Reproducir">▶</button>
+    <button id="linNext" aria-label="15 minutos adelante">▶</button>
+    <b id="linT">—</b>
+    <button id="linPico" aria-label="Ir a la hora de mayor ocupación">pico</button>
+    <button id="linX" aria-label="Cerrar la línea del tiempo">✕</button>
+  </div>
+  <div class="lin-n" id="linN"></div>
+  <div class="lin-mov" id="linMov"></div>
+  <div class="lin-leg"><span><i style="background:#a16207"></i>criterio propio</span><span><i style="background:#0284c7"></i>asumida por la sala</span><span><i style="background:#0d9488"></i>confirmada ADS-B</span><span><i style="background:#dc2626"></i>cerrada por restricción</span></div>
+</div>
+
+<!-- Lista de PSN -->
+<div class="layers-panel psn-panel" id="psnPanel" role="dialog" aria-label="Lista de posiciones">
+  <div class="lp-head"><b>📋 Lista de posiciones</b><button class="lp-x" id="psnClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <p class="lp-note" style="margin:6px 0 0">Toca una posición para ver <b>solo esa y las que restringe</b>. El resto del mapa se oculta.</p>
+    <input class="psn-q" id="psnQ" type="search" placeholder="Buscar posición (ej. 29, E6, F1)">
+    <div class="psn-chips" id="psnChips">
+      <button data-f="all" class="on">Todas</button>
+      <button data-f="blk">Las que bloquean</button>
+      <button data-f="con">Contacto</button>
+      <button data-f="rem">Remotas</button>
+    </div>
+    <div id="psnList"></div>
+  </div>
+</div>
+<div class="focus-bar" id="focusBar">
+  <div class="fb-t"><b id="fbTitle"></b><small id="fbSub"></small></div>
+  <button id="fbChange">Cambiar</button><button id="fbAll">Ver todo</button>
+</div>
+
+<!-- Panel de capas -->
+<div class="layers-panel" id="layersPanel" role="dialog" aria-label="Capas del mapa">
+  <div class="lp-head"><b>🗂 Capas del mapa</b><button class="lp-x" id="lpClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <details class="ocu-sec" id="apBox"><summary>🎨 Apariencia y tamaños</summary>
+      <div class="ap-row"><span>Densidad</span><div class="seg sm ap-seg" id="apDens"><button data-d="compacta">Compacta</button><button data-d="normal">Normal</button><button data-d="comoda">Cómoda</button></div></div>
+      <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
+      <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
+      <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
+      <div class="ap-row"><span>Transparencia de los menús</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
+      <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
+      <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
+      <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
+      <small class="lp-note">La transparencia afecta solo al fondo de los menús (Capas, Lista de PSN, Ocupación y el editor de posiciones); los botones y la hoja de resultados mantienen su fondo. El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
+    </details>
+    <div class="lp-t">Vista</div>
+    <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
+    <div id="lpGeo">
+      <div class="lp-t">Fondo del mapa</div>
+      <div class="seg" id="bgSeg"><button data-bg="sat">Satélite</button><button data-bg="osm">Calles</button><button data-bg="none">Sin fondo</button></div>
+      <label class="lp-row"><span>Transparencia del fondo</span><input type="range" id="bgOp" min="15" max="100" value="100"></label>
+      <small class="lp-note">El fondo se descarga de internet (Esri / OpenStreetMap). Sin conexión se ven las pistas y plataformas dibujadas.</small>
+      <div class="lp-t">Qué mostrar</div>
+      <label class="lp-chk"><input type="checkbox" data-lay="rw"> Pistas (4)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="twy"> Calles de rodaje</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="ap"> Plataformas (sombra bajo cada avión)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="bld"> Edificios (bloques)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="ocu"> Ocupación estimada</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="spot"> Puntos SPOT (AIP)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="pos"> Aviones / posiciones</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="lbl"> Números de posición</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="lines"> Líneas de restricción</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="pills"> Nombres de sector (vista general)</label>
+      <div class="lp-t">Controles en pantalla</div>
+      <small class="lp-note">Elige qué botones quieres ver. El botón redondo ◉ los oculta todos de golpe para despejar el mapa.</small>
+      <div id="hudList"></div>
+      <div class="lp-t">Ajuste fino del fondo (metros)</div>
+      <div class="lp-nudge"><label>→ Este <input type="number" id="bgDx" step="5" value="0"></label><label>↑ Norte <input type="number" id="bgDy" step="5" value="0"></label></div>
+      <div class="lp-t">Calles de rodaje <small>(trazado de referencia, editable)</small></div>
+      <div id="twyList"></div>
+      <div class="lp-actions"><button id="twyAdd">+ Nueva calle</button><button id="twyReset">Restablecer</button></div>
+      <small class="lp-note"><b>✥ Editar</b> mueve, gira y cambia el tamaño de toda la forma. <b>⬦ Puntos</b> corrige su contorno. <b>✏ Calcar</b> añade puntos tocando el mapa sobre la imagen satelital. <b>(antes:</b> ✎ mueve los puntos (arrástralos; el círculo pequeño del medio añade uno; doble toque borra). <b>✏</b> te deja <b>calcar</b>: toca el mapa para ir añadiendo puntos sobre la imagen satelital. Los puntos se pegan a los de otras calles para que queden conectadas.</small>
+      <div class="lp-t">Edificios <small>(bloques de referencia, editables)</small></div>
+      <div id="bldList"></div>
+      <div class="lp-actions"><button id="bldAdd">+ Rectángulo</button><button id="bldDraw">+ Calcar</button><button id="bldReset">Restablecer</button></div>
+    </div>
+  </div>
+</div>
+<div class="scale-bar" id="scaleBar"><span class="sb-n">N ↑</span><i id="sbLine"></i><b id="sbTxt"></b></div>
+<div class="attrib" id="attrib"></div>
+
+<!-- Editor de restricciones -->
+<div class="re-wrap" id="rulesEd" role="dialog" aria-modal="true" aria-label="Editor de restricciones">
+  <div class="re-head">
+    <div><b>✏️ Editor de restricciones</b><small id="reStat"></small></div>
+    <div class="re-hbtns"><button class="re-save" id="reSave">💾 Guardar</button><button class="re-x" id="reClose">Cerrar ✕</button></div>
+  </div>
+  <div class="re-tabs"><button data-rt="grp" class="on">Lista por posición</button><button data-rt="rules">Lista plana</button><button data-rt="pos">Límites por posición</button><button data-rt="pref">⭐ Sugeridas</button><button data-rt="bak">Copia y restaurar</button></div>
+  <div class="re-body">
+    <div id="rt-grp">
+      <div class="re-tools"><input id="rgQ" type="search" placeholder="Buscar posición (ej. 29)"><select id="rgF"><option value="all">Todas</option><option value="x">Cerradas</option><option value="m">Con límite de tamaño</option><option value="n">Sin ciertos modelos</option><option value="v">Movimiento</option></select></div>
+      <div class="re-tools"><button class="re-add" id="rgNew">+ Nueva regla</button><button class="re-mini" id="rgOpen">Abrir todas</button><button class="re-mini" id="rgClose">Cerrar todas</button></div>
+      <p class="re-help">Toca una posición para <b>desplegar</b> lo que provoca cuando está ocupada. Cambia el efecto directamente en la lista o usa «Editar» para cambiar el tipo de avión.</p>
+      <div id="rgList"></div>
+    </div>
+    <div id="rt-rules" hidden>
+      <div class="re-tools"><input id="reQ" type="search" placeholder="Buscar posición (ej. 29)"><button class="re-add" id="reNew">+ Nueva regla</button></div>
+      <p class="re-help">Cada regla dice: <b>si en una posición hay un avión</b>, <b>otra posición</b> queda cerrada o con límite. Tus cambios se guardan en este dispositivo y se aplican de inmediato en el mapa.</p>
+      <div id="reList"></div>
+    </div>
+    <div id="rt-pos" hidden>
+      <div class="re-tools"><input id="rpQ" type="search" placeholder="Buscar posición (ej. 29)"></div>
+      <p class="re-help">Tamaño mínimo y máximo de avión que admite cada posición, modelos permitidos y nota física.</p>
+      <div id="rpList"></div>
+    </div>
+    <div id="rt-pref" hidden>
+      <p class="re-help"><b>Las sugeridas no restringen nada.</b> Solo cambian el <b>orden</b> con el que la asignación elige posición: primero las de prioridad alta, luego las medias y al final las bajas. Si ninguna está libre, se sigue con los criterios de siempre.</p>
+      <div class="pref-form">
+        <div class="pf-row"><label>Para</label>
+          <select id="pfTipo"><option value="aerolinea">Aerolínea</option><option value="cat">Tamaño de avión</option><option value="modelo">Modelo</option><option value="zona">Tipo de vuelo</option></select>
+          <select id="pfValor"></select>
+        </div>
+        <div class="pf-row"><label>Usar</label><input id="pfPsns" type="text" placeholder="Posiciones separadas por coma (ej. 73, 71, 78)"></div>
+        <div class="pf-row"><label>Prioridad</label>
+          <div class="seg sm" id="pfNivel"><button data-n="1" class="on">Alta</button><button data-n="2">Media</button><button data-n="3">Baja</button></div>
+          <button class="re-add" id="pfAdd">+ Agregar</button>
+        </div>
+        <small class="re-help" id="pfMsg"></small>
+      </div>
+      <div id="pfList"></div>
+      <div class="re-tools"><button class="re-mini" id="pfDemo">Cargar ejemplo con los muelles de hoy</button><button class="re-mini" id="pfClear">Borrar todas</button></div>
+    </div>
+    <div id="rt-bak" hidden>
+      <p class="re-help">Descarga una copia de todas las reglas y límites para guardarla o pasársela a otra persona. También puedes cargar una copia.</p>
+      <div class="re-bak">
+        <button id="reExport">⬇ Descargar copia (JSON)</button>
+        <label class="re-file">⬆ Cargar copia<input type="file" id="reImport" accept="application/json,.json"></label>
+        <button id="reUseEmb" hidden>📂 Usar la versión guardada dentro de este archivo</button>
+        <button id="reReset" class="danger">↺ Volver a las reglas originales</button>
+      </div>
+      <div id="reMsg" class="re-msg" role="status"></div>
+    </div>
+  </div>
+</div>
+<div class="re-form-bg" id="reFormBg"><div class="re-form" id="reForm"></div></div>
+<datalist id="reIds"></datalist>
+
+<!-- Modal Guía Rápida -->
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-label="Cómo usar este mapa">
+  <div class="mbox">
+    <h2>👋 Cómo usar este mapa</h2>
+    <p class="g-intro">Cada avión del mapa es una <b>posición de estacionamiento (PSN)</b>. Así sabrás qué se puede usar y qué no:</p>
+    <div class="g-item"><div class="g-dot" style="background:var(--navy)">1</div>
+      <p><b>Ubícate.</b> Toca un botón de sector (Espigón norte, Remotas, Carga…) o busca una posición, una aerolínea o un avión.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:var(--ok)">2</div>
+      <p><b>Toca una posición.</b> Se pinta de verde y el mapa muestra qué vecinas quedan afectadas. Toca varias para ver qué pasa si están ocupadas a la vez.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:var(--bad)">✕</div>
+      <p><b>Rojo: no se puede usar.</b> Está tan cerca que los dos aviones no caben juntos.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:var(--warn)">!</div>
+      <p><b>Naranja: con límite.</b> Se puede usar, pero solo con aviones más pequeños o sin ciertos modelos.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:var(--rem)">R</div>
+      <p><b>Violeta: remota.</b> No tiene puente: los pasajeros van en bus. En “Sala y datos” ves las salas.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#0284c7">✈</div>
+      <p><b>Mi avión.</b> En el panel de abajo elige el tamaño o el modelo que llegó y el resultado se ajusta.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#475569">≡</div>
+      <p><b>Máx. ocupación.</b> Carga configuraciones de capacidad máxima y ve cuántos aviones de cada tamaño caben.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#0f766e">🛰</div>
+      <p><b>Mapa real.</b> Las posiciones están en sus coordenadas oficiales (AIP) sobre un fondo satelital. En «Capas» puedes mostrar u ocultar pistas, calles de rodaje y más.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#9333ea">✏</div>
+      <p><b>Editar restricciones.</b> Cambia, agrega o borra las reglas y los límites de cada posición.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#0369a1">📋</div>
+      <p><b>Lista de PSN.</b> Abre la lista, toca una posición y el mapa deja a la vista <b>solo esa y las que restringe</b>.</p></div>
+    <div class="g-item"><div class="g-dot" style="background:#0d9488">🛩</div>
+      <p><b>Ocupación estimada.</b> Cruza la señal pública ADS-B de las aeronaves con el tablero de vuelos para mostrar qué posiciones parecen ocupadas. Es una estimación, no la asignación real.</p></div>
+    <h3 class="g-sub">Palabras útiles</h3>
+    <dl class="g-dl">
+      <dt>Tamaño (B a F)</dt><dd>Según lo ancho que sea el avión: B pequeño, C mediano (A320, B737), D med-grande (B757/767), E grande (B787, B777, A330), F súper (A380, B747-8).</dd>
+      <dt>Sala</dt><dd>Zona donde esperan los pasajeros antes de abordar.</dd>
+      <dt>Posición de contacto</dt><dd>Tiene puente de abordaje: los pasajeros caminan directo al avión.</dd>
+      <dt>Swing gate</dt><dd>Sala flexible: sirve para vuelos nacionales o internacionales.</dd>
+    </dl>
+    <button class="close" id="closeHelp">¡Entendido, empezar!</button>
+  </div>
+</div>
+

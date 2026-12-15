@@ -1,0 +1,136 @@
+# Guía del proyecto — Mapa PSN El Dorado
+
+Léeme antes de tocar nada. Esta guía existe para que cada cambio cueste lo menos posible:
+**no hay que explorar el proyecto otra vez ni leer el archivo grande**.
+
+## Qué es
+
+Consultor de restricciones entre posiciones de estacionamiento (PSN) del aeropuerto El Dorado
+(SKBO/BOG), para OPAIN. Es **una sola página web sin dependencias ni servidor**: `index.html` se
+abre con doble clic y funciona sin internet (salvo la capa satélite y el botón de datos recientes).
+
+- **Entrega:** se publica aquí, en `main`. El usuario prefiere que los cambios se suban al
+  repositorio; además se le manda el archivo suelto cuando lo pide ("dame el HTML para local").
+- **Idioma:** todo en español, de Colombia, sin tecnicismos innecesarios. El usuario trabaja en la
+  operación del aeropuerto, no programa.
+
+## Reglas de trabajo (así se ahorra)
+
+1. **No leas `index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo
+   porque es lo que se publica y se descarga.
+2. **Edita en `src/`**, que está partido en piezas pequeñas (ver el mapa de abajo). Para encontrar
+   algo: `grep -n "texto" src/js/*.js src/styles.css src/body.html`.
+3. **Edita con la herramienta de edición**, no con scripts de parches. (En sesiones viejas se usaban
+   `patchNN.py`; ya no hacen falta y cuestan el triple.)
+4. **Arma y prueba** con dos comandos:
+   ```
+   python3 -I tools/build.py     # src/ + data/ -> index.html
+   python3 -I tools/test.py      # humo en teléfono, horizontal y computador
+   ```
+5. **Publica** con uno:
+   ```
+   bash tools/release.sh "Mensaje corto en una línea"
+   ```
+   (arma, prueba, hace commit y push; si la prueba falla, no publica)
+6. **No toques `data/*.json` a mano** salvo que el cambio sea de datos. Son grandes y se inyectan en
+   el armado; abrirlos gasta contexto para nada.
+
+## Estructura
+
+```
+src/head.html        <head> y metadatos
+src/styles.css       todo el CSS (una hoja)
+src/body.html        el marcado: mapa SVG, barra superior, menús, hoja inferior, modales
+src/js/NN-nombre.js  el código, en orden de carga (se concatenan por nombre)
+src/tail.html        cierre
+data/*.json          datos que se incrustan donde el código dice /*@nombre@*/
+tools/build.py       arma index.html
+tools/test.py        prueba de humo
+tools/release.sh     arma + prueba + commit + push
+tools/split.py       partió el archivo original (no hay que volver a usarlo)
+```
+
+El armado es literal: `head + <style> + styles.css + </style> + body + <script> + js + </script> + tail`,
+y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
+
+## Dónde está cada cosa
+
+| Archivo | Qué contiene |
+|---|---|
+| `01-datos.js` | Copia de seguridad entre dispositivos (`CKEYS`, `PRISTINE`), y los datos incrustados: `DATA` (posiciones y reglas), `SCENARIOS`, `EMB` |
+| `02-aeronaves.js` | Siluetas en planta por tipo (`ACFT`, `avSymbol`), envergaduras (`ENVERG`, `ENV_STD`), tamaño por categoría, escala propia por posición (`PSZ`) |
+| `03-layout.js` | Esquema: coordenadas de cada PSN, zonas y edificios (`baseLayout`, `BASE_ZONES`, `BASE_BLDS`) |
+| `04-reglas.js` | Motor de restricciones: `appliesRule`, `computeAffectedFor`, `computeAllAffected`, `catAsumida`, `fits`, `verdictLines` |
+| `05-mapa.js` | Construcción y dibujo del mapa: `buildMap`, `renderMap`, `tamNodo`, `sizeNode`, barra de selección, escenarios de máxima ocupación |
+| `06-camara.js` | Cámara y gestos: `applyCam`, `camBox`, `goTo`, `fitAll`, `focusSel` |
+| `07-hoja.js` | Hoja inferior (dock): pestañas Restricciones / Mi avión / Datos, modo oscuro |
+| `08-buscador.js` | Buscador, sugerencias, filtros por zona y categoría (`FZONES`), tablas de aerolíneas (`BOG_AIRLINES`) |
+| `09-sectores.js` | Selector de sectores con varios a la vez (`setSectores`, `SECTOR_PSN`), aviso inicial y guía |
+| `10-mapa-real.js` | Mapa real: proyección (`GEO`), capas, teselas satélite, calles de rodaje, visibilidad de controles del HUD |
+| `11-editor-reglas.js` | Editor de restricciones: listas, formulario, guardar reglas |
+| `12-editor-posiciones.js` | Editor de posiciones: mover, rotar, tamaño del avión (`mvSizeAplica`), `POS` |
+| `13-sugeridas.js` | Posiciones sugeridas por prioridad (`PREFU`, `prefUsuario`, `psnSugerida`) y descarga de la versión editada |
+| `14-e15-formas.js` | E15 unificada, sombras, editor de calles y edificios, aviso de versión entre dispositivos |
+| `15-lista-psn.js` | Lista de PSN y vista aislada (`focusPsn`) |
+| `16-ocupacion.js` | Ocupación estimada con datos públicos: `OCU`, pintado en el mapa, histórico `HIST`, análisis `AN` |
+| `17-asignacion.js` | Criterios de asignación: `asignar`, `costoPsn`, muelles por aerolínea, anticipación 40/90 min |
+| `18-salidas.js` | Ejemplo de banco de salidas (`SAL`), cruce de salas, puertas de T2 |
+| `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador |
+| `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
+| `21-init.js` | Encuadre inicial |
+
+CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
+`/* ===== vNN: ... ===== */`. Las variables que controlan la apariencia están en `:root`:
+`--ui-fs` (letra), `--panel-op` (transparencia **solo de los menús**), `--panel-w`, `--panel-vh`,
+`--lin-h` (alto de la curva), `--lin-fs`.
+
+## Decisiones ya tomadas (no hay que volver a preguntarlas)
+
+- **Criterios de asignación**: posición ya vista con esa aerolínea → sugeridas configuradas (manda
+  la de mayor prioridad libre) → muelle por aerolínea (AV, P5 y VB en el sur/muelle D; LA en el
+  norte/muelle C) → contacto antes que remotas → menor cierre de vecinas (`costoPsn`, pesa más
+  cerrar posiciones grandes) → ajuste de tamaño.
+- **Carga**: a las posiciones E; si la aeronave es categoría C o menor, a E18–E28.
+- **Ocupación por salida**: la PSN se ocupa 40 min antes del despegue (categoría C o menor) y
+  90 min antes (mayor).
+- **Colores de asignación**: café = criterio propio, azul claro = asumida por la sala, verde azulado
+  = confirmada por ADS-B. Contacto en azul, remotas en morado, cerrada en rojo, elegida en verde,
+  ✓ verde = cabe el avión elegido.
+- **Tamaño de los iconos**: por categoría OACI (B 22, C 35, D 48, E 62, F 78 m); se puede cambiar a
+  envergadura real en Capas → Apariencia.
+- **Sala ↔ PSN**: tabla oficial que entregó el usuario, en `PSN_SALA` / `SALA_PSN`. Las puertas G y
+  H de Terminal 2 se reparten a F1–F10 por orden (eso **no** es oficial, está advertido en pantalla).
+- **Espigón norte** empieza en la 11, no en la 13.
+
+## Datos
+
+| Archivo | Qué es | Cómo se renueva |
+|---|---|---|
+| `data/reglas.json` | Posiciones, categorías y las 150 reglas de restricción | A mano o desde el editor de la aplicación |
+| `data/geo_mapa.json` | Proyección, calles, edificios y plataformas del mapa real | `tools/build_geo.py`, `tools/osm_net.py` |
+| `data/ocupacion_emb.json` | Foto de ocupación (ADS-B + tablero) | `tools/build_ocu2.py` con red |
+| `data/historico_emb.json` | Movimientos por hora de 19 h | `tools/hist.py` |
+| `data/analisis_emb.json` | Análisis de capacidad | `tools/analisis.py` |
+| `data/salidas_emb.json` | Banco de salidas con puerta real | leído de tableros públicos |
+| `data/operacion_emb.json` | Banco de pruebas: 446 salidas del día con rotación | `tools/genoper.py` |
+
+**Límites conocidos de las fuentes**: Flightradar24 prohíbe la extracción automatizada (no se usa);
+`eldorado.aero` tiene control antibot y no se resuelven captchas; OpenSky solo entrega ventanas que
+terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; el contenedor de
+trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
+o se dejan como están.
+
+## Cosas que conviene saber
+
+- Los ajustes del usuario viven en `localStorage` y viajan en la versión descargada: reglas
+  (`psn_v29_rules`), posiciones (`psn_v30_pos`), calles y edificios (`psn_v31_*`), sugeridas
+  (`psn_v68_pref`), apariencia (`psn_v62_ap`), tamaños de la línea (`psn_v55_tam`), pestaña
+  (`psn_v48_modo`). Si agregas un ajuste que deba viajar, súmalo a `CKEYS` en `01-datos.js`.
+- Varias variables globales se declaran con `let`/`const` cerca del final (por ejemplo `POS`, `AP`,
+  `PREFU`). Si una función que corre **al cargar** las usa, hay que protegerla con una variable
+  `var` auxiliar (como `PSZ` o `APTAM`) o con `try/catch`: `typeof` no sirve para `let` sin inicializar.
+- `renderMap` está envuelto varias veces (ocupación, sectores, E15). Lo que dependa del tamaño o del
+  icono de un nodo debe correr **después** de esas envolturas.
+- Cuando cambies algo visual, revisa teléfono (390×800), horizontal (880×420) y computador
+  (1440×900): `python3 -I tools/test.py --shot` deja capturas en `tools/_shot_*.png`.
+- El `CHANGELOG.md` se escribe en español y en la misma frase que entendería el usuario.

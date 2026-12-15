@@ -1,0 +1,40 @@
+# -*- coding: utf-8 -*-
+"""Prueba de humo del archivo armado.  Uso: python3 -I tools/test.py [--shot]
+Abre index.html en teléfono, horizontal y computador y revisa que no haya errores
+de JavaScript y que lo esencial responda."""
+import os,sys
+from playwright.sync_api import sync_playwright
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+F='file://'+R+'index.html'
+VPS=[('telefono',{'width':390,'height':800},True),
+     ('horizontal',{'width':880,'height':420},True),
+     ('computador',{'width':1440,'height':900},False)]
+fallos=[]
+with sync_playwright() as p:
+    b=p.chromium.launch()
+    for nombre,vp,tactil in VPS:
+        c=b.new_context(viewport=vp,has_touch=tactil);pg=c.new_page();errs=[]
+        pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append(m.text[:200]))
+        pg.route('**/*arcgisonline.com/**',lambda r:r.abort())
+        pg.route('**/*tile.openstreetmap.org/**',lambda r:r.abort())
+        pg.goto(F);pg.wait_for_timeout(1600)
+        pg.evaluate("document.getElementById('closeHelp').click()");pg.wait_for_timeout(300)
+        n=pg.evaluate("Object.keys(nodes).length")
+        pg.evaluate("handleNodeTap('38');state.cat='E';render()");pg.wait_for_timeout(300)
+        afecta=pg.evaluate("computeAllAffected().size")
+        pg.evaluate("state.selected=[];state.psn=null;state.cat=null;render()")
+        pg.evaluate("document.getElementById('modoRow').querySelector('[data-m=ocu]').click()");pg.wait_for_timeout(1300)
+        lin=pg.evaluate("LIN.on&&LIN.stays?LIN.stays.length:0")
+        pg.evaluate("document.querySelector('#linSrc button[data-s=oper]').click()");pg.wait_for_timeout(1200)
+        oper=pg.evaluate("LIN.stays.length"); pasos=pg.evaluate("LIN.n")
+        pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
+        capas=pg.is_visible('#layersPanel')
+        ok=(n>130 and afecta>0 and lin>0 and oper>300 and pasos==96 and capas and not errs)
+        print(('OK  ' if ok else 'FALLA')+'  %-11s nodos=%d afecta=%d medido=%d operación=%d/%d capas=%s %s'%(
+              nombre,n,afecta,lin,oper,pasos,capas,('errores:'+str(errs[:2]) if errs else '')))
+        if not ok:fallos.append(nombre)
+        if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
+        c.close()
+    b.close()
+sys.exit(1 if fallos else 0)
