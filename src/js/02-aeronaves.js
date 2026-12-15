@@ -63,6 +63,11 @@ const ACFT={
 };
 const FAM_REP={'pl-narrow':'320','pl-wide':'788','pl-quad':'744','pl-turbo':'AT7','pl-regional':'E90','pl-biz':'H25','pl-light':'CN1'};
 function avDe(modelo,cat){
+  const ck=(modelo||'')+'|'+(cat||'');
+  const hit=AV_CACHE.get(ck);if(hit)return hit;
+  const r=avDe0(modelo,cat);AV_CACHE.set(ck,r);return r;
+}
+function avDe0(modelo,cat){
   if(modelo&&ACFT[modelo])return{k:modelo,d:ACFT[modelo]};
   const fam=iconDe(modelo,cat),k=FAM_REP[fam]||'320';
   if(modelo&&ENVERG[modelo]){
@@ -123,12 +128,12 @@ function avProps(d){
   for(const k of (d.epos||[0.33])){const x=k*B/2,yle=y0+x*Math.tan(sw);o.push([x,yle-L*0.205,B*0.145,L*0.032],[-x,yle-L*0.205,B*0.145,L*0.032]);}
   return o;
 }
-const AV_HECHOS={};
+const AV_HECHOS={};var AV_DEFS=null,AV_CACHE=new Map();
 function avSymbol(k){
   if(AV_HECHOS[k])return 'av-'+k;
   const d=ACFT[k];if(!d)return 'pl-narrow';
   const NS='http://www.w3.org/2000/svg';
-  const defs=document.querySelector('#map defs');if(!defs)return 'pl-narrow';
+  const defs=AV_DEFS||(AV_DEFS=document.querySelector('#map defs'));if(!defs)return 'pl-narrow';
   const L=d.l,B=d.b,hw=d.w||L*0.052;
   const el=(t,a,par)=>{const e=document.createElementNS(NS,t);for(const q in a)e.setAttribute(q,a[q]);if(par)par.append(e);return e;};
   /* el recuadro se amplía hasta donde llega el dibujo (cola, winglets y trazo) */

@@ -3,8 +3,10 @@ const RKEY='psn_v29_rules';
 const ORIG=JSON.parse(JSON.stringify({rules:RULES,pos:P}));
 const GROUPS=Object.keys(DATA.models);
 const CATLBL={B:'B · pequeño',C:'C · mediano (A320, B737)',D:'D · med-grande (B757/767)',E:'E · grande (B787/777/A330)',F:'F · súper (A380/B747-8)'};
-function persistRules(){try{localStorage.setItem(RKEY,JSON.stringify({rules:RULES,pos:P}));__touch();}catch(e){}}
+function persistRules(){
+  RULES_VER++;try{localStorage.setItem(RKEY,JSON.stringify({rules:RULES,pos:P}));__touch();}catch(e){}}
 function applyRulesData(d){
+  RULES_VER++;   /* v73: olvida lo guardado del cálculo de restricciones */
   if(!d||!Array.isArray(d.rules))throw new Error('El archivo no tiene una lista de reglas válida.');
   for(const r of d.rules)if(!r||typeof r.source!=='string'||typeof r.target!=='string'||typeof r.condition!=='string'||typeof r.effect!=='string')throw new Error('Hay reglas con formato inválido.');
   RULES.splice(0,RULES.length,...d.rules.map(r=>({source:r.source,target:r.target,condition:r.condition,effect:r.effect})));

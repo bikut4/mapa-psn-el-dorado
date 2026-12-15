@@ -331,3 +331,18 @@ function worstOf(lines){
   return lines.some(l=>l[0]==='bad')?'bad':(state.model||state.cat||state.scenarioAssign[state.psn])&&!lines.some(l=>l[0]==='warn'&&/Límite físico/.test(l[1]))?'ok':lines.some(l=>l[0]==='warn')?'warn':'ok';
 }
 
+
+/* ===== v73: no recalcular lo mismo varias veces por dibujo ===== */
+var RULES_VER=0;   /* sube cuando se editan las reglas, para olvidar lo guardado */
+(function(){
+  const crudo=computeAllAffected;
+  let clave=null,valor=null;
+  const firma=()=>state.selected.join(',')+'|'+(state.model||'')+'|'+(state.cat||'')+'|'+
+    Object.keys(state.scenarioAssign||{}).map(k=>k+':'+state.scenarioAssign[k]).join(',')+'|'+RULES_VER;
+  computeAllAffected=function(){
+    const f=firma();
+    if(f===clave&&valor)return valor;
+    clave=f;valor=crudo();
+    return valor;
+  };
+})();

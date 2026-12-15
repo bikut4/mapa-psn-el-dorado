@@ -3,11 +3,20 @@
 import io,os,sys,glob,re
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 def leer(p):return io.open(R+p,encoding='utf-8').read()
+def cadena(s):
+    """El JSON va como texto y se abre con JSON.parse: el navegador lo lee bastante
+    más rápido que si fuera un objeto escrito dentro del código."""
+    s=(s.replace('\\','\\\\').replace("'","\\'").replace('\r','')
+        .replace('\n','\\n').replace('\u2028','\\u2028').replace('\u2029','\\u2029')
+        .replace('</','<\\/'))
+    return "JSON.parse('"+s+"')"
 def datos(txt):
     def sub(m):
-        f=R+'data/'+m.group(1)+'.json'
+        n=m.group(1);f=R+'data/'+n+'.json'
         if not os.path.exists(f):raise SystemExit('falta '+f)
-        return io.open(f,encoding='utf-8').read().strip()
+        crudo=io.open(f,encoding='utf-8').read().strip()
+        # emb se reescribe al descargar la versión editada: tiene que quedar como literal
+        return crudo if n=='emb' else cadena(crudo)
     return re.sub(r'/\*@([a-z0-9_]+)@\*/',sub,txt)
 js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/js/*.js')))
 # cada parte ya termina en salto de línea; se pegan tal cual

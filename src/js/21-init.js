@@ -2,4 +2,10 @@ function init(){const cw=vw(),ch=vh();kMin=Math.min(cw/W,(ch-120)/H)*.8;cam.k=Ma
 addEventListener('resize',()=>{kMin=Math.min(vw()/W,(vh()-120)/H)*.8;applyCam();try{linDock();}catch(e){}});init();
 try{if(!localStorage.getItem(HELP_KEY))$('helpModal').classList.add('open');}catch(e){}
 window.__v28Sync();
-setGeo(PR.geo,{instant:true});render();applyCam();
+/* v73: la interfaz se pinta primero y el mapa real se arma en el siguiente cuadro,
+   así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
+render();applyCam();
+requestAnimationFrame(()=>{
+  try{setGeo(PR.geo,{instant:true});render();applyCam();}
+  catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
+});

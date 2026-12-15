@@ -1,5 +1,17 @@
 # Historial
 
+## v73 — rendimiento
+- Arranque en dos tiempos: la interfaz se pinta de una vez (≈0,3 s en un teléfono lento) y el mapa
+  real se arma en el cuadro siguiente, en vez de dejar la pantalla en blanco hasta terminar.
+- Los datos incrustados pasan a leerse con `JSON.parse`, bastante más rápido que un objeto escrito
+  dentro del código.
+- El cálculo de restricciones y el mapa de la selección se recuerdan mientras no cambie la
+  selección ni las reglas: con 60 posiciones elegidas, dibujar pasó de 102 ms a 22 ms.
+- El deslizador de la línea del tiempo se acompasa al refresco de pantalla: arrastrarlo pasó de
+  308 ms a 3 ms por cada 20 pasos, y cada paso de 19 ms a 9 ms.
+- Cada nodo del mapa solo reescribe sus clases cuando cambian, y las siluetas de aeronave se
+  resuelven una sola vez por tipo.
+
 ## v72
 - Tres pestañas: «⚠ Restricciones», «🛩 Ocupación» (todo el análisis: aeronaves sobre posición,
   asignación sugerida, banco de salidas, aterrizajes, rodaje, ocupación por hora y puertas) y

@@ -104,7 +104,14 @@ function sizeNode(id,dim){
 }
 function placeNode(id){const n=nodes[id],p=L[id];n.g.setAttribute('transform',`translate(${p.x},${p.y})`);n.ig.setAttribute('transform',`rotate(${p.rot})`);}
 
+var __gsrmK=null,__gsrmV=null;
 function getSelectedRestrictionMap(){
+  const f=state.selected.join(',')+'|'+(state.model||'')+'|'+(state.cat||'')+'|'+RULES_VER;
+  if(f===__gsrmK&&__gsrmV)return __gsrmV;
+  __gsrmK=f;__gsrmV=getSelectedRestrictionMap0();
+  return __gsrmV;
+}
+function getSelectedRestrictionMap0(){
   const resMap = new Map();
   if(state.selected.length < 2) return resMap;
 
@@ -272,7 +279,8 @@ function renderMap(){
     const was=n.g.classList.contains('flash');
     const conNow=isContactPos(id);
     const cabe=(state.model||state.cat)&&!isSel&&!af&&fits(id)===true;
-    n.g.setAttribute('class','pos'+(remNow?' is-rem':'')+(conNow?' is-con':'')+(cabe?' cabe':'')+' '+c+(was?' flash':''));
+    const cls='pos'+(remNow?' is-rem':'')+(conNow?' is-con':'')+(cabe?' cabe':'')+' '+c+(was?' flash':'');
+    if(n.g.getAttribute('class')!==cls)n.g.setAttribute('class',cls);
     const mod=modMap.get(id)||(isSel&&state.model?state.model:null);
     n.mod=mod||null;
     const sz=tamNodo(id,mod);

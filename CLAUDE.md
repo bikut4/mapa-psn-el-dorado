@@ -122,6 +122,19 @@ terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; e
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
 
+## Rendimiento (v73)
+
+- Los datos se incrustan como `JSON.parse('…')` (lo hace `tools/build.py`); **`emb` es la excepción**
+  y sigue siendo literal porque «Guardar y descargar» reescribe ese bloque entre `/*EMB*/` y
+  `/*EMB_END*/`.
+- `computeAllAffected` y `getSelectedRestrictionMap` están memorizados por firma de la selección;
+  si tocas las reglas desde código, sube `RULES_VER` para que olviden lo guardado.
+- El arranque va en dos tiempos (`21-init.js`): primero `render()` y después, en el cuadro
+  siguiente, `setGeo(...)`. No lo juntes otra vez.
+- La línea del tiempo coalesce los pasos con `requestAnimationFrame`; no llames `linIr` en bucle
+  desde un evento de entrada.
+- Para medir: Playwright con `Emulation.setCPUThrottlingRate` 4x u 8x simula bien un teléfono.
+
 ## Cosas que conviene saber
 
 - Los ajustes del usuario viven en `localStorage` y viajan en la versión descargada: reglas

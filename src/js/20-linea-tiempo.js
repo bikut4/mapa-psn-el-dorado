@@ -491,7 +491,12 @@ $('linNext').onclick=()=>{linPlay(false);linPaso(1);};
 $('linPlay').onclick=()=>linPlay(!LIN.play);
 $('linPico').onclick=()=>{linPlay(false);let p=0;LIN.niv.forEach((v,i)=>{if(v>(LIN.niv[p]||0))p=i;});linIr(p);};
 $('linX').onclick=()=>linAbrir(false);
-$('linRange').oninput=e=>{linPlay(false);linIr(+e.target.value);};
+let __linRaf=0,__linPend=0;
+$('linRange').oninput=e=>{
+  linPlay(false);__linPend=+e.target.value;
+  if(__linRaf)return;
+  __linRaf=requestAnimationFrame(()=>{__linRaf=0;linIr(__linPend);});
+};
 addEventListener('keydown',e=>{
   if(!LIN.on||/input|textarea|select/i.test((e.target.tagName||'')))return;
   if(e.key==='ArrowLeft'){linPlay(false);linPaso(-1);e.preventDefault();}
