@@ -1,0 +1,91 @@
+# v2 · la aplicación reconstruida
+
+Misma herramienta, hecha de otra manera. La v1 (`/src`, `/data`, `index.html`) **sigue funcionando
+y es la que se usa**; esta carpeta es el núcleo nuevo, con paridad verificada contra ella.
+
+## Qué cambió de fondo
+
+| | v1 | v2 |
+|---|---|---|
+| Lenguaje | JavaScript suelto | **TypeScript** (el compilador atrapa los errores antes de publicar) |
+| Mapa | 6.900 elementos SVG en el documento | **un lienzo (canvas)**: se dibuja, no se construye |
+| Reglas | recorrer 150 reglas comparando textos | **tablas de enteros con índice por posición** |
+| Cálculo pesado | en la misma página, congelándola | **hilo aparte** (Web Worker), con respaldo en la página |
+| Entrega | un archivo HTML | **un archivo + app instalable** con service worker |
+| Pruebas | humo en tres pantallas | humo + **paridad del motor** + medición de cuadros |
+
+## Lo medido
+
+| | v1 | v2 |
+|---|---|---|
+| Consultar restricciones (274.000 consultas) | 640 ms | **9 ms** · 71 veces más rápido |
+| Armar 7 días de operación | ~2,5 s | **22–35 ms** |
+| Armar 30 días (15.277 estancias) | no se podía | **340 ms** con el procesador frenado 4×, y en la app va en el hilo aparte |
+| Arrancar | 1,13 s (procesador frenado 4×) | **21–29 ms** |
+| Arrastrar el mapa real (procesador frenado 4×) | 66 ms por cuadro (17 ms tras la v75) | **16,7 ms**, que es el tope de la pantalla |
+| Tamaño | 660 KB | **267 KB** |
+
+Paridad del motor: **21.235 comparaciones** (137 posiciones × 6 categorías + 137 × 149 modelos)
+contra el motor de la v1, **cero diferencias**.
+
+## Cómo está organizado
+
+```
+src/nucleo/   sin pantalla, compila igual en la página y en el hilo
+  10-tipos      categorías, tipos de dato, efectos
+  20-red        las 137 posiciones y las 150 reglas compiladas a tablas
+  25-flota      qué avión opera cada vuelo
+  30-operacion  de una lista de vuelos a la ocupación de la plataforma
+  40-analisis   picos, sectores, tamaños, cuellos de botella
+src/ui/       la pantalla
+  10-estado     qué se está mirando
+  20-siluetas   cada tipo de avión, dibujado una vez como Path2D
+  30-lienzo     el mapa: capas, cámara, recorte de lo que no se ve
+  40-gestos     arrastrar, pellizcar, rueda, toque
+  50-fondo      el satélite, en su propia capa
+  90-app        el armado y los paneles
+src/hilo/     el calculador que corre aparte
+datos/        los mismos datos de la v1
+herramientas/ armar.mjs · probar.py · paridad.mjs
+dist/         lo que se entrega
+```
+
+## Los tres comandos
+
+```
+node herramientas/armar.mjs      # compila y arma las dos entregas
+python3 -I herramientas/probar.py --shot   # humo en tres pantallas + medición
+node herramientas/paridad.mjs    # el motor nuevo contra el de la v1
+```
+
+## Qué ya hace
+
+Mapa real y esquema, satélite, cámara y gestos, selección de posiciones con sus restricciones
+explicadas, buscador por número, capas, periodo de fechas a la medida con su curva de ocupación
+contra demanda, análisis completo (pico, sectores, tamaños, bloqueo por restricciones, posiciones
+nunca usadas) y línea del tiempo recorriendo el periodo con el mapa pintándose.
+
+## Qué falta portar de la v1
+
+En este orden, que es el de utilidad:
+
+1. Editor de restricciones y de posiciones, con lo que el usuario ya tenga guardado.
+2. Ocupación medida por ADS-B, aterrizajes recientes y asignación de llegadas.
+3. Importar archivo propio (CSV/JSON del AODB) y traer de OpenSky.
+4. Posiciones sugeridas por prioridad.
+5. Sectores, filtros y la tarjeta de posición en computador.
+6. Guardar y descargar con el estado incrustado.
+7. Escenarios de máxima ocupación y la E15 unificada.
+
+Mientras tanto, **la v1 es la que se usa en la operación**.
+
+## Decisiones que conviene no deshacer
+
+- El núcleo **no toca el DOM**: así el mismo código corre en el hilo aparte.
+- Las reglas se compilan **una vez** a tablas; nada de comparar textos en caliente.
+- Una estancia dura **al menos un paso**, o el barrido libera la posición antes de ocuparla.
+- Se arma **un día antes y otro después** del periodo y se descartan.
+- El recorte y la transformación del fondo van en **elementos distintos**: si el mismo elemento
+  recorta y se escala, el recorte se escala con él y el satélite se encoge a una esquina.
+- Al abrir desde el disco el navegador no deja crear el hilo: el archivo suelto lleva el mismo
+  calculador adentro y lo corre en la página. La versión instalable sí usa el hilo.

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Mapa PSN El Dorado</title>
+<!--@manifiesto@-->
+<style>/*@estilos@*/</style>
+</head>
+<body>
+
+<div id="fondo"><div id="fondoCapa"></div></div>
+<canvas id="lienzo"></canvas>
+
+<header class="barra">
+  <div class="marca">Mapa PSN · El Dorado</div>
+  <input id="buscar" type="search" placeholder="Posición (ej. 38, F3, E12)" autocomplete="off" spellcheck="false">
+  <button id="btnVista" class="chip">Mapa real</button>
+  <button id="btnPeriodo" class="chip">Ocupación del periodo</button>
+  <button id="btnLimpiar" class="chip">Limpiar</button>
+  <div class="capas">
+    <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
+    <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
+    <label><input type="checkbox" data-capa="calles" checked> Calles</label>
+    <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
+    <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
+    <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
+  </div>
+  <div id="estado" class="estado"></div>
+</header>
+
+<section id="hoja" class="hoja" hidden>
+  <h2 id="hojaTitulo"></h2>
+  <p id="hojaResumen"></p>
+  <div id="hojaLista" class="lista"></div>
+</section>
+
+<section id="panel" class="panel" hidden>
+  <header><b>Ocupación del aeropuerto en el periodo</b><button id="cerrarPanel" aria-label="Cerrar">✕</button></header>
+  <div class="cuerpo">
+    <div class="fechas">
+      <label>Desde <input type="date" id="fIni"></label>
+      <label>Hasta <input type="date" id="fFin"></label>
+      <button id="btnArmar" class="accion">Armar el periodo</button>
+    </div>
+    <p id="panelEstado" class="estado"></p>
+    <canvas id="curva" class="curva"></canvas>
+    <div class="leyenda"><span class="l1">ocupadas</span><span class="l2">demanda</span><span class="l3">posiciones de pasajeros</span></div>
+    <div id="lineaCaja" class="lineaCaja" hidden>
+      <input type="range" id="linea" min="0" max="1" value="0">
+      <div id="lineaHora" class="estado"></div>
+    </div>
+    <div id="conclusiones"></div>
+    <div id="tablas" class="tablas"></div>
+  </div>
+</section>
+
+<script>/*@datos@*/</script>
+<script>/*@app@*/</script>
+<script>/*@arranque@*/</script>
+</body>
+</html>

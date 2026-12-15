@@ -1,0 +1,273 @@
+/* Interfaz · el armado de la aplicación: datos, lienzo, hilo de cálculo y paneles. */
+
+const $ = (id: string): HTMLElement => document.getElementById(id)!;
+const txt = (id: string, s: string): void => { const e = document.getElementById(id); if (e) e.textContent = s; };
+
+interface Paquete {
+  reglas: DatosCrudos;
+  geo: GeoDatos;
+  esquema: Esquema;
+  flota: FlotaDatos;
+  sala: Record<string, Record<string, string>>;
+  aerolineas: Record<string, Aerolinea>;
+  operacion: { salidas: Vuelo[] };
+}
+
+/* ---------- el hilo de cálculo, con respaldo en el hilo principal ---------- */
+let hilo: Worker | null = null;
+let pendientes = new Map<number, (r: unknown) => void>();
+let siguienteId = 1;
+
+function pedir(msg: Record<string, unknown>): Promise<any> {
+  return new Promise((resolve) => {
+    const id = siguienteId++;
+    pendientes.set(id, resolve);
+    if (hilo) hilo.postMessage({ ...msg, id });
+    else {
+      /* sin hilo disponible (algunos navegadores con archivo local): se hace aquí mismo */
+      const r = msg.tipo === 'paso'
+        ? { tipo: 'paso', id, i: msg.i, ...estadoEnPaso(msg.i as number) }
+        : atender({ ...msg, id } as never);
+      setTimeout(() => resolve(r), 0);
+    }
+  });
+}
+
+function conectarHilo(fuente: string | null): void {
+  if (!fuente) return;
+  try {
+    const url = fuente.startsWith('blob:') || fuente.endsWith('.js')
+      ? fuente
+      : URL.createObjectURL(new Blob([fuente], { type: 'text/javascript' }));
+    hilo = new Worker(url);
+    hilo.addEventListener('message', (ev) => {
+      const d = ev.data as { id?: number };
+      if (d.id && pendientes.has(d.id)) { pendientes.get(d.id)!(d); pendientes.delete(d.id); }
+    });
+    hilo.addEventListener('error', () => { hilo = null; });
+  } catch {
+    hilo = null;
+  }
+}
+
+/* ---------- arranque ---------- */
+
+const medianocheBogota = (): number => {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const [Y, M, D] = f.split('-').map(Number);
+  return Date.UTC(Y, M - 1, D, 5, 0, 0) / 1000;
+};
+const aISO = (ts: number): string =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000));
+const deISO = (s: string): number => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || '');
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 5, 0, 0) / 1000 : medianocheBogota();
+};
+
+async function arrancar(p: Paquete, fuenteHilo: string | null): Promise<void> {
+  const t0 = performance.now();
+  compilarRed(p.reglas);
+  compilarTablas(p.sala);
+  cargarFlota(p.aerolineas);
+  cargarGeometriaFlota(p.flota);
+  compilarSectores();
+
+  iniciarLienzo($('lienzo') as HTMLCanvasElement, p.geo, p.esquema);
+  iniciarFondo($('fondoCapa'));
+  conectarGestos($('lienzo'), tocarPosicion);
+  window.addEventListener('resize', () => { ajustarTamano(); if (window.__fondoCam) window.__fondoCam(); });
+
+  encuadrar(0, 0, MUNDO.w, MUNDO.h, 20, 0);
+  if (window.__fondoCam) window.__fondoCam();
+  marcarSucio();
+  txt('estado', `${RED.n} posiciones · ${RED.m} reglas · listo en ${Math.round(performance.now() - t0)} ms`);
+
+  conectarHilo(fuenteHilo);
+  await pedir({ tipo: 'init', reglas: p.reglas, sala: p.sala, aerolineas: p.aerolineas, banco: p.operacion.salidas });
+
+  const hoy = medianocheBogota();
+  ($('fIni') as HTMLInputElement).value = aISO(hoy - 6 * 86400);
+  ($('fFin') as HTMLInputElement).value = aISO(hoy);
+  conectarPaneles();
+}
+
+/* ---------- selección y hoja inferior ---------- */
+
+function tocarPosicion(psn: number): void {
+  if (EST.seleccion.has(psn)) EST.seleccion.delete(psn);
+  else EST.seleccion.add(psn);
+  recalcularAfectadas();
+  marcarSucio();
+  pintarHoja();
+}
+
+const NOMBRE_EFECTO: Record<number, string> = {
+  [Efecto.Cerrada]: 'queda cerrada',
+  [Efecto.CerradaCondicional]: 'se cierra según el avión',
+  [Efecto.Limitada]: 'queda limitada',
+  [Efecto.SinModelos]: 'queda restringida',
+  [Efecto.Movimiento]: 'restricción de movimiento',
+};
+
+function pintarHoja(): void {
+  const hoja = $('hoja');
+  if (!EST.seleccion.size) { hoja.hidden = true; return; }
+  hoja.hidden = false;
+  const elegidas = [...EST.seleccion].map((p) => RED.ids[p]).join(', ');
+  let cerradas = 0, limitadas = 0;
+  for (const [, a] of AFECTADAS) (a.efecto === Efecto.Cerrada || a.efecto === Efecto.CerradaCondicional) ? cerradas++ : limitadas++;
+  txt('hojaTitulo', (EST.seleccion.size === 1 ? 'Posición ' : 'Posiciones ') + elegidas);
+  txt('hojaResumen', cerradas + (cerradas === 1 ? ' posición se cierra' : ' posiciones se cierran') +
+    (limitadas ? ' · ' + limitadas + ' con límite' : ''));
+  const lista = $('hojaLista');
+  lista.replaceChildren();
+  const filas = [...AFECTADAS.entries()].sort((a, b) => a[1].efecto === b[1].efecto
+    ? RED.ids[a[0]].localeCompare(RED.ids[b[0]], undefined, { numeric: true })
+    : (a[1].efecto === Efecto.Cerrada ? -1 : 1));
+  for (const [psn, a] of filas) {
+    const b = document.createElement('button');
+    b.className = 'fila ' + (a.efecto === Efecto.Cerrada ? 'cerrada' : 'limitada');
+    const detalle = a.efecto === Efecto.Limitada && a.maxCat < 4 ? ' · hasta tamaño ' + CATS[a.maxCat] : '';
+    b.innerHTML = `<b>${RED.ids[psn]}</b><span>${NOMBRE_EFECTO[a.efecto] || ''}${detalle}</span>` +
+      `<small>${RED.rEfeTxt[a.regla].startsWith('MOVE:') ? RED.rEfeTxt[a.regla].slice(5) : 'por ' + RED.ids[a.origen] + ' (' + RED.rCondTxt[a.regla] + ')'}</small>`;
+    b.onclick = () => irA(PX[psn], PY[psn], Math.max(CAM.k, 1), 420);
+    lista.append(b);
+  }
+}
+
+/* ---------- paneles ---------- */
+
+let periodoActual: any = null;
+
+function conectarPaneles(): void {
+  $('btnVista').onclick = () => {
+    EST.vista = EST.vista === 'real' ? 'esquema' : 'real';
+    txt('btnVista', EST.vista === 'real' ? 'Mapa real' : 'Esquema');
+    aplicarVista();
+    $('fondo').style.display = EST.vista === 'real' ? '' : 'none';
+    encuadrar(0, 0, MUNDO.w, MUNDO.h, 20, 300);
+    if (window.__fondoCam) window.__fondoCam();
+    marcarSucio();
+  };
+  $('btnLimpiar').onclick = () => {
+    EST.seleccion.clear(); recalcularAfectadas(); pintarHoja(); marcarSucio();
+  };
+  for (const c of Array.from(document.querySelectorAll<HTMLInputElement>('[data-capa]'))) {
+    c.onchange = () => {
+      (EST.capas as Record<string, boolean>)[c.dataset.capa!] = c.checked;
+      if (c.dataset.capa === 'fondo') { if (window.__fondoCam) window.__fondoCam(); else ponerTeselas(); }
+      marcarSucio();
+    };
+  }
+  const buscar = $('buscar') as HTMLInputElement;
+  buscar.oninput = () => {
+    const q = buscar.value.trim().toUpperCase();
+    const p = RED.indice.get(q);
+    if (p === undefined) return;
+    EST.seleccion.clear(); EST.seleccion.add(p);
+    recalcularAfectadas(); pintarHoja(); marcarSucio();
+    irA(PX[p], PY[p], Math.max(CAM.k, 1.2), 450);
+  };
+  $('btnPeriodo').onclick = () => { $('panel').hidden = !$('panel').hidden; };
+  $('cerrarPanel').onclick = () => { $('panel').hidden = true; };
+  $('btnArmar').onclick = armarPeriodoUI;
+  const barra = $('linea') as HTMLInputElement;
+  barra.oninput = () => mostrarPaso(+barra.value);
+}
+
+async function armarPeriodoUI(): Promise<void> {
+  const ini = deISO(($('fIni') as HTMLInputElement).value);
+  const fin = deISO(($('fFin') as HTMLInputElement).value);
+  const nDias = Math.max(1, Math.min(31, Math.round((fin - ini) / 86400) + 1));
+  txt('panelEstado', `Armando ${nDias} ${nDias === 1 ? 'día' : 'días'}…`);
+  const t = performance.now();
+  const r = await pedir({ tipo: 'periodo', t0: ini, nDias });
+  if (r.error) { txt('panelEstado', r.error); return; }
+  periodoActual = r;
+  const total = Math.round(performance.now() - t);
+  txt('panelEstado',
+    `${nDias} ${nDias === 1 ? 'día' : 'días'} · ${r.per.estancias.length} estancias · ` +
+    `armado en ${r.msArmar} ms, analizado en ${r.msAnalizar} ms (${total} ms en total)`);
+  const barra = $('linea') as HTMLInputElement;
+  barra.max = String(r.per.n - 1);
+  barra.value = String(Math.round(r.per.n / 2));
+  $('lineaCaja').hidden = false;
+  dibujarCurva(r);
+  escribirConclusiones(r);
+  mostrarPaso(+barra.value);
+}
+
+function dibujarCurva(r: any): void {
+  const c = $('curva') as HTMLCanvasElement;
+  const g = c.getContext('2d')!;
+  const dp = Math.min(2, window.devicePixelRatio || 1);
+  c.width = Math.round(c.clientWidth * dp); c.height = Math.round(c.clientHeight * dp);
+  g.setTransform(dp, 0, 0, dp, 0, 0);
+  const W = c.clientWidth, H = c.clientHeight;
+  g.clearRect(0, 0, W, H);
+  const niv = r.per.niveles as Int32Array, dem = r.per.demanda as Int32Array, n = r.per.n;
+  const mx = Math.max(1, r.an.picoDemanda.valor, r.an.pico.valor);
+  const X = (i: number): number => (i / Math.max(1, n - 1)) * W;
+  const Y = (v: number): number => H - (v / mx) * (H - 10);
+  g.fillStyle = '#f1f5f9'; g.fillRect(0, 0, W, H);
+  if (r.per.nDias > 1 && r.per.nDias <= 16) {
+    g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.setLineDash([3, 4]);
+    for (let d = 1; d < r.per.nDias; d++) { g.beginPath(); g.moveTo(X(d * r.per.porDia), 0); g.lineTo(X(d * r.per.porDia), H); g.stroke(); }
+    g.setLineDash([]);
+  }
+  g.beginPath(); g.moveTo(0, H);
+  for (let i = 0; i < n; i++) g.lineTo(X(i), Y(niv[i]));
+  g.lineTo(W, H); g.closePath();
+  g.fillStyle = 'rgba(56,189,248,.45)'; g.fill();
+  g.strokeStyle = '#0284c7'; g.lineWidth = 1.5; g.stroke();
+  g.beginPath();
+  for (let i = 0; i < n; i++) i ? g.lineTo(X(i), Y(dem[i])) : g.moveTo(X(i), Y(dem[i]));
+  g.strokeStyle = '#dc2626'; g.setLineDash([5, 4]); g.stroke(); g.setLineDash([]);
+  g.beginPath(); g.moveTo(0, Y(r.an.utilPax)); g.lineTo(W, Y(r.an.utilPax));
+  g.strokeStyle = '#f59e0b'; g.setLineDash([6, 5]); g.stroke(); g.setLineDash([]);
+  c.onclick = (e) => {
+    const rect = c.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - rect.left) / rect.width) * (n - 1))));
+    ($('linea') as HTMLInputElement).value = String(i);
+    mostrarPaso(i);
+  };
+}
+
+const horaDe = (r: any, i: number): string =>
+  new Intl.DateTimeFormat('es-CO', {
+    timeZone: 'America/Bogota', weekday: 'short', day: '2-digit', month: 'short',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  }).format(new Date((r.per.t0 + i * r.per.paso) * 1000));
+
+function escribirConclusiones(r: any): void {
+  const an = r.an, per = r.per;
+  const f: string[] = [];
+  f.push(`El máximo del periodo fue de <b>${an.pico.valor} aeronaves en tierra a la vez</b>, el ${horaDe(r, an.pico.i)}: el <b>${Math.round((an.pico.valor / an.aptas) * 100)}%</b> de las ${an.aptas} posiciones utilizables. El mínimo fue ${an.valle.valor} y el promedio ${an.promedio.toFixed(1)}. Con una flota toda tamaño C caben ${an.capacidadPractica} a la vez sin que las restricciones se crucen.`);
+  const e = an.porCat[3], ff = an.porCat[4];
+  f.push(`Aviones grandes: en el pico hubo <b>${e.valor} tamaño E</b> y <b>${ff.valor} tamaño F</b> a la vez, de ${an.aptasPorCat[3]} y ${an.aptasPorCat[4]} posiciones que los admiten.`);
+  if (per.sinPsn)
+    f.push(`La demanda llegó a <b>${an.picoDemanda.valor}</b> y la plataforma solo pudo atender <b>${an.pico.valor}</b>: <b>${per.sinPsn} vuelos se quedaron sin posición</b> y faltaron puestos el ${an.pctFalta}% del tiempo, hasta ${an.faltaMax} a la vez.`);
+  else f.push(`Todos los vuelos encontraron posición: la demanda tocó ${an.picoDemanda.valor} y alcanzó en todo momento.`);
+  f.push(`Las restricciones dejan fuera de uso <b>${an.bloqueoProm.toFixed(1)} posiciones en promedio</b> y hasta <b>${an.bloqueoMax.valor}</b> en el momento más apretado: capacidad perdida sin que haya un avión encima.`);
+  f.push(`Se usaron <b>${an.usadas}</b> posiciones distintas de ${an.aptas} aptas; ${an.nunca.length} no se usaron nunca. Contacto llegó a ${an.picoContacto} y remotas a ${an.picoRemota}.`);
+  $('conclusiones').innerHTML = f.map((t, i) => `<div class="conc"><i>${i + 1}</i><span>${t}</span></div>`).join('');
+
+  const sec = an.porSector.map((s: Pico, i: number) => `<tr><td>${an.sectores[i]}</td><td>${s.valor}</td></tr>`).join('');
+  const cat = [0, 1, 2, 3, 4].map((c) => `<tr><td>${CATS[c]}</td><td>${an.porCat[c].valor}</td><td>${an.aptasPorCat[c]}</td></tr>`).join('');
+  $('tablas').innerHTML =
+    `<table><caption>Pico simultáneo por sector</caption><tbody>${sec}</tbody></table>` +
+    `<table><caption>Por tamaño de avión</caption><thead><tr><th>Tamaño</th><th>Pico</th><th>Aptas</th></tr></thead><tbody>${cat}</tbody></table>`;
+}
+
+let pasoPendiente = 0;
+async function mostrarPaso(i: number): Promise<void> {
+  if (!periodoActual) return;
+  EST.pasoLinea = i;
+  txt('lineaHora', horaDe(periodoActual, i) + ' · ' + periodoActual.per.niveles[i] + ' en tierra');
+  const mio = ++pasoPendiente;
+  const r = await pedir({ tipo: 'paso', i });
+  if (mio !== pasoPendiente) return;
+  EST.ocupadas = new Set<number>(r.ocupadas);
+  EST.cerradasLinea = new Set<number>(r.cerradas);
+  marcarSucio();
+}

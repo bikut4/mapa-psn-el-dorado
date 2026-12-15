@@ -14,6 +14,14 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 - **Idioma:** todo en español, de Colombia, sin tecnicismos innecesarios. El usuario trabaja en la
   operación del aeropuerto, no programa.
 
+## Hay dos versiones
+
+- **v1** (`src/`, `data/`, `index.html`): la que se usa en la operación. Todo lo de abajo es de ella.
+- **v2** (`v2/`): la reconstrucción en TypeScript, con el mapa en canvas y el cálculo en un hilo
+  aparte. Núcleo terminado y con paridad verificada; faltan por portar los editores, la ocupación
+  ADS-B y la importación de datos. Léela en `v2/LEEME.md`. **No mezcles las dos**: un cambio de
+  reglas o de datos se hace en `data/` y se copia a `v2/datos/`.
+
 ## Reglas de trabajo (así se ahorra)
 
 1. **No leas `index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo

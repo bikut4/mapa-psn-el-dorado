@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2022"
+    ],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "rootDir": "src",
+    "outDir": "build",
+    "strict": true,
+    "noEmitOnError": true,
+    "removeComments": false,
+    "verbatimModuleSyntax": false
+  },
+  "files": [
+    "src/nucleo/10-tipos.ts",
+    "src/nucleo/20-red.ts",
+    "src/nucleo/25-flota.ts",
+    "src/nucleo/30-operacion.ts",
+    "src/nucleo/40-analisis.ts"
+  ]
+}
