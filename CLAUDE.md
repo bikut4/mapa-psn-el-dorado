@@ -97,7 +97,9 @@ CSS: `src/styles.css` está en orden histórico; las secciones nuevas están mar
   = confirmada por ADS-B. Contacto en azul, remotas en morado, cerrada en rojo, elegida en verde,
   ✓ verde = cabe el avión elegido.
 - **Tamaño de los iconos**: por categoría OACI (B 22, C 35, D 48, E 62, F 78 m); se puede cambiar a
-  envergadura real en Capas → Apariencia.
+  envergadura real en Capas → Apariencia. Sin avión elegido, cada posición se dibuja con **la mayor
+  categoría que admite**; una categoría o un modelo que la posición no admite **no** cambia el
+  tamaño y se avisa con un mensaje (`avisoNoCabe`, `avisoSelNoCabe` en `05-mapa.js`).
 - **Sala ↔ PSN**: tabla oficial que entregó el usuario, en `PSN_SALA` / `SALA_PSN`. Las puertas G y
   H de Terminal 2 se reparten a F1–F10 por orden (eso **no** es oficial, está advertido en pantalla).
 - **Espigón norte** empieza en la 11, no en la 13.

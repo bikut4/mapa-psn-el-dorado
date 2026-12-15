@@ -151,7 +151,14 @@ function avSymbol(k){
 }
 var PSZ={};   /* escala propia de cada posición, se enlaza con POS.sz al cargarse */
 /* categoría más corriente de una posición: C, o su máximo si no llega a C */
-function catTipica(id){const p=P[id];if(!p)return 'C';return CATS.indexOf(p.max)<CATS.indexOf('C')?p.max:'C';}
+/* v71: cada posición se dibuja con la mayor categoría que admite */
+function catTipica(id){const p=P[id];return p&&p.max?p.max:'C';}
+/* ¿esa categoría cabe en esa posición? */
+function catCabeEn(id,cat){
+  const p=P[id];
+  if(!p||!cat||CATS.indexOf(cat)<0)return false;
+  return CATS.indexOf(cat)>=CATS.indexOf(p.min)&&CATS.indexOf(cat)<=CATS.indexOf(p.max);
+}
 function iconDe(modelo,cat){
   if(modelo){
     if(/^(CN1|CN2|C90|BE[0-9]|PA[0-9]|Y12|DC3|SWM)/.test(modelo))return 'pl-light';
@@ -174,10 +181,11 @@ const ENV_CAT={B:24,C:35.8,D:47.6,E:60.5,F:79.8};
 const ENV_STD={B:22,C:35,D:48,E:62,F:78};
 var APTAM='cat';   /* 'cat' = tamaño estándar por categoría, 'real' = envergadura exacta */
 function catDeAvion(id,modelo){
-  if(modelo){const c=catOf(modelo);if(c&&ENV_STD[c])return c;}
+  /* v71: solo se dibuja la categoría elegida si la posición la admite */
+  if(modelo){const c=catOf(modelo);if(c&&ENV_STD[c]&&catCabeEn(id,c))return c;}
   const sc=state.scenarioAssign&&state.scenarioAssign[id];
-  if(sc&&ENV_STD[sc])return sc;
-  if(state.selected.includes(id)&&state.cat&&ENV_STD[state.cat])return state.cat;
+  if(sc&&ENV_STD[sc]&&catCabeEn(id,sc))return sc;
+  if(state.selected.includes(id)&&state.cat&&ENV_STD[state.cat]&&catCabeEn(id,state.cat))return state.cat;
   return catTipica(id);
 }
 const ENV_FAC=1.14;   /* la silueta no llena todo el recuadro */

@@ -453,6 +453,28 @@ function removeSelected(id){
 }
 
 /* Manejo de toque en una posición del mapa */
+/* v71: avisa cuando lo elegido no cabe en esa posición (y el icono no cambia de tamaño) */
+function avisoNoCabe(id){
+  if(!state.model&&!state.cat)return false;
+  if(fits(id)!==false)return false;
+  const p=P[id];
+  const rango=p.min===p.max?('solo categoría '+p.min):('solo de '+p.min+' a '+p.max);
+  if(state.model){
+    const c=catOf(state.model)||'';
+    toast('⚠ La '+id+' no admite el '+state.model+(c?' (categoría '+c+')':'')+': '+rango+'. Mira la hoja de abajo para el detalle.',true);
+  }else{
+    toast('⚠ No puedes asignar categoría '+state.cat+' en la '+id+': '+rango+'.',true);
+  }
+  return true;
+}
+/* v71: al cambiar de avión o de tamaño, avisa de las posiciones elegidas que no lo admiten */
+function avisoSelNoCabe(){
+  if(!state.model&&!state.cat)return;
+  const malas=state.selected.filter(id=>P[id]&&fits(id)===false);
+  if(!malas.length)return;
+  const que=state.model?('el '+state.model):('categoría '+state.cat);
+  toast('⚠ '+(malas.length===1?('La '+malas[0]+' no admite '+que+'.'):(malas.length+' de las elegidas no admiten '+que+': '+malas.slice(0,6).join(', ')+(malas.length>6?'…':'')))+' Siguen con su tamaño máximo.',true);
+}
 function handleNodeTap(id){
   if(state.selected.includes(id)){
     removeSelected(id);
@@ -467,6 +489,7 @@ function handleNodeTap(id){
       return;
     }
   }
+  avisoNoCabe(id);
   addSelected(id);
 }
 

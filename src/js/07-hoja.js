@@ -202,7 +202,7 @@ function renderAir(){
     b.className='cpill'+(!state.model&&state.cat===c?' on':'');
     b.textContent=`${c} · ${CAT_INFO[c].name.replace(/^Cat\. \w \(|\)$/g,'')} (${CAT_INFO[c].span})`;
     if(p&&!(c>=p.min&&c<=p.max&&p.groups.some(g=>g[0]===c)))b.disabled=true;
-    b.onclick=()=>{state.model=null;state.cat=(state.cat===c&&!state.model)?null:c;render();};
+    b.onclick=()=>{state.model=null;state.cat=(state.cat===c&&!state.model)?null:c;render();avisoSelNoCabe();};
     cb.append(b);
   }
 

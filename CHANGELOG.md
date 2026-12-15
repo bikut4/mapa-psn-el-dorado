@@ -1,5 +1,13 @@
 # Historial
 
+## v71
+- Cada posición se dibuja con la mayor categoría que admite (antes se dibujaban todas como C), así
+  el tamaño del icono dice de entrada hasta qué avión le cabe.
+- Elegir una categoría o un modelo que la posición no admite ya no cambia el tamaño del icono:
+  aparece un aviso («No puedes asignar categoría E en la 73: solo de B a C») y la posición conserva
+  su tamaño máximo. El aviso sale al tocar la posición y también al cambiar de avión con varias
+  elegidas.
+
 ## v70
 - La transparencia de Apariencia ya solo cambia el fondo de los menús (Capas, Lista de PSN,
   Ocupación y el editor de posiciones). Los botones de la barra superior y la hoja de resultados
