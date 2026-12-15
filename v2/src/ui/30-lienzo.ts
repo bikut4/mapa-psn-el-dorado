@@ -282,9 +282,24 @@ function dibujarAviones(v: Vista): void {
     const b = envergaduraDe(p, modelo);
     const s = silueta(modelo);
     const esc = (b / s.b) * UPM;
-    if (linea && !EST.ocupadas.has(p) && !EST.seleccion.has(p) && !EST.cerradasLinea.has(p)) {
-      /* en la línea del tiempo, lo que no está ocupado se insinúa */
-      ctx.globalAlpha = 0.18;
+    if (linea && !EST.seleccion.has(p) && !AFECTADAS.has(p)) {
+      if (EST.cerradasLinea.has(p)) {
+        /* cerrada por restricción no es un avión: no hay nadie ahí.  Se marca el puesto. */
+        const rr = 30 * UPM;
+        ctx.beginPath();
+        ctx.arc(PX[p], PY[p], rr, 0, 6.2832);
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = COLOR.avionCerrado;
+        ctx.fill();
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 2.5 / CAM.k;
+        ctx.strokeStyle = COLOR.avionCerrado;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      /* y lo que está libre solo se insinúa */
+      if (!EST.ocupadas.has(p)) ctx.globalAlpha = 0.16;
     }
     ctx.save();
     ctx.translate(PX[p], PY[p]);

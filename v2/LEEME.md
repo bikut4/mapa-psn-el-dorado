@@ -30,6 +30,26 @@ la aplicación. Tarda uno o dos segundos más al abrir y a cambio después no se
 En la versión instalable el service worker **guarda también las imágenes del satélite**, así que
 la segunda vez abre sin red.
 
+## La versión de celular
+
+Se rehízo pensando primero en el teléfono:
+
+- **Una sola barra arriba** (56 px): menú, buscador, cambio de vista y línea del tiempo. Antes la
+  barra con sus casillas se comía un quinto de la pantalla.
+- Las capas, el tamaño de los aviones y los accesos viven en una **hoja que sube desde abajo**.
+- La **barra del tiempo va sobre el mapa**, no dentro del panel: se recorre el día viendo la
+  plataforma. Trae atrás, reproducir, adelante, ir al momento más lleno y cerrar, con botones de
+  44 px. Con el teclado: flechas y barra espaciadora.
+- El panel del periodo es una hoja de 86 % de alto con tirador; el botón «Recorrerlo en el mapa»
+  la cierra y abre la barra del tiempo.
+- En la línea del tiempo, **una posición cerrada por restricción ya no se dibuja como avión**: se
+  marca el puesto con un círculo rojo, porque ahí no hay nadie. Lo ocupado resalta.
+- En computador hay una **leyenda de colores** fija en la parte de arriba.
+
+Medido en pantalla de teléfono (390×844, doble densidad) con el procesador frenado **8 veces**:
+arrastrar da **16,7 ms por cuadro** (60 por segundo) de cerca, a media distancia y de lejos, y
+reproducir la línea del tiempo también.
+
 ## Lo medido
 
 | | v1 | v2 |

@@ -56,9 +56,16 @@ with sync_playwright() as p:
         pg.evaluate("EST.seleccion.clear();EST.seleccion.add(RED.indice.get('38'));recalcularAfectadas();pintarHoja();marcarSucio()")
         pg.wait_for_timeout(200)
         afecta = pg.evaluate("AFECTADAS.size")
-        # el periodo ya viene armado desde la pantalla de carga
-        pg.evaluate("document.getElementById('btnPeriodo').click()")
+        # el periodo ya viene armado desde la pantalla de carga; se abre la línea del tiempo
+        pg.evaluate("abrirLinea(true)")
         pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('linPico').click()")
+        pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('linPlay').click()")
+        pg.wait_for_timeout(900)
+        pg.evaluate("document.getElementById('linPlay').click()")
+        pg.evaluate("abrirPanel(true)")
+        pg.wait_for_timeout(400)
         est = pg.evaluate("document.getElementById('panelEstado').textContent")
         estancias = pg.evaluate("periodoActual?periodoActual.per.estancias.length:0")
         pico = pg.evaluate("periodoActual?periodoActual.an.pico.valor:0")
@@ -68,9 +75,12 @@ with sync_playwright() as p:
             nombre, listo, afecta, est, ocup, hilo, ('errores:' + str(errs[:2]) if errs else '')))
         if not ok: fallos.append(nombre)
         if SHOT:
-            pg.evaluate("document.getElementById('cerrarPanel').click()")
-            pg.wait_for_timeout(600)
+            pg.evaluate("abrirPanel(false);abrirLinea(true);EST.seleccion.clear();EST.seleccion.add(RED.indice.get('38'));recalcularAfectadas();pintarHoja();marcarSucio()")
+            pg.wait_for_timeout(700)
             pg.screenshot(path=R + 'dist/_vista_%s.png' % nombre)
+            pg.evaluate("abrirPanel(true)")
+            pg.wait_for_timeout(600)
+            pg.screenshot(path=R + 'dist/_panel_%s.png' % nombre)
         c.close()
 
     # la versión instalable, servida por http.  Se bloquea el service worker para que las

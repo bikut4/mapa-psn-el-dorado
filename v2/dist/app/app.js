@@ -1340,9 +1340,25 @@ function dibujarAviones(v) {
         const b = envergaduraDe(p, modelo);
         const s = silueta(modelo);
         const esc = (b / s.b) * UPM;
-        if (linea && !EST.ocupadas.has(p) && !EST.seleccion.has(p) && !EST.cerradasLinea.has(p)) {
-            /* en la línea del tiempo, lo que no está ocupado se insinúa */
-            ctx.globalAlpha = 0.18;
+        if (linea && !EST.seleccion.has(p) && !AFECTADAS.has(p)) {
+            if (EST.cerradasLinea.has(p)) {
+                /* cerrada por restricción no es un avión: no hay nadie ahí.  Se marca el puesto. */
+                const rr = 30 * UPM;
+                ctx.beginPath();
+                ctx.arc(PX[p], PY[p], rr, 0, 6.2832);
+                ctx.globalAlpha = 0.2;
+                ctx.fillStyle = COLOR.avionCerrado;
+                ctx.fill();
+                ctx.globalAlpha = 0.55;
+                ctx.lineWidth = 2.5 / CAM.k;
+                ctx.strokeStyle = COLOR.avionCerrado;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                continue;
+            }
+            /* y lo que está libre solo se insinúa */
+            if (!EST.ocupadas.has(p))
+                ctx.globalAlpha = 0.16;
         }
         ctx.save();
         ctx.translate(PX[p], PY[p]);
@@ -1731,6 +1747,7 @@ async function precargarTeselas(avisar, cancelado, zMin = Z_MIN, zMax = Z_MAX) {
 "use strict";
 /* Interfaz · el armado de la aplicación: datos, lienzo, hilo de cálculo y paneles. */
 const $ = (id) => document.getElementById(id);
+const oculto = (id) => $(id).hidden === true;
 const txt = (id, s) => { const e = document.getElementById(id); if (e)
     e.textContent = s; };
 /* ---------- el hilo de cálculo, con respaldo en el hilo principal ---------- */
@@ -1843,6 +1860,7 @@ async function arrancar(p, fuenteHilo) {
     const total = Math.round(performance.now() - t0);
     txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · ' + teselas.size + ' imágenes · listo en ' +
         (total / 1000).toFixed(1) + ' s');
+    $('btnVista').textContent = EST.vista === 'real' ? '🛰' : '▦';
     const capa = $('carga');
     capa.classList.add('listo');
     setTimeout(() => { capa.hidden = true; }, 400);
@@ -1903,10 +1921,66 @@ function pintarHoja() {
 }
 /* ---------- paneles ---------- */
 let periodoActual = null;
+function abrirMenu(abrir) {
+    $('menu').hidden = !abrir;
+    $('btnMenu').classList.toggle('on', abrir);
+}
+function abrirPanel(abrir) {
+    $('panel').hidden = !abrir;
+    document.body.classList.toggle('conPanel', abrir);
+    document.body.classList.toggle('sinPanel', !abrir);
+    if (abrir && periodoActual)
+        dibujarCurva(periodoActual);
+}
+function abrirLinea(abrir) {
+    if (abrir && !periodoActual) {
+        abrirPanel(true);
+        return;
+    }
+    $('linBar').hidden = !abrir;
+    document.body.classList.toggle('conLinea', abrir);
+    $('btnLinea').classList.toggle('on', abrir);
+    if (!abrir) {
+        reproducir(false);
+        EST.pasoLinea = -1;
+        EST.ocupadas.clear();
+        EST.cerradasLinea.clear();
+        marcarSucio();
+    }
+    else
+        mostrarPaso(+$('linea').value);
+}
+/* reproducción de la línea del tiempo */
+let reloj = 0;
+function reproducir(on) {
+    if (reloj) {
+        clearInterval(reloj);
+        reloj = 0;
+    }
+    $('linPlay').textContent = on ? '❙❙' : '▶';
+    if (!on || !periodoActual)
+        return;
+    reloj = window.setInterval(() => {
+        const b = $('linea');
+        let i = +b.value + 1;
+        if (i > +b.max)
+            i = 0;
+        b.value = String(i);
+        mostrarPaso(i);
+    }, 110);
+}
 function conectarPaneles() {
+    $('btnMenu').onclick = () => abrirMenu(oculto('menu'));
+    $('menu').onclick = (e) => { if (e.target === $('menu'))
+        abrirMenu(false); };
+    $('miPeriodo').onclick = () => { abrirMenu(false); abrirPanel(true); };
+    $('miLinea').onclick = () => { abrirMenu(false); abrirLinea(oculto('linBar')); };
+    $('miLimpiar').onclick = () => { abrirMenu(false); limpiarSeleccion(); };
+    $('btnLinea').onclick = () => abrirLinea(oculto('linBar'));
     $('btnVista').onclick = () => {
         EST.vista = EST.vista === 'real' ? 'esquema' : 'real';
-        txt('btnVista', EST.vista === 'real' ? 'Mapa real' : 'Esquema');
+        $('btnVista').textContent = EST.vista === 'real' ? '🛰' : '▦';
+        $('btnVista').title = EST.vista === 'real' ? 'Ver el esquema' : 'Ver el mapa real';
         aplicarVista();
         $('fondo').style.display = EST.vista === 'real' ? '' : 'none';
         encuadrar(0, 0, MUNDO.w, MUNDO.h, 20, 300);
@@ -1914,12 +1988,7 @@ function conectarPaneles() {
             window.__fondoCam();
         marcarSucio();
     };
-    $('btnLimpiar').onclick = () => {
-        EST.seleccion.clear();
-        recalcularAfectadas();
-        pintarHoja();
-        marcarSucio();
-    };
+    $('hojaCerrar').onclick = limpiarSeleccion;
     for (const c of Array.from(document.querySelectorAll('[data-capa]'))) {
         c.onchange = () => {
             EST.capas[c.dataset.capa] = c.checked;
@@ -1933,8 +2002,15 @@ function conectarPaneles() {
             marcarSucio();
         };
     }
+    for (const b of Array.from(document.querySelectorAll('#segTamano button'))) {
+        b.onclick = () => {
+            EST.tamano = b.dataset.tam;
+            document.querySelectorAll('#segTamano button').forEach((x) => x.classList.toggle('on', x === b));
+            marcarSucio();
+        };
+    }
     const buscar = $('buscar');
-    buscar.oninput = () => {
+    const irAlTexto = () => {
         const q = buscar.value.trim().toUpperCase();
         const p = RED.indice.get(q);
         if (p === undefined)
@@ -1945,12 +2021,60 @@ function conectarPaneles() {
         pintarHoja();
         marcarSucio();
         irA(PX[p], PY[p], Math.max(CAM.k, 1.2), 450);
+        buscar.blur();
     };
-    $('btnPeriodo').onclick = () => { $('panel').hidden = !$('panel').hidden; };
-    $('cerrarPanel').onclick = () => { $('panel').hidden = true; };
+    buscar.oninput = irAlTexto;
+    buscar.onkeydown = (e) => { if (e.key === 'Enter')
+        irAlTexto(); };
+    $('cerrarPanel').onclick = () => abrirPanel(false);
     $('btnArmar').onclick = () => { void armarPeriodoUI(); };
+    $('verEnLinea').onclick = () => { abrirPanel(false); abrirLinea(true); };
     const barra = $('linea');
-    barra.oninput = () => mostrarPaso(+barra.value);
+    barra.oninput = () => { reproducir(false); mostrarPaso(+barra.value); };
+    $('linPrev').onclick = () => { reproducir(false); pasoRelativo(-1); };
+    $('linNext').onclick = () => { reproducir(false); pasoRelativo(1); };
+    $('linPlay').onclick = () => reproducir(!reloj);
+    $('linCerrar').onclick = () => abrirLinea(false);
+    $('linPico').onclick = () => {
+        if (!periodoActual)
+            return;
+        reproducir(false);
+        const i = periodoActual.an.pico.i;
+        barra.value = String(i);
+        mostrarPaso(i);
+    };
+    addEventListener('keydown', (ev) => {
+        const e = ev;
+        if (oculto('linBar') || /input|textarea|select/i.test(e.target.tagName || ''))
+            return;
+        if (e.key === 'ArrowLeft') {
+            reproducir(false);
+            pasoRelativo(-1);
+            e.preventDefault();
+        }
+        else if (e.key === 'ArrowRight') {
+            reproducir(false);
+            pasoRelativo(1);
+            e.preventDefault();
+        }
+        else if (e.key === ' ') {
+            reproducir(!reloj);
+            e.preventDefault();
+        }
+    });
+    abrirPanel(false);
+}
+function limpiarSeleccion() {
+    EST.seleccion.clear();
+    recalcularAfectadas();
+    pintarHoja();
+    marcarSucio();
+}
+function pasoRelativo(d) {
+    const b = $('linea');
+    const i = Math.max(0, Math.min(+b.max, +b.value + d));
+    b.value = String(i);
+    mostrarPaso(i);
 }
 async function armarPeriodoUI(silencioso = false) {
     const ini = deISO($('fIni').value);
@@ -1971,10 +2095,11 @@ async function armarPeriodoUI(silencioso = false) {
     const barra = $('linea');
     barra.max = String(r.per.n - 1);
     barra.value = String(Math.round(r.per.n / 2));
-    $('lineaCaja').hidden = false;
-    dibujarCurva(r);
+    if (!oculto('panel'))
+        dibujarCurva(r);
     escribirConclusiones(r);
-    mostrarPaso(+barra.value);
+    if (!oculto('linBar'))
+        mostrarPaso(+barra.value);
 }
 function dibujarCurva(r) {
     const c = $('curva');

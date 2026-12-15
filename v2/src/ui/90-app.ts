@@ -1,6 +1,7 @@
 /* Interfaz · el armado de la aplicación: datos, lienzo, hilo de cálculo y paneles. */
 
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
+const oculto = (id: string): boolean => ($(id) as HTMLElement).hidden === true;
 const txt = (id: string, s: string): void => { const e = document.getElementById(id); if (e) e.textContent = s; };
 
 interface Paquete {
@@ -133,6 +134,7 @@ async function arrancar(p: Paquete, fuenteHilo: string | null): Promise<void> {
   const total = Math.round(performance.now() - t0);
   txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · ' + teselas.size + ' imágenes · listo en ' +
     (total / 1000).toFixed(1) + ' s');
+  $('btnVista').textContent = EST.vista === 'real' ? '🛰' : '▦';
   const capa = $('carga');
   capa.classList.add('listo');
   setTimeout(() => { capa.hidden = true; }, 400);
@@ -194,19 +196,60 @@ function pintarHoja(): void {
 
 let periodoActual: any = null;
 
+function abrirMenu(abrir: boolean): void {
+  $('menu').hidden = !abrir;
+  $('btnMenu').classList.toggle('on', abrir);
+}
+function abrirPanel(abrir: boolean): void {
+  $('panel').hidden = !abrir;
+  document.body.classList.toggle('conPanel', abrir);
+  document.body.classList.toggle('sinPanel', !abrir);
+  if (abrir && periodoActual) dibujarCurva(periodoActual);
+}
+function abrirLinea(abrir: boolean): void {
+  if (abrir && !periodoActual) { abrirPanel(true); return; }
+  $('linBar').hidden = !abrir;
+  document.body.classList.toggle('conLinea', abrir);
+  $('btnLinea').classList.toggle('on', abrir);
+  if (!abrir) { reproducir(false); EST.pasoLinea = -1; EST.ocupadas.clear(); EST.cerradasLinea.clear(); marcarSucio(); }
+  else mostrarPaso(+($('linea') as HTMLInputElement).value);
+}
+
+/* reproducción de la línea del tiempo */
+let reloj = 0;
+function reproducir(on: boolean): void {
+  if (reloj) { clearInterval(reloj); reloj = 0; }
+  $('linPlay').textContent = on ? '❙❙' : '▶';
+  if (!on || !periodoActual) return;
+  reloj = window.setInterval(() => {
+    const b = $('linea') as HTMLInputElement;
+    let i = +b.value + 1;
+    if (i > +b.max) i = 0;
+    b.value = String(i);
+    mostrarPaso(i);
+  }, 110);
+}
+
 function conectarPaneles(): void {
+  $('btnMenu').onclick = () => abrirMenu(oculto('menu'));
+  $('menu').onclick = (e) => { if (e.target === $('menu')) abrirMenu(false); };
+  $('miPeriodo').onclick = () => { abrirMenu(false); abrirPanel(true); };
+  $('miLinea').onclick = () => { abrirMenu(false); abrirLinea(oculto('linBar')); };
+  $('miLimpiar').onclick = () => { abrirMenu(false); limpiarSeleccion(); };
+  $('btnLinea').onclick = () => abrirLinea(oculto('linBar'));
+
   $('btnVista').onclick = () => {
     EST.vista = EST.vista === 'real' ? 'esquema' : 'real';
-    txt('btnVista', EST.vista === 'real' ? 'Mapa real' : 'Esquema');
+    $('btnVista').textContent = EST.vista === 'real' ? '🛰' : '▦';
+    $('btnVista').title = EST.vista === 'real' ? 'Ver el esquema' : 'Ver el mapa real';
     aplicarVista();
     $('fondo').style.display = EST.vista === 'real' ? '' : 'none';
     encuadrar(0, 0, MUNDO.w, MUNDO.h, 20, 300);
     if (window.__fondoCam) window.__fondoCam();
     marcarSucio();
   };
-  $('btnLimpiar').onclick = () => {
-    EST.seleccion.clear(); recalcularAfectadas(); pintarHoja(); marcarSucio();
-  };
+  $('hojaCerrar').onclick = limpiarSeleccion;
+
   for (const c of Array.from(document.querySelectorAll<HTMLInputElement>('[data-capa]'))) {
     c.onchange = () => {
       (EST.capas as Record<string, boolean>)[c.dataset.capa!] = c.checked;
@@ -215,20 +258,66 @@ function conectarPaneles(): void {
       marcarSucio();
     };
   }
+  for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>('#segTamano button'))) {
+    b.onclick = () => {
+      EST.tamano = b.dataset.tam as 'cat' | 'real';
+      document.querySelectorAll('#segTamano button').forEach((x) => x.classList.toggle('on', x === b));
+      marcarSucio();
+    };
+  }
+
   const buscar = $('buscar') as HTMLInputElement;
-  buscar.oninput = () => {
+  const irAlTexto = (): void => {
     const q = buscar.value.trim().toUpperCase();
     const p = RED.indice.get(q);
     if (p === undefined) return;
     EST.seleccion.clear(); EST.seleccion.add(p);
     recalcularAfectadas(); pintarHoja(); marcarSucio();
     irA(PX[p], PY[p], Math.max(CAM.k, 1.2), 450);
+    buscar.blur();
   };
-  $('btnPeriodo').onclick = () => { $('panel').hidden = !$('panel').hidden; };
-  $('cerrarPanel').onclick = () => { $('panel').hidden = true; };
+  buscar.oninput = irAlTexto;
+  buscar.onkeydown = (e) => { if (e.key === 'Enter') irAlTexto(); };
+
+  $('cerrarPanel').onclick = () => abrirPanel(false);
   $('btnArmar').onclick = () => { void armarPeriodoUI(); };
+  $('verEnLinea').onclick = () => { abrirPanel(false); abrirLinea(true); };
+
   const barra = $('linea') as HTMLInputElement;
-  barra.oninput = () => mostrarPaso(+barra.value);
+  barra.oninput = () => { reproducir(false); mostrarPaso(+barra.value); };
+  $('linPrev').onclick = () => { reproducir(false); pasoRelativo(-1); };
+  $('linNext').onclick = () => { reproducir(false); pasoRelativo(1); };
+  $('linPlay').onclick = () => reproducir(!reloj);
+  $('linCerrar').onclick = () => abrirLinea(false);
+  $('linPico').onclick = () => {
+    if (!periodoActual) return;
+    reproducir(false);
+    const i = periodoActual.an.pico.i;
+    (barra as HTMLInputElement).value = String(i);
+    mostrarPaso(i);
+  };
+  addEventListener('keydown', (ev: Event) => {
+    const e = ev as KeyboardEvent;
+    if (oculto('linBar') || /input|textarea|select/i.test((e.target as HTMLElement).tagName || '')) return;
+    if (e.key === 'ArrowLeft') { reproducir(false); pasoRelativo(-1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { reproducir(false); pasoRelativo(1); e.preventDefault(); }
+    else if (e.key === ' ') { reproducir(!reloj); e.preventDefault(); }
+  });
+  abrirPanel(false);
+}
+
+function limpiarSeleccion(): void {
+  EST.seleccion.clear();
+  recalcularAfectadas();
+  pintarHoja();
+  marcarSucio();
+}
+
+function pasoRelativo(d: number): void {
+  const b = $('linea') as HTMLInputElement;
+  const i = Math.max(0, Math.min(+b.max, +b.value + d));
+  b.value = String(i);
+  mostrarPaso(i);
 }
 
 async function armarPeriodoUI(silencioso = false): Promise<void> {
@@ -247,10 +336,9 @@ async function armarPeriodoUI(silencioso = false): Promise<void> {
   const barra = $('linea') as HTMLInputElement;
   barra.max = String(r.per.n - 1);
   barra.value = String(Math.round(r.per.n / 2));
-  $('lineaCaja').hidden = false;
-  dibujarCurva(r);
+  if (!oculto('panel')) dibujarCurva(r);
   escribirConclusiones(r);
-  mostrarPaso(+barra.value);
+  if (!oculto('linBar')) mostrarPaso(+barra.value);
 }
 
 function dibujarCurva(r: any): void {

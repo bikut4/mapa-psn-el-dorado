@@ -1,5 +1,5 @@
 /* Guarda la aplicación y la foto satelital para que abra y se mueva sin internet. */
-const CACHE='mapa-psn-v1797323195781';
+const CACHE='mapa-psn-v1797324291768';
 const SAT='mapa-psn-satelite';
 const ARCHIVOS=['./','./index.html','./app.js','./hilo.js','./manifest.webmanifest','./icono.svg',
 './datos/reglas.json','./datos/geo_mapa.json','./datos/esquema.json','./datos/flota.json','./datos/psn_sala.json','./datos/aerolineas.json','./datos/operacion_emb.json'];

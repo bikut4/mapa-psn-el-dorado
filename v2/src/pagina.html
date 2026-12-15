@@ -24,30 +24,70 @@
 <canvas id="lienzo"></canvas>
 
 <header class="barra">
-  <div class="marca">Mapa PSN · El Dorado</div>
-  <input id="buscar" type="search" placeholder="Posición (ej. 38, F3, E12)" autocomplete="off" spellcheck="false">
-  <button id="btnVista" class="chip">Mapa real</button>
-  <button id="btnPeriodo" class="chip">Ocupación del periodo</button>
-  <button id="btnLimpiar" class="chip">Limpiar</button>
-  <div class="capas">
-    <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
-    <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
-    <label><input type="checkbox" data-capa="calles" checked> Calles</label>
-    <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
-    <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
-    <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
-  </div>
+  <button id="btnMenu" class="icono" aria-label="Menú">☰</button>
+  <input id="buscar" type="search" inputmode="search" placeholder="Posición (38, F3, E12)" autocomplete="off" spellcheck="false">
+  <button id="btnVista" class="icono" aria-label="Cambiar de vista" title="Esquema o mapa real">🛰</button>
+  <button id="btnLinea" class="icono" aria-label="Línea del tiempo" title="Línea del tiempo">⏱</button>
   <div id="estado" class="estado"></div>
 </header>
 
+<!-- qué significa cada color: solo en pantallas grandes, donde cabe -->
+<div id="leyenda" class="leyendaColores">
+  <span class="lc" data-c="contacto">Contacto</span>
+  <span class="lc" data-c="remota">Remota</span>
+  <span class="lc" data-c="elegida">Elegida</span>
+  <span class="lc" data-c="cerrada">Cerrada</span>
+  <span class="lc" data-c="limitada">Limitada</span>
+  <span class="lc" data-c="ocupada">Ocupada (línea del tiempo)</span>
+</div>
+
+<nav id="menu" class="menu" hidden>
+  <div class="menuCaja">
+    <button class="menuItem" id="miPeriodo">📈 Ocupación del periodo</button>
+    <button class="menuItem" id="miLinea">⏱ Línea del tiempo</button>
+    <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
+    <div class="menuTitulo">Qué mostrar</div>
+    <div class="capas">
+      <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
+      <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
+      <label><input type="checkbox" data-capa="calles" checked> Calles</label>
+      <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
+      <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
+      <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
+    </div>
+    <div class="menuTitulo">Tamaño de los aviones</div>
+    <div class="segmento" id="segTamano">
+      <button data-tam="cat" class="on">Por categoría</button>
+      <button data-tam="real">Envergadura real</button>
+    </div>
+  </div>
+</nav>
+
+<section id="linBar" class="linBar" hidden>
+  <div class="linFila">
+    <button id="linPrev" class="icono" aria-label="Paso atrás">◀</button>
+    <button id="linPlay" class="icono acentoBtn" aria-label="Reproducir">▶</button>
+    <button id="linNext" class="icono" aria-label="Paso adelante">▶❙</button>
+    <input type="range" id="linea" min="0" max="1" value="0" aria-label="Momento del periodo">
+    <button id="linPico" class="icono" aria-label="Ir al momento más lleno">▲</button>
+    <button id="linCerrar" class="icono" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="lineaHora" class="linHora"></div>
+</section>
+
 <section id="hoja" class="hoja" hidden>
-  <h2 id="hojaTitulo"></h2>
-  <p id="hojaResumen"></p>
+  <div class="hojaCabeza">
+    <div>
+      <h2 id="hojaTitulo"></h2>
+      <p id="hojaResumen"></p>
+    </div>
+    <button id="hojaCerrar" class="icono" aria-label="Cerrar">✕</button>
+  </div>
   <div id="hojaLista" class="lista"></div>
 </section>
 
 <section id="panel" class="panel" hidden>
-  <header><b>Ocupación del aeropuerto en el periodo</b><button id="cerrarPanel" aria-label="Cerrar">✕</button></header>
+  <header><span class="tirador"></span><b>Ocupación del periodo</b><button id="cerrarPanel" class="icono" aria-label="Cerrar">✕</button></header>
   <div class="cuerpo">
     <div class="fechas">
       <label>Desde <input type="date" id="fIni"></label>
@@ -57,10 +97,7 @@
     <p id="panelEstado" class="estado"></p>
     <canvas id="curva" class="curva"></canvas>
     <div class="leyenda"><span class="l1">ocupadas</span><span class="l2">demanda</span><span class="l3">posiciones de pasajeros</span></div>
-    <div id="lineaCaja" class="lineaCaja" hidden>
-      <input type="range" id="linea" min="0" max="1" value="0">
-      <div id="lineaHora" class="estado"></div>
-    </div>
+    <button id="verEnLinea" class="accion suave">⏱ Recorrerlo en el mapa</button>
     <div id="conclusiones"></div>
     <div id="tablas" class="tablas"></div>
   </div>
