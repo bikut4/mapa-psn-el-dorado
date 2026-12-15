@@ -1063,6 +1063,13 @@ body.dens-comoda .sec-sel{height:46px;font-size:.92rem}
 body.dens-comoda .modo-row button{padding:12px 8px;font-size:.9rem}
 body.dens-comoda .lp-body{padding:12px 14px}
 body.dens-comoda .ocu-sec>summary{padding:11px 12px;font-size:.86rem}
+.sem-tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px;margin:8px 0}
+.sem-d{background:#0f172a0d;border-radius:10px;padding:7px 8px;font-size:.72rem;font-weight:700;color:#475569;display:flex;flex-direction:column;gap:1px}
+.sem-d b{font-size:.86rem;color:#0f172a;text-transform:capitalize}
+.sem-d .pk{color:#0369a1;font-weight:800}
+body.dark-mode .sem-d{background:#ffffff14;color:#9ca3af}
+body.dark-mode .sem-d b{color:#f1f5f9}
+body.dark-mode .sem-d .pk{color:#7dd3fc}
 /* v72: tres pestañas: que quepan sin cortarse */
 .modo-row{flex-wrap:wrap}
 .modo-row button{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -304,6 +304,11 @@
       <small class="lp-note" id="anNota"></small>
     </details>
     <div class="ocu-sum" id="ocuSum"></div>
+    <details class="ocu-sec" id="semBox"><summary>📅 Semana completa</summary>
+      <small class="lp-note">Siete días de operación armados con el banco de pruebas: cada día lleva su propio número de vuelos, los de carga entran de madrugada y de noche, y cada salida ocupa su posición desde que llega el avión que la opera. Se cruza la sala cuando el tablero la publica.</small>
+      <div id="semList"></div>
+      <div class="lp-actions ocu-act"><button id="semVer">📅 Ver la semana en la línea del tiempo</button></div>
+    </details>
     <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
       <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
       <div id="ocuList"></div>
@@ -374,7 +379,7 @@
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
-  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Operación del día</span></button></div>
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button></div>
   <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
   <div class="lin-ticks" id="linTicks"></div>

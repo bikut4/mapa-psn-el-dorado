@@ -30,11 +30,13 @@ with sync_playwright() as p:
         lin=pg.evaluate("LIN.on&&LIN.stays?LIN.stays.length:0")
         pg.evaluate("document.querySelector('#linSrc button[data-s=oper]').click()");pg.wait_for_timeout(1200)
         oper=pg.evaluate("LIN.stays.length"); pasos=pg.evaluate("LIN.n")
+        pg.evaluate("document.querySelector('#linSrc button[data-s=semana]').click()");pg.wait_for_timeout(1500)
+        sem=pg.evaluate("LIN.stays.length"); semp=pg.evaluate("LIN.n")
         pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
         capas=pg.is_visible('#layersPanel')
-        ok=(n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and capas and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s nodos=%d afecta=%d ocupación=%s medido=%d operación=%d/%d capas=%s %s'%(
-              nombre,n,afecta,ocup,lin,oper,pasos,capas,('errores:'+str(errs[:2]) if errs else '')))
+        ok=(n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas and not errs)
+        print(('OK  ' if ok else 'FALLA')+'  %-11s nodos=%d afecta=%d ocupación=%s medido=%d operación=%d/%d semana=%d/%d capas=%s %s'%(
+              nombre,n,afecta,ocup,lin,oper,pasos,sem,semp,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

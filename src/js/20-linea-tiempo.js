@@ -18,17 +18,125 @@ function operPsn(s,cat,taken,blk){
     CATS.indexOf(cat)>=CATS.indexOf(P[x].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[x].max))
     return{psn:x,origen:(x===cand[0]?'sala':'criterio'),motivo:'sala '+g};
   const cod=(s.v||'').split(' ')[0],mn=MUELLE_NAL[cod];
-  const zs=s.z==='t2'?['puente','sur']:s.z==='int'?['inter','norte','sur']:(mn?[mn,mn==='sur'?'norte':'sur','inter']:['sur','norte','inter']);
+  const carga=s.z==='carga';
+  const zona=carga?'carga':s.z==='int'?'internacional':s.z==='t2'?'t2':'nacional';
+  /* v74: manda la sugerida configurada que esté libre */
+  const sugU=(typeof psnSugerida==='function')?psnSugerida({cd:cod,cat,modelo:s.m||null,zona},cat,taken,blk):null;
+  if(sugU)return{psn:sugU,origen:'criterio',motivo:'sugerida por configuración'};
+  /* la carga va a la plataforma E; la de categoría C o menor, a E18–E28 */
+  const zs=carga?(CATS.indexOf(cat)<=CATS.indexOf('C')?['cargaCD','carga']:['carga'])
+    :s.z==='t2'?['puente','sur']:s.z==='int'?['inter','norte','sur']
+    :(mn?[mn,mn==='sur'?'norte':'sur','inter']:['sur','norte','inter']);
   for(const z of zs){
-    const c2=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&zonaPsn(z,id)&&
-      P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&!/^E/.test(id)&&
+    const c2=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
+      (z==='cargaCD'?CARGA_CHICA(id):zonaPsn(z,id))&&
+      P[id].gate!=='Manto'&&P[id].gate!=='Recinto'&&(carga||!/^E/.test(id))&&
       CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
     if(!c2.length)continue;
-    const inf={cd:cod,cat,modelo:null,zona:s.z==='int'?'internacional':s.z==='t2'?'t2':'nacional'};
-    c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(isContactPos(x)?0:1)-(isContactPos(y)?0:1)||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
+    const inf={cd:cod,cat,modelo:s.m||null,zona};
+    c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
   return{psn:null};
+}
+
+/* ===== v74: la semana completa, armada a partir del día ===== */
+const SEM_DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const SEM_CORTO=['lun','mar','mié','jue','vie','sáb','dom'];
+const SEM_FACT=[1.00,0.95,0.97,0.98,1.05,0.92,1.03];   /* cuántos vuelos tiene cada día */
+let SEMANA=null;
+/* medianoche de hace seis días, para que la semana termine hoy */
+function semanaInicio(){return operMedianoche()-6*86400;}
+function semanaDatos(){
+  if(SEMANA)return SEMANA;
+  if(!OPER||!OPER.salidas||!OPER.salidas.length)return null;
+  const paso=1800,porDia=48,n=7*porDia,t0=semanaInicio();
+  const rnd=linRnd(912),items=[];
+  const dias=[];
+  for(let d=0;d<7;d++){
+    const fecha=new Date((t0+d*86400)*1000);
+    const wd=(+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha)
+      ,['sun','mon','tue','wed','thu','fri','sat'].indexOf(
+        new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha).toLowerCase()));
+    const idx=(wd+6)%7;                       /* 0 = lunes */
+    const f=SEM_FACT[idx];
+    let salidas=0,carga=0;
+    for(const s of OPER.salidas){
+      if(!s.real&&f<1&&rnd()>f)continue;       /* los días flojos llevan menos vuelos */
+      const dep=operMin(s.h);if(dep==null)continue;
+      const jit=s.real?0:Math.round((rnd()-0.5)*12);
+      const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
+      const llg=operMin(s.in);
+      const base=d*porDia;   /* en pasos, no en segundos */
+      const dMin=Math.max(0,Math.min(1439,dep+jit));
+      const i1=base+Math.round(dMin/30);
+      let i0;
+      if(llg!=null&&llg<dep)i0=base+Math.max(0,Math.round((llg+10)/30));
+      else i0=Math.max(0,base-Math.round((s.z==='carga'?240:300)/30));  /* pernoctó: venía desde la noche anterior */
+      items.push({s,mod,cat,i0,i1,d:idx});
+      salidas++;if(s.z==='carga')carga++;
+      if(!s.real&&f>1&&rnd()<f-1){             /* los días cargados llevan alguno más */
+        const dep2=Math.max(0,Math.min(1439,dep+Math.round((rnd()-0.5)*40)));
+        items.push({s:Object.assign({},s,{v:s.v+'·'}),mod,cat,
+          i0:base+Math.max(0,Math.round((dep2-(s.z==='carga'?200:70))/30)),
+          i1:base+Math.round(dep2/30),d:idx});
+        salidas++;if(s.z==='carga')carga++;
+      }
+    }
+    dias.push({idx,nombre:SEM_DIAS[idx],corto:SEM_CORTO[idx],ts:t0+d*86400,salidas,carga,pico:0,horaPico:''});
+  }
+  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
+  ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  const taken=new Map(),blk=new Map(),stays=[];
+  for(const [,tipo,k] of ev){
+    const it=items[k];
+    if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
+    const r=operPsn(it.s,it.cat,taken,blk);
+    if(!r.psn)continue;
+    it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
+    stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
+      nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
+      i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,
+      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
+  }
+  const niv=new Array(n).fill(0);
+  for(const st of stays)for(let i=Math.max(0,st.i0);i<st.i1&&i<n;i++)niv[i]++;
+  for(let d=0;d<7;d++){
+    let mx=0,mi=0;
+    for(let i=d*porDia;i<(d+1)*porDia;i++)if(niv[i]>mx){mx=niv[i];mi=i;}
+    dias[d].pico=mx;dias[d].horaPico=('0'+Math.floor(((mi-d*porDia)*30)/60)).slice(-2)+':'+(((mi-d*porDia)*30)%60?'30':'00');
+  }
+  SEMANA={stays,dias,n,paso,t0,niv};
+  return SEMANA;
+}
+function linBuildSemana(){
+  const S=semanaDatos();if(!S)return false;
+  LIN.stays=S.stays;LIN.t0=S.t0;LIN.paso=S.paso;LIN.n=S.n;LIN.niv=S.niv;LIN.blkCache=new Map();
+  return true;
+}
+function renderSemana(){
+  const box=$('semList');if(!box)return;
+  const S=semanaDatos();
+  if(!S){box.textContent='No hay datos de la semana.';return;}
+  const uso={};for(const st of S.stays)uso[st.psn]=(uso[st.psn]||0)+(st.i1-Math.max(0,st.i0));
+  const top=Object.keys(uso).sort((a,b)=>uso[b]-uso[a]).slice(0,10);
+  const tot=S.dias.reduce((a,d)=>a+d.salidas,0),carga=S.dias.reduce((a,d)=>a+d.carga,0);
+  const mejor=S.dias.reduce((a,d)=>d.pico>a.pico?d:a,S.dias[0]);
+  let h='<div class="ocu-stamp"><b>'+tot+'</b> salidas en los siete días · <b>'+carga+'</b> de carga · '+
+        'día más cargado: <b>'+mejor.nombre+'</b> con pico de '+mejor.pico+' aeronaves a las '+mejor.horaPico+'</div>'+
+        '<div class="sem-tab">';
+  for(const d of S.dias){
+    h+='<div class="sem-d"><b>'+d.corto+'</b><span>'+d.salidas+' salidas</span><span>'+d.carga+' carga</span>'+
+       '<span class="pk">pico '+d.pico+' · '+d.horaPico+'</span></div>';
+  }
+  h+='</div><div class="lp-t">Posiciones más usadas en la semana</div><div class="lin-uso">';
+  for(const id of top)h+='<button data-psn="'+esc(id)+'">'+esc(id)+'<small>'+Math.round(uso[id]/2)+' h</small></button>';
+  h+='</div>';
+  box.innerHTML=h;
+  box.querySelectorAll('[data-psn]').forEach(b=>b.onclick=()=>{
+    openOcuPanel(false);addSelected(b.dataset.psn);goTo(camBox(boxOf([b.dataset.psn]),160),420);
+  });
 }
 function linBuildOper(){
   if(!OPER||!OPER.salidas||!OPER.salidas.length)return false;
@@ -281,6 +389,14 @@ function linPintaStrip(){
 function linTicks(){
   const t=$('linTicks');if(!t)return;
   t.replaceChildren();
+  if(LIN.src==='semana'){
+    for(let d=0;d<7;d++){
+      const s=document.createElement('span');
+      s.textContent=new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short'}).format(new Date((LIN.t0+d*86400)*1000)).replace('.','');
+      t.append(s);
+    }
+    return;
+  }
   const cada=Math.max(1,Math.round(LIN.n/9));
   for(let i=0;i<LIN.n;i+=cada){
     const s=document.createElement('span');
@@ -434,10 +550,12 @@ function linFuente(src,quieto){
   if(!linArma()){toast('No hay datos para esa línea del tiempo.',true);return;}
   const r=$('linRange');if(r)r.max=LIN.n-1;
   linPintaStrip();linTicks();
-  linIr(src==='oper'?Math.round(LIN.n*0.5):LIN.n-1);
-  if(!quieto)toast(src==='oper'?'Operación del día: 446 salidas con sus rotaciones. Mueve la barra para ver cómo se llena la plataforma.':'Ocupación medida por ADS-B en las últimas 18 h.');
+  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:LIN.n-1);
+  if(!quieto)toast(src==='semana'?'Semana completa: siete días de operación, de 30 en 30 minutos.'
+    :src==='oper'?'Operación del día: las salidas con sus rotaciones, de 15 en 15 minutos.'
+    :'Ocupación medida por ADS-B en las últimas 18 h.');
 }
-function linArma(){return LIN.src==='oper'?linBuildOper():linBuild();}
+function linArma(){return LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
 function linAbrir(on,quieto){
   if(on&&!LIN.stays&&!linArma()){if(!quieto)toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
   LIN.on=on;document.body.classList.toggle('lin-on',on);
@@ -485,6 +603,13 @@ function renderLinUso(){
 $('tamReset').onclick=()=>{TAM={curva:0,letra:100,panel:460,alto:72};guardaTam();toast('Tamaños de la línea del tiempo de fábrica.');};
 aplicaTam();
 $('linOpen').onclick=()=>linAbrir(!LIN.on);
+/* v74: apartado de la semana */
+setTimeout(()=>{
+  const sv=$('semVer');
+  if(sv)sv.onclick=()=>{setModo('linea',true);setTimeout(()=>linFuente('semana'),80);};
+  const sb=$('semBox');
+  if(sb)sb.addEventListener('toggle',()=>{if(sb.open)renderSemana();});
+},0);
 document.querySelectorAll('#linSrc button').forEach(b=>b.onclick=()=>{linPlay(false);linFuente(b.dataset.s);});
 $('linPrev').onclick=()=>{linPlay(false);linPaso(-1);};
 $('linNext').onclick=()=>{linPlay(false);linPaso(1);};

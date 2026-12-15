@@ -1,5 +1,21 @@
 # Historial
 
+## v74 — la semana completa y la carga
+- Tercera fuente en la línea del tiempo: «📅 Semana», siete días seguidos de 30 en 30 minutos
+  (336 pasos) que terminan hoy. Cada día lleva su propio número de vuelos y su jitter, así que no
+  son siete copias iguales: de 511 a 573 salidas según el día.
+- El banco de pruebas del día incorpora **vuelos de carga** (29 al día, 154 en la semana): QT de
+  Avianca Cargo, UPS, Amerijet, LATAM Cargo, Atlas, Kalitta, FedEx, Martinair y Cargolux, de
+  madrugada y de noche, con 767F, 777F, A330F, 747F y MD-11F.
+- La carga se reparte en la plataforma E y la de categoría C o menor en E18–E28, como manda el
+  criterio; el resto cruza la sala del tablero cuando la hay.
+- Se incorporaron 48 vuelos reales leídos de tableros públicos: la tarde del 14 y el banco
+  internacional y de carga de la madrugada del 15, con sus puertas (A3, A4, A12, D5, D12, C9…).
+- Apartado «📅 Semana completa» en Ocupación: salidas y carga por día, pico de cada día con su
+  hora y las diez posiciones más usadas de la semana.
+- Las aeronaves que se quedan buena parte del día en tierra (una de cada cinco) ya se reflejan en
+  la curva: el día va de 24 posiciones ocupadas de madrugada a 66 en la noche.
+
 ## v73 — rendimiento
 - Arranque en dos tiempos: la interfaz se pinta de una vez (≈0,3 s en un teléfono lento) y el mapa
   real se arma en el cuadro siguiente, en vez de dejar la pantalla en blanco hasta terminar.
