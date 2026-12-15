@@ -1,5 +1,10 @@
 # Historial
 
+## v70
+- La transparencia de Apariencia ya solo cambia el fondo de los menús (Capas, Lista de PSN,
+  Ocupación y el editor de posiciones). Los botones de la barra superior y la hoja de resultados
+  vuelven a tener fondo fijo.
+
 ## v69
 - En densidad Compacta la barra de arriba muestra solo iconos: los botones de Lista de PSN,
   Filtros, Mapa real, Capas, Editar restricciones, Ocupación y Máx. ocupación quedan cuadrados de

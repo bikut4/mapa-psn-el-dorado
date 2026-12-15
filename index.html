@@ -166,7 +166,7 @@ body.dark-mode .sug-chip{background:#111827eb;border-color:#334155;color:#f1f5f9
 body.dark-mode .sug-chip:hover{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
 body.dark-mode .sug-chip b{color:#38bdf8}
 
-.icon-btn{width:44px;height:46px;border:0;border-radius:15px;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 4px 16px #0f172a1f;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--navy);flex:none;position:relative}
+.icon-btn{width:44px;height:46px;border:0;border-radius:15px;background:#fff;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 4px 16px #0f172a1f;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:var(--navy);flex:none;position:relative}
 .icon-btn.active{background:var(--navy);color:#fff}
 .icon-btn .dot{display:none;position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#0284c7;border:2px solid #fff}
 .icon-btn.has-filter .dot{display:block}
@@ -249,7 +249,7 @@ body.dark-mode .sug-chip b{color:#38bdf8}
 .dock-fab .pill-cnt{background:var(--ok);color:#fff;padding:2px 8px;border-radius:99px;font-size:.73rem;font-weight:900}
 
 /* Bottom Sheet (Barra de abajo completamente ocultable) */
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:20;background:rgba(255,255,255,var(--panel-op,1));-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0f172a33;padding-bottom:env(safe-area-inset-bottom);transform:translateY(105%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:680px;z-index:20;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -8px 32px #0f172a33;padding-bottom:env(safe-area-inset-bottom);transform:translateY(105%);transition:transform .26s cubic-bezier(.22,1,.36,1)}
 .sheet.visible{transform:translateY(0)}
 .sheet-top-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 2px}
 .grab{flex:1;border:0;background:none;padding:6px 0;touch-action:none;display:flex;justify-content:center}
@@ -1691,11 +1691,11 @@ body.hud-off .modo-row{display:none}
       <div class="ap-row"><span>Tamaño de los aviones</span><div class="seg sm ap-seg" id="apTam"><button data-t="cat">Por categoría</button><button data-t="real">Real por tipo</button></div></div>
       <small class="lp-note" style="margin:-2px 0 8px">Por categoría, todos los de un mismo tamaño OACI se dibujan iguales (B 22 m, C 35 m, D 48 m, E 62 m, F 78 m), así el icono dice de un vistazo qué categoría es. Real por tipo usa la envergadura exacta de cada avión.</small>
       <div class="ap-row"><span>Tamaño de letra</span><input type="range" id="apFs" min="85" max="135" step="5"><b id="apFsV">100 %</b></div>
-      <div class="ap-row"><span>Transparencia</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
+      <div class="ap-row"><span>Transparencia de los menús</span><input type="range" id="apOp" min="55" max="100" step="5"><b id="apOpV">7 %</b></div>
       <div class="ap-row"><span>Ancho de los menús</span><input type="range" id="apW" min="300" max="680" step="10"><b id="apWV">430 px</b></div>
       <div class="ap-row"><span>Alto de los menús</span><input type="range" id="apH" min="35" max="92" step="1"><b id="apHV">72 %</b></div>
       <div class="lp-actions"><button id="apReset">Apariencia de fábrica</button></div>
-      <small class="lp-note">El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
+      <small class="lp-note">La transparencia afecta solo al fondo de los menús (Capas, Lista de PSN, Ocupación y el editor de posiciones); los botones y la hoja de resultados mantienen su fondo. El ancho se aplica en computador, donde los menús van al costado izquierdo y dejan el mapa libre. El alto de la curva de la línea del tiempo se ajusta en Ocupación.</small>
     </details>
     <div class="lp-t">Vista</div>
     <div class="seg" id="modeSeg"><button data-geo="1">🛰 Mapa real</button><button data-geo="0">▦ Esquema</button></div>
