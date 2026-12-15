@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Restricciones PSN · El Dorado</title>
+<!--@manifiesto@-->
+<style>/*@estilos@*/</style>
+</head>
+<body>
+
+<div id="carga" class="carga">
+  <div class="cargaCaja">
+    <h1>Restricciones PSN · El Dorado</h1>
+    <p id="cargaPaso">Preparando…</p>
+    <div class="cargaBarra"><i id="cargaRelleno"></i></div>
+    <p id="cargaDetalle" class="cargaChico"></p>
+    <button id="cargaSaltar" class="cargaSaltar" hidden>Entrar ya y seguir bajando el satélite</button>
+  </div>
+</div>
+
+<div id="fondo"><div id="fondoCapa"></div></div>
+<canvas id="lienzo"></canvas>
+
+<header class="barra">
+  <button id="btnMenu" class="icono" aria-label="Menú">☰</button>
+  <input id="buscar" type="search" inputmode="search" placeholder="Posición (38, F3, E12)" autocomplete="off" spellcheck="false">
+  <button id="btnVista" class="icono" aria-label="Cambiar de vista" title="Esquema o mapa real">🛰</button>
+  <button id="btnAvion" class="icono" aria-label="Elegir avión" title="Elegir avión">✈</button>
+  <div id="estado" class="estado"></div>
+</header>
+
+<div id="leyenda" class="leyendaColores">
+  <span class="lc" data-c="contacto">Contacto</span>
+  <span class="lc" data-c="remota">Remota</span>
+  <span class="lc" data-c="elegida">Elegida</span>
+  <span class="lc" data-c="cerrada">Se cierra</span>
+  <span class="lc" data-c="limitada">Queda limitada</span>
+  <span class="lc" data-c="cabe">Cabe el avión elegido</span>
+</div>
+
+<nav id="menu" class="menu" hidden>
+  <div class="menuCaja">
+    <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
+    <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
+    <div class="menuTitulo">Qué mostrar</div>
+    <div class="capas">
+      <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
+      <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
+      <label><input type="checkbox" data-capa="calles" checked> Calles</label>
+      <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
+      <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
+      <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
+    </div>
+    <div class="menuTitulo">Tamaño de los aviones</div>
+    <div class="segmento" id="segTamano">
+      <button data-tam="cat" class="on">Por categoría</button>
+      <button data-tam="real">Envergadura real</button>
+    </div>
+    <label class="menuChk"><input type="checkbox" id="chkAtenuar" checked> Atenuar donde el avión no cabe</label>
+  </div>
+</nav>
+
+<section id="avion" class="panel" hidden>
+  <header><span class="tirador"></span><b>Qué avión</b><button id="cerrarAvion" class="icono" aria-label="Cerrar">✕</button></header>
+  <div class="cuerpo">
+    <p id="avionResumen" class="estado"></p>
+    <div class="menuTitulo">Por categoría</div>
+    <div class="chips" id="catChips">
+      <button data-cat="B">B</button><button data-cat="C">C</button><button data-cat="D">D</button>
+      <button data-cat="E">E</button><button data-cat="F">F</button>
+      <button id="avionNinguno" class="ancho">Ninguno</button>
+    </div>
+    <div class="menuTitulo">Por tipo de avión</div>
+    <input id="avionBuscar" type="search" placeholder="320, 788, 744…" autocomplete="off">
+    <div id="avionLista" class="avionLista"></div>
+  </div>
+</section>
+
+<section id="hoja" class="hoja" hidden>
+  <div class="hojaCabeza">
+    <div>
+      <h2 id="hojaTitulo"></h2>
+      <p id="hojaFicha" class="ficha" hidden></p>
+      <p id="hojaResumen"></p>
+    </div>
+    <button id="hojaCerrar" class="icono" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="hojaLista" class="lista"></div>
+  <h3 id="hojaInversoTitulo" class="subtitulo"></h3>
+  <div id="hojaInverso" class="lista"></div>
+</section>
+
+<script>/*@datos@*/</script>
+<script>/*@app@*/</script>
+<script>/*@arranque@*/</script>
+</body>
+</html>

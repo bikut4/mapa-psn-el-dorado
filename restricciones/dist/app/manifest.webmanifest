@@ -1,0 +1,18 @@
+{
+ "name": "Restricciones PSN El Dorado",
+ "short_name": "Restricciones PSN",
+ "description": "Qué posiciones se cierran al ocupar cada posición de estacionamiento de El Dorado",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#eef2f6",
+ "theme_color": "#0f172a",
+ "lang": "es-CO",
+ "icons": [
+  {
+   "src": "./icono.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any maskable"
+  }
+ ]
+}

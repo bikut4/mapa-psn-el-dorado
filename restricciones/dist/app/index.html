@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0f172a">
+<title>Restricciones PSN · El Dorado</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icono.svg">
+<style>/* Pensado primero para el celular: una sola barra arriba, el mapa entero, y lo demás
+   en hojas que se abren desde abajo.  En computador se despliega al costado. */
+:root{
+  --tinta:#0f172a; --suave:#64748b; --linea:#e2e8f0; --papel:#ffffff; --fondoApp:#eef2f6;
+  --acento:#0284c7; --peligro:#dc2626; --aviso:#f59e0b;
+  --radio:16px; --sombra:0 8px 30px rgba(15,23,42,.18);
+  --arriba:max(10px,env(safe-area-inset-top));
+  --abajo:max(10px,env(safe-area-inset-bottom));
+  --barra:56px;
+}
+*{box-sizing:border-box}
+/* el atributo hidden manda sobre cualquier display de estas hojas */
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{
+  font:400 15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--tinta);background:var(--fondoApp);overflow:hidden;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit}
+
+#fondo{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:var(--fondoApp)}
+#fondoCapa{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#fondo img{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none;cursor:grab}
+#lienzo:active{cursor:grabbing}
+
+/* ---------- barra de arriba ---------- */
+.barra{
+  position:fixed;z-index:5;top:0;left:0;right:0;
+  display:flex;gap:8px;align-items:center;
+  padding:var(--arriba) max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+  background:color-mix(in srgb,var(--papel) 88%,transparent);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--linea);
+}
+.icono{
+  flex:none;width:44px;height:44px;border:0;border-radius:13px;background:var(--fondoApp);
+  display:grid;place-items:center;font-size:17px;cursor:pointer;line-height:1;
+}
+.icono:active{transform:scale(.94)}
+.icono.on,.acentoBtn{background:var(--tinta);color:#fff}
+#buscar{
+  flex:1 1 auto;min-width:0;height:44px;border:1.5px solid var(--linea);border-radius:13px;
+  padding:0 14px;font:inherit;font-size:16px;background:var(--fondoApp);outline:none;
+}
+#buscar:focus{border-color:var(--acento);background:var(--papel)}
+.estado{font-size:12px;color:var(--suave);margin:0}
+.barra .estado{display:none}
+
+/* ---------- leyenda de colores (solo en computador) ---------- */
+.leyendaColores{display:none}
+@media (min-width:860px){
+  .leyendaColores{
+    position:fixed;z-index:4;top:calc(var(--barra) + var(--arriba) + 14px);left:50%;transform:translateX(-50%);
+    display:flex;gap:14px;flex-wrap:wrap;justify-content:center;
+    background:color-mix(in srgb,var(--papel) 88%,transparent);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    border:1px solid var(--linea);border-radius:999px;padding:7px 16px;box-shadow:var(--sombra);
+    font-size:12.5px;font-weight:600;color:var(--tinta);pointer-events:none;max-width:calc(100vw - 40px);
+  }
+  body.conPanel .leyendaColores{transform:translateX(calc(-50% - 220px))}
+}
+.lc{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lc::before{content:'';width:12px;height:12px;border-radius:3px;background:#2563eb}
+.lc[data-c=remota]::before{background:#7c3aed}
+.lc[data-c=elegida]::before{background:#16a34a}
+.lc[data-c=cerrada]::before{background:#dc2626}
+.lc[data-c=limitada]::before{background:#f59e0b}
+.lc[data-c=cabe]::before{background:#16a34a;border-radius:50%}
+
+/* ---------- menú ---------- */
+.menu{position:fixed;inset:0;z-index:8;background:rgba(15,23,42,.35);display:flex;align-items:flex-end}
+.menuCaja{
+  width:100%;max-height:82vh;overflow:auto;background:var(--papel);
+  border-radius:var(--radio) var(--radio) 0 0;box-shadow:var(--sombra);
+  padding:12px 14px calc(14px + var(--abajo));display:grid;gap:8px;
+}
+.menuItem{
+  width:100%;text-align:left;border:0;background:var(--fondoApp);border-radius:12px;
+  padding:13px 14px;font-weight:600;cursor:pointer;
+}
+.menuItem:active{background:#e2e8f0}
+.menuTitulo{font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
+.capas{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;font-size:14.5px}
+.capas label{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}
+.capas input{width:19px;height:19px;accent-color:var(--acento)}
+.segmento{display:flex;gap:6px}
+.segmento button{flex:1;border:1.5px solid var(--linea);background:var(--papel);border-radius:11px;padding:10px;cursor:pointer}
+.segmento button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* ---------- hoja de la posición elegida ---------- */
+.hoja{
+  position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:44vh;overflow:auto;
+  background:var(--papel);border-top:1px solid var(--linea);box-shadow:var(--sombra);
+  padding:12px max(12px,env(safe-area-inset-left)) calc(12px + var(--abajo));
+  border-radius:var(--radio) var(--radio) 0 0;
+}
+.hojaCabeza{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.hoja h2{margin:0;font-size:17px}
+.hoja p{margin:2px 0 0;color:var(--suave);font-size:13px}
+.lista{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.fila{
+  display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;gap:0 8px;text-align:left;
+  border:1px solid var(--linea);border-left:4px solid var(--suave);border-radius:12px;
+  padding:9px 11px;background:var(--papel);cursor:pointer;
+}
+.fila:active{background:var(--fondoApp)}
+.fila.cerrada{border-left-color:var(--peligro)}
+.fila.limitada{border-left-color:var(--aviso)}
+.fila b{font-size:15px}
+.fila span{font-size:13px}
+.fila small{grid-column:1/-1;color:var(--suave);font-size:12px}
+
+/* ---------- panel del periodo ---------- */
+.panel{
+  position:fixed;z-index:7;left:0;right:0;bottom:0;height:86vh;
+  background:var(--papel);border-top:1px solid var(--linea);box-shadow:var(--sombra);
+  border-radius:var(--radio) var(--radio) 0 0;display:flex;flex-direction:column;
+}
+.panel>header{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--linea);
+  position:relative;
+}
+.panel>header b{flex:1;font-size:16px}
+.tirador{
+  position:absolute;left:50%;top:5px;transform:translateX(-50%);
+  width:38px;height:4px;border-radius:2px;background:var(--linea);
+}
+.panel .cuerpo{padding:12px max(12px,env(safe-area-inset-left)) calc(16px + var(--abajo));overflow:auto;display:grid;gap:12px}
+.fechas{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.fechas label{font-size:11.5px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.04em}
+.fechas input{display:block;width:100%;margin-top:4px;height:44px;border:1.5px solid var(--linea);border-radius:12px;padding:0 10px;font:inherit;font-size:16px;background:var(--fondoApp);color:inherit}
+.accion{grid-column:1/-1;border:0;border-radius:12px;background:var(--acento);color:#fff;padding:13px;font-weight:700;cursor:pointer}
+.accion.suave{background:var(--fondoApp);color:var(--tinta)}
+.curva{width:100%;height:132px;border-radius:12px;display:block;touch-action:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--suave)}
+.leyenda span{display:inline-flex;align-items:center;gap:5px}
+.leyenda span::before{content:'';width:14px;height:3px;border-radius:2px;background:var(--acento)}
+.leyenda .l2::before{background:var(--peligro)}
+.leyenda .l3::before{background:var(--aviso)}
+.conc{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;font-size:14px;margin-bottom:10px}
+.conc i{
+  font-style:normal;font-weight:800;font-size:12px;background:#e0f2fe;color:#075985;
+  border-radius:999px;width:22px;height:22px;display:grid;place-items:center;
+}
+.tablas{display:grid;gap:14px}
+.tablas table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tablas caption{text-align:left;font-weight:700;padding-bottom:4px}
+.tablas th,.tablas td{border-bottom:1px solid var(--linea);padding:6px;text-align:left}
+.tablas td:not(:first-child),.tablas th:not(:first-child){text-align:right}
+
+/* ---------- computador ---------- */
+@media (min-width:860px){
+  .barra{gap:10px}
+  .barra .estado{display:block;margin-left:auto}
+  #buscar{flex:0 1 280px}
+  .menu{inset:auto;top:calc(var(--barra) + var(--arriba) + 8px);right:12px;left:auto;background:none;display:block}
+  .menuCaja{width:320px;max-height:70vh;border-radius:var(--radio)}
+  .panel{
+    left:auto;top:0;right:0;width:380px;height:100%;border-radius:0;
+    border-left:1px solid var(--linea);border-top:0;
+  }
+  body.conPanel .leyendaColores{transform:translateX(calc(-50% - 190px))}
+  .tirador{display:none}
+  .hoja{right:auto;left:0;width:min(560px,52vw);border-radius:0 var(--radio) 0 0;border:1px solid var(--linea);border-bottom:0;border-left:0}
+  
+}
+
+/* ---------- carga ---------- */
+.carga{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0f172a;color:#e2e8f0;transition:opacity .35s}
+.carga.listo{opacity:0;pointer-events:none}
+.cargaCaja{width:min(420px,86vw);text-align:center;display:grid;gap:10px}
+.cargaCaja h1{margin:0;font-size:20px;letter-spacing:-.01em}
+#cargaPaso{margin:0;font-size:14px;color:#94a3b8}
+.cargaBarra{height:6px;border-radius:999px;background:#1e293b;overflow:hidden}
+.cargaBarra i{display:block;height:100%;width:0;background:#38bdf8;border-radius:999px;transition:width .25s}
+.cargaChico{margin:0;font-size:12px;color:#64748b;min-height:16px}
+.cargaSaltar{justify-self:center;margin-top:6px;border:1px solid #334155;background:transparent;color:#94a3b8;border-radius:999px;padding:9px 16px;font-size:13px;cursor:pointer}
+
+@media (prefers-color-scheme:dark){
+  :root{--tinta:#e2e8f0;--suave:#94a3b8;--linea:#1e293b;--papel:#0f172a;--fondoApp:#0b1120}
+  .icono{background:#1e293b}
+  .icono.on,.acentoBtn{background:#38bdf8;color:#0b1120}
+  .menuItem{background:#1e293b}
+  .fila{background:#111827}
+  .conc i{background:#0c4a6e;color:#e0f2fe}
+  .segmento button{background:#111827}
+  .segmento button.on{background:#38bdf8;color:#0b1120;border-color:#38bdf8}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+
+/* ===== propio de esta aplicación ===== */
+.ficha{font-size:12.5px;color:var(--suave);margin:2px 0 0}
+.subtitulo{font-size:13px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.03em;margin:14px 0 6px}
+.menuChk{display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:14.5px;cursor:pointer}
+.menuChk input{width:19px;height:19px;accent-color:var(--acento)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{
+  min-width:48px;height:44px;border:1.5px solid var(--linea);background:var(--papel);
+  border-radius:12px;font-weight:700;cursor:pointer;
+}
+.chips button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.chips .ancho{flex:1;min-width:110px;font-weight:600}
+#avionBuscar{width:100%;height:44px;border:1.5px solid var(--linea);border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:var(--fondoApp);color:inherit;outline:none}
+.avionLista{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.avionItem{
+  border:1px solid var(--linea);background:var(--papel);border-radius:12px;padding:9px 8px;
+  display:grid;gap:1px;text-align:left;cursor:pointer;
+}
+.avionItem.on{background:var(--acento);color:#fff;border-color:var(--acento)}
+.avionItem b{font-size:14.5px}
+.avionItem small{font-size:11.5px;opacity:.75}
+@media (prefers-color-scheme:dark){
+  .chips button,.avionItem{background:#111827}
+  .chips button.on{background:#38bdf8;color:#0b1120;border-color:#38bdf8}
+}
+</style>
+</head>
+<body>
+
+<div id="carga" class="carga">
+  <div class="cargaCaja">
+    <h1>Restricciones PSN · El Dorado</h1>
+    <p id="cargaPaso">Preparando…</p>
+    <div class="cargaBarra"><i id="cargaRelleno"></i></div>
+    <p id="cargaDetalle" class="cargaChico"></p>
+    <button id="cargaSaltar" class="cargaSaltar" hidden>Entrar ya y seguir bajando el satélite</button>
+  </div>
+</div>
+
+<div id="fondo"><div id="fondoCapa"></div></div>
+<canvas id="lienzo"></canvas>
+
+<header class="barra">
+  <button id="btnMenu" class="icono" aria-label="Menú">☰</button>
+  <input id="buscar" type="search" inputmode="search" placeholder="Posición (38, F3, E12)" autocomplete="off" spellcheck="false">
+  <button id="btnVista" class="icono" aria-label="Cambiar de vista" title="Esquema o mapa real">🛰</button>
+  <button id="btnAvion" class="icono" aria-label="Elegir avión" title="Elegir avión">✈</button>
+  <div id="estado" class="estado"></div>
+</header>
+
+<div id="leyenda" class="leyendaColores">
+  <span class="lc" data-c="contacto">Contacto</span>
+  <span class="lc" data-c="remota">Remota</span>
+  <span class="lc" data-c="elegida">Elegida</span>
+  <span class="lc" data-c="cerrada">Se cierra</span>
+  <span class="lc" data-c="limitada">Queda limitada</span>
+  <span class="lc" data-c="cabe">Cabe el avión elegido</span>
+</div>
+
+<nav id="menu" class="menu" hidden>
+  <div class="menuCaja">
+    <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
+    <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
+    <div class="menuTitulo">Qué mostrar</div>
+    <div class="capas">
+      <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
+      <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
+      <label><input type="checkbox" data-capa="calles" checked> Calles</label>
+      <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
+      <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
+      <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
+    </div>
+    <div class="menuTitulo">Tamaño de los aviones</div>
+    <div class="segmento" id="segTamano">
+      <button data-tam="cat" class="on">Por categoría</button>
+      <button data-tam="real">Envergadura real</button>
+    </div>
+    <label class="menuChk"><input type="checkbox" id="chkAtenuar" checked> Atenuar donde el avión no cabe</label>
+  </div>
+</nav>
+
+<section id="avion" class="panel" hidden>
+  <header><span class="tirador"></span><b>Qué avión</b><button id="cerrarAvion" class="icono" aria-label="Cerrar">✕</button></header>
+  <div class="cuerpo">
+    <p id="avionResumen" class="estado"></p>
+    <div class="menuTitulo">Por categoría</div>
+    <div class="chips" id="catChips">
+      <button data-cat="B">B</button><button data-cat="C">C</button><button data-cat="D">D</button>
+      <button data-cat="E">E</button><button data-cat="F">F</button>
+      <button id="avionNinguno" class="ancho">Ninguno</button>
+    </div>
+    <div class="menuTitulo">Por tipo de avión</div>
+    <input id="avionBuscar" type="search" placeholder="320, 788, 744…" autocomplete="off">
+    <div id="avionLista" class="avionLista"></div>
+  </div>
+</section>
+
+<section id="hoja" class="hoja" hidden>
+  <div class="hojaCabeza">
+    <div>
+      <h2 id="hojaTitulo"></h2>
+      <p id="hojaFicha" class="ficha" hidden></p>
+      <p id="hojaResumen"></p>
+    </div>
+    <button id="hojaCerrar" class="icono" aria-label="Cerrar">✕</button>
+  </div>
+  <div id="hojaLista" class="lista"></div>
+  <h3 id="hojaInversoTitulo" class="subtitulo"></h3>
+  <div id="hojaInverso" class="lista"></div>
+</section>
+
+
+<script src="./app.js"></script>
+<script>
+(async function(){
+  var n=['reglas','geo_mapa','esquema','flota'];
+  var p=await Promise.all(n.map(function(x){return fetch('./datos/'+x+'.json').then(function(r){return r.json();});}));
+  arrancar({reglas:p[0],geo:p[1],esquema:p[2],flota:p[3]});
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function(){});
+})();</script>
+</body>
+</html>

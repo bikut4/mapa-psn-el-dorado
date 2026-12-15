@@ -1,0 +1,346 @@
+/* Interfaz · el mapa, dibujado en un lienzo.
+
+   Un solo elemento en la página en vez de casi 7.000.  Dibujar es recorrer arreglos y
+   llamar al lienzo; no hay nada que el navegador tenga que medir, ordenar ni comparar.
+   Lo que no se ve no se dibuja, y mientras se arrastra se sueltan los rótulos. */
+
+let lienzo: HTMLCanvasElement;
+let ctx: CanvasRenderingContext2D;
+let GEO: GeoDatos;
+let ESQ: Esquema;
+
+/** Coordenadas de cada posición en la vista actual. */
+let PX = new Float32Array(0);
+let PY = new Float32Array(0);
+let PROT = new Float32Array(0);
+/** Tamaño del mundo en la vista actual. */
+let MUNDO = { w: 3660, h: 1680 };
+/** Unidades de mundo por metro. */
+let UPM = 2;
+
+const COLOR = {
+  fondo: '#eef2f6',
+  plataforma: '#b6c2d1', plataformaRem: '#c4b5fd', plataformaCarga: '#c8b79a',
+  pista: '#475569', pistaEje: '#f8fafc',
+  calle: '#94a3b8', calleEje: '#facc15',
+  edificio: '#cbd5e1', edificioBorde: '#94a3b8',
+  avion: '#2563eb', avionRemoto: '#7c3aed', avionCerrado: '#dc2626',
+  avionElegido: '#16a34a', avionLimitado: '#f59e0b', cabe: '#16a34a',
+  borde: '#0b1220',
+  texto: '#0f172a', textoHalo: '#ffffff',
+  zona: '#f8fafc', zonaBorde: '#e2e8f0',
+};
+
+function iniciarLienzo(c: HTMLCanvasElement, geo: GeoDatos, esq: Esquema): void {
+  lienzo = c;
+  ctx = c.getContext('2d', { alpha: true })!;
+  GEO = geo;
+  ESQ = esq;
+  aplicarVista();
+  ajustarTamano();
+}
+
+/** Pasa las coordenadas de la vista elegida a los arreglos de dibujo. */
+function aplicarVista(): void {
+  const n = RED.n;
+  PX = new Float32Array(n); PY = new Float32Array(n); PROT = new Float32Array(n);
+  const real = EST.vista === 'real';
+  const fuente = real ? GEO.pos : ESQ.pos;
+  for (let p = 0; p < n; p++) {
+    const d = fuente[RED.ids[p]];
+    if (!d) continue;
+    PX[p] = d.x; PY[p] = d.y; PROT[p] = ((d.rot || 0) * Math.PI) / 180;
+  }
+  MUNDO = real ? { w: GEO.W, h: GEO.H } : { w: ESQ.W, h: ESQ.H };
+  UPM = real ? GEO.S : 1.15;
+  invalidarFija();
+}
+
+let dpr = 1;
+function ajustarTamano(): void {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = lienzo.clientWidth, h = lienzo.clientHeight;
+  if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)) {
+    lienzo.width = Math.round(w * dpr);
+    lienzo.height = Math.round(h * dpr);
+  }
+  CAM.vw = w; CAM.vh = h;
+  invalidarFija();
+  marcarSucio();
+}
+
+/* ---------- cámara ---------- */
+const CAM = { cx: 0, cy: 0, k: 0.5, vw: 1, vh: 1, kMin: 0.05, kMax: 4 };
+let sucio = true;
+let cuadro = 0;
+const marcarSucio = (): void => {
+  sucio = true;
+  if (!cuadro) cuadro = requestAnimationFrame(pintar);
+};
+const aPantalla = (wx: number, wy: number): [number, number] => [
+  (wx - CAM.cx) * CAM.k + CAM.vw / 2,
+  (wy - CAM.cy) * CAM.k + CAM.vh / 2,
+];
+const aMundo = (sx: number, sy: number): [number, number] => [
+  CAM.cx + (sx - CAM.vw / 2) / CAM.k,
+  CAM.cy + (sy - CAM.vh / 2) / CAM.k,
+];
+
+/* ---------- dibujo ---------- */
+
+interface Vista { x0: number; y0: number; x1: number; y1: number; }
+const visible = (v: Vista, x: number, y: number, r: number): boolean =>
+  x + r >= v.x0 && x - r <= v.x1 && y + r >= v.y0 && y - r <= v.y1;
+
+/* ---------- capa fija: lo que no cambia se dibuja una vez y se pega ----------
+   Plataformas, edificios, pistas y calles son siempre iguales: solo se mueven con la
+   cámara.  Se dibujan en un lienzo aparte, más grande que la pantalla, y mientras se
+   arrastra basta con pegarlo corrido.  Se rehace solo al cambiar el acercamiento o al
+   salirse del margen. */
+let fija: HTMLCanvasElement | null = null;
+let fijaCtx: CanvasRenderingContext2D | null = null;
+const fijaEst = { cx: 0, cy: 0, k: 0, firma: '', valida: false };
+const PAD = 0.3;
+
+const firmaCapas = (): string =>
+  EST.vista + '|' + Object.values(EST.capas).map((b) => (b ? 1 : 0)).join('');
+
+function rehacerFija(): void {
+  const w = Math.ceil(CAM.vw * (1 + 2 * PAD)), h = Math.ceil(CAM.vh * (1 + 2 * PAD));
+  if (!fija) { fija = document.createElement('canvas'); fijaCtx = fija.getContext('2d'); }
+  if (fija.width !== Math.round(w * dpr) || fija.height !== Math.round(h * dpr)) {
+    fija.width = Math.round(w * dpr); fija.height = Math.round(h * dpr);
+  }
+  const g = fijaCtx!;
+  const k = CAM.k;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.setTransform(k * dpr, 0, 0, k * dpr, (w / 2 - CAM.cx * k) * dpr, (h / 2 - CAM.cy * k) * dpr);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const v: Vista = {
+    x0: CAM.cx - w / 2 / k, y0: CAM.cy - h / 2 / k,
+    x1: CAM.cx + w / 2 / k, y1: CAM.cy + h / 2 / k,
+  };
+  const antes = ctx;
+  ctx = g;
+  if (EST.vista === 'real') {
+    if (EST.capas.plataformas) dibujarPlataformas(v);
+    if (EST.capas.edificios) dibujarEdificios(v);
+    if (EST.capas.pistas) dibujarPistas(v);
+    if (EST.capas.calles) dibujarCalles(v);
+  } else {
+    dibujarZonas(v);
+  }
+  ctx = antes;
+  fijaEst.cx = CAM.cx; fijaEst.cy = CAM.cy; fijaEst.k = k;
+  fijaEst.firma = firmaCapas(); fijaEst.valida = true;
+}
+
+function fijaSirve(): boolean {
+  if (!fijaEst.valida || !fija) return false;
+  if (fijaEst.k !== CAM.k || fijaEst.firma !== firmaCapas()) return false;
+  const dx = Math.abs(CAM.cx - fijaEst.cx) * CAM.k, dy = Math.abs(CAM.cy - fijaEst.cy) * CAM.k;
+  return dx <= CAM.vw * PAD && dy <= CAM.vh * PAD;
+}
+const invalidarFija = (): void => { fijaEst.valida = false; };
+
+function pintar(): void {
+  cuadro = 0;
+  if (!sucio) return;
+  sucio = false;
+  const k = CAM.k;
+  const v: Vista = {
+    x0: CAM.cx - CAM.vw / 2 / k, y0: CAM.cy - CAM.vh / 2 / k,
+    x1: CAM.cx + CAM.vw / 2 / k, y1: CAM.cy + CAM.vh / 2 / k,
+  };
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, CAM.vw, CAM.vh);
+  if (!(EST.vista === 'real' && EST.capas.fondo)) {
+    ctx.fillStyle = COLOR.fondo;
+    ctx.fillRect(0, 0, CAM.vw, CAM.vh);
+  }
+  /* la capa fija, pegada con el corrimiento que toque */
+  if (!fijaSirve()) rehacerFija();
+  const w = fija!.width / dpr, h = fija!.height / dpr;
+  const ox = CAM.vw / 2 - w / 2 - (CAM.cx - fijaEst.cx) * k;
+  const oy = CAM.vh / 2 - h / 2 - (CAM.cy - fijaEst.cy) * k;
+  ctx.drawImage(fija!, 0, 0, fija!.width, fija!.height, ox, oy, w, h);
+
+  ctx.setTransform(k * dpr, 0, 0, k * dpr, (CAM.vw / 2 - CAM.cx * k) * dpr, (CAM.vh / 2 - CAM.cy * k) * dpr);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  dibujarEnlaces(v);
+  dibujarAviones(v);
+  /* mientras se arrastra no se escriben los rótulos: el texto es lo más caro de dibujar */
+  if (EST.capas.rotulos && !EST.moviendo) dibujarRotulos(v);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function dibujarPlataformas(v: Vista): void {
+  const r = 38 * UPM;
+  ctx.globalAlpha = EST.capas.fondo ? 0.3 : 0.9;
+  for (let p = 0; p < RED.n; p++) {
+    if (!visible(v, PX[p], PY[p], r)) continue;
+    ctx.beginPath();
+    ctx.arc(PX[p], PY[p], r, 0, 6.2832);
+    ctx.fillStyle = RED.esCarga[p] ? COLOR.plataformaCarga
+      : RED.esRemota[p] ? COLOR.plataformaRem : COLOR.plataforma;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function dibujarPistas(v: Vista): void {
+  ctx.globalAlpha = EST.capas.fondo ? 0.62 : 1;
+  for (const [a, b] of [['14L', '32R'], ['14R', '32L']]) {
+    const A = GEO.rw[a], B = GEO.rw[b];
+    if (!A || !B) continue;
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+    ctx.strokeStyle = COLOR.pista; ctx.lineWidth = 45 * UPM; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+    ctx.strokeStyle = COLOR.pistaEje; ctx.lineWidth = 3 / CAM.k * 1.2;
+    ctx.setLineDash([60, 50]); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function dibujarCalles(v: Vista): void {
+  ctx.globalAlpha = EST.capas.fondo ? 0.62 : 1;
+  for (const t of GEO.taxi) {
+    const pts = t.pts;
+    if (!pts || pts.length < 2) continue;
+    let dentro = false;
+    for (const q of pts) if (q[0] >= v.x0 - 200 && q[0] <= v.x1 + 200 && q[1] >= v.y0 - 200 && q[1] <= v.y1 + 200) { dentro = true; break; }
+    if (!dentro) continue;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.strokeStyle = COLOR.calle; ctx.lineWidth = (t.w || 23) * UPM; ctx.stroke();
+    if (CAM.k > 0.25) {
+      ctx.strokeStyle = COLOR.calleEje; ctx.lineWidth = 3 / CAM.k;
+      ctx.setLineDash([22, 16]); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function dibujarEdificios(v: Vista): void {
+  ctx.fillStyle = COLOR.edificio;
+  ctx.globalAlpha = EST.capas.fondo ? 0.55 : 0.9;
+  for (const b of GEO.blds) {
+    const pts = b.pts;
+    if (!pts || pts.length < 3) continue;
+    if (!visible(v, pts[0][0], pts[0][1], 600)) continue;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function dibujarZonas(v: Vista): void {
+  ctx.lineWidth = 2 / CAM.k;
+  for (const z of ESQ.zonas) {
+    ctx.fillStyle = COLOR.zona; ctx.strokeStyle = COLOR.zonaBorde;
+    ctx.beginPath(); ctx.roundRect(z.x, z.y, z.w, z.h, 18); ctx.fill(); ctx.stroke();
+  }
+  ctx.fillStyle = COLOR.edificio;
+  for (const b of ESQ.edificios) { ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 10); ctx.fill(); }
+}
+
+/** Líneas de la posición elegida a cada vecina que cierra o limita. */
+function dibujarEnlaces(v: Vista): void {
+  if (!AFECTADAS.size) return;
+  ctx.lineWidth = 5 / CAM.k;
+  for (const [psn, a] of AFECTADAS) {
+    const ox = PX[a.origen], oy = PY[a.origen], tx = PX[psn], ty = PY[psn];
+    if (!visible(v, (ox + tx) / 2, (oy + ty) / 2, Math.abs(ox - tx) / 2 + Math.abs(oy - ty) / 2)) continue;
+    ctx.strokeStyle = a.efecto === Efecto.Cerrada ? COLOR.avionCerrado : COLOR.avionLimitado;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function colorDe(p: number): string {
+  if (EST.seleccion.has(p)) return COLOR.avionElegido;
+  const a = AFECTADAS.get(p);
+  if (a) return a.efecto === Efecto.Cerrada || a.efecto === Efecto.CerradaCondicional ? COLOR.avionCerrado : COLOR.avionLimitado;
+  return RED.esContacto[p] ? COLOR.avion : COLOR.avionRemoto;
+}
+
+function dibujarAviones(v: Vista): void {
+  const conAvion = hayAvion();
+  const radioMax = 80 * UPM;        /* ningún avión pasa de eso: sirve para descartar rápido */
+  for (let p = 0; p < RED.n; p++) {
+    if (!visible(v, PX[p], PY[p], radioMax)) continue;
+    const modelo = modeloParaPosicion(p);
+    const b = envergaduraDe(p, modelo);
+    const s = silueta(modelo);
+    const esc = (b / s.b) * UPM;
+    const entra = !conAvion || CABEN.has(p);
+
+    /* con un avión elegido, donde no cabe se insinúa y donde cabe lleva su marca */
+    if (conAvion && !entra && EST.atenuarNoCaben && !EST.seleccion.has(p) && !AFECTADAS.has(p))
+      ctx.globalAlpha = 0.16;
+
+    ctx.save();
+    ctx.translate(PX[p], PY[p]);
+    ctx.rotate(PROT[p]);
+    ctx.scale(esc, esc);
+    ctx.fillStyle = colorDe(p);
+    ctx.fill(s.cuerpo);
+    ctx.fill(s.piezas);
+    if (CAM.k * esc > 0.25) {
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha *= 0.4;
+      ctx.fill(s.claro);
+      ctx.globalAlpha /= 0.4;
+    }
+    ctx.restore();
+
+    if (conAvion && entra && !EST.seleccion.has(p) && !AFECTADAS.has(p)) {
+      ctx.beginPath();
+      ctx.arc(PX[p], PY[p], 30 * UPM, 0, 6.2832);
+      ctx.strokeStyle = COLOR.cabe;
+      ctx.lineWidth = 3 / CAM.k;
+      ctx.globalAlpha = 0.85;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+function dibujarRotulos(v: Vista): void {
+  const px = 17 / CAM.k;
+  if (px > 120) return;                    /* tan lejos que no se leería */
+  ctx.font = `800 ${px}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4.5 / CAM.k;
+  ctx.strokeStyle = COLOR.textoHalo;
+  ctx.fillStyle = COLOR.texto;
+  for (let p = 0; p < RED.n; p++) {
+    const y = PY[p] + 30 * UPM;
+    if (!visible(v, PX[p], y, 40 * UPM)) continue;
+    const t = RED.ids[p];
+    ctx.strokeText(t, PX[p], y);
+    ctx.fillText(t, PX[p], y);
+  }
+}
+
+/** Qué posición hay bajo un punto de la pantalla. */
+function posicionEn(sx: number, sy: number): number {
+  const [wx, wy] = aMundo(sx, sy);
+  let mejor = -1, mejorD = Infinity;
+  for (let p = 0; p < RED.n; p++) {
+    const dx = wx - PX[p], dy = wy - PY[p];
+    const d = dx * dx + dy * dy;
+    const r = 26 * UPM;
+    if (d < r * r && d < mejorD) { mejorD = d; mejor = p; }
+  }
+  return mejor;
+}

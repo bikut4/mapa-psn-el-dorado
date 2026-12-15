@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "rootDir": "src",
+    "outDir": "build",
+    "strict": true,
+    "noImplicitAny": true,
+    "noEmitOnError": true,
+    "removeComments": false,
+    "skipLibCheck": true
+  },
+  "files": [
+    "src/nucleo/10-tipos.ts",
+    "src/nucleo/20-red.ts",
+    "src/ui/10-estado.ts",
+    "src/ui/20-siluetas.ts",
+    "src/ui/30-lienzo.ts",
+    "src/ui/40-gestos.ts",
+    "src/ui/50-fondo.ts",
+    "src/ui/90-app.ts"
+  ]
+}
