@@ -2,7 +2,7 @@
 const GEO=/*@geo_mapa@*/;
 const SC=GEO.S,CIRC=40075016.686;
 window.__lay={};
-const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true};
+const LAY={rw:true,twy:true,ap:true,bld:true,ocu:true,spot:false,pos:true,lbl:true,lines:true,pills:true,fluido:true};
 window.__lay=LAY;
 const PKEY='psn_v29_prefs',TWKEY='psn_v29_twy';
 const PR={geo:true,bg:'sat',op:100,dx:0,dy:0};
@@ -140,8 +140,16 @@ $('twyAdd').onclick=()=>{
 };
 $('twyReset').onclick=()=>{if(!confirm('¿Volver al trazado de referencia de las calles de rodaje?'))return;TAXI=JSON.parse(JSON.stringify(GEO.taxi));twyEdit=null;saveTwy();drawTwy();renderTwyList();renderTwyEdit();};
 
-/* ---- fondo (teselas) ---- */
-const tileG=$('g-tiles');
+/* ---- fondo (teselas) ----
+   v75: las teselas son imágenes HTML en #tileLayer, fuera del SVG.  La capa se mueve
+   con una sola transformación, que el navegador resuelve en la tarjeta gráfica; antes
+   cada movimiento del mapa obligaba a reescalar las 35 imágenes dentro del SVG. */
+const tileG=$('tileLayer');
+window.__tileCam=function(cw,ch){
+  if(!window.__geoOn||PR.bg==='none')return;
+  const k=cam.k;
+  tileG.style.transform='translate3d('+(cw/2-cam.cx*k)+'px,'+(ch/2-cam.cy*k)+'px,0) scale('+k+')';
+};
 let tileCur=null,tileCurZ=null,tileMap=new Map(),tileFail=new Set(),tileTimer=0;
 const tileURL=(z,x,y)=>PR.bg==='sat'?`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`:`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 const lonOfTx=(x,z)=>x/Math.pow(2,z)*360-180;
@@ -160,19 +168,25 @@ function doTiles(){
     if((x1-x0+1)*(y1-y0+1)<=64||z<=11)break;z--;}
   if(z!==tileCurZ){
     const old=tileCur;if(old)setTimeout(()=>old.remove(),900);
-    tileCur=document.createElementNS(NS,'g');tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
+    tileCur=document.createElement('div');tileCur.style.cssText='position:absolute;left:0;top:0';
+    tileG.append(tileCur);tileCurZ=z;tileMap=new Map();
   }
   const keep=new Set();
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
     const key=z+'/'+tx+'/'+ty;keep.add(key);
     if(tileMap.has(key)||tileFail.has(key))continue;
     const A=ll2w(latOfTy(ty,z),lonOfTx(tx,z)),B=ll2w(latOfTy(ty+1,z),lonOfTx(tx+1,z));
-    const im=S('image',{href:tileURL(z,tx,ty),x:A.x+ox-.5,y:A.y+oy-.5,width:B.x-A.x+1,height:B.y-A.y+1,preserveAspectRatio:'none'},tileCur);
+    const im=document.createElement('img');
+    im.decoding='async';im.loading='eager';im.alt='';
+    im.style.cssText='position:absolute;left:'+(A.x+ox-.5)+'px;top:'+(A.y+oy-.5)+'px;width:'+(B.x-A.x+1)+'px;height:'+(B.y-A.y+1)+'px';
     im.addEventListener('error',()=>{im.remove();tileMap.delete(key);tileFail.add(key);});
+    im.src=tileURL(z,tx,ty);
+    tileCur.append(im);
     tileMap.set(key,im);
   }
   for(const [key,im] of tileMap)if(!keep.has(key)){const [,a,b]=key.split('/').map(Number);if(a<x0-1||a>x1+1||b<y0-1||b>y1+1){im.remove();tileMap.delete(key);}}
   tileG.style.opacity=PR.op/100;
+  window.__tileCam(vw(),vh());
 }
 function applyBgUI(){
   const on=PR.bg!=='none';
@@ -187,6 +201,7 @@ function applyLayers(){
   D('g-rw',LAY.rw);D('g-twy',LAY.twy);D('g-apron',LAY.ap);D('g-spot',LAY.spot);
   D('nodes',LAY.pos);D('lines',LAY.lines&&LAY.pos);
   nodesG.classList.toggle('hide-lb',!LAY.lbl);
+  document.body.classList.toggle('fluido',LAY.fluido!==false);
   document.querySelectorAll('[data-lay]').forEach(c=>c.checked=!!LAY[c.dataset.lay]);
   if(window.__updatePills)window.__updatePills();
 }

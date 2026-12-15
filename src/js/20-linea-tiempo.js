@@ -481,6 +481,7 @@ function aplicaAp(){
   t('apFsV',AP.fs+' %');t('apOpV',(100-AP.op)+' %');t('apWV',AP.w+' px');t('apHV',AP.h+' %');
   try{if(typeof linBarPos==='function')linBarPos();}catch(e){}
   try{if(typeof markSector==='function')markSector();}catch(e){}
+  if(window.__pillsRemide)window.__pillsRemide();
 }
 function guardaAp(){try{localStorage.setItem(APK,JSON.stringify(AP));}catch(e){}aplicaAp();}
 setTimeout(()=>{

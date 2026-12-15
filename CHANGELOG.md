@@ -1,5 +1,21 @@
 # Historial
 
+## v75 — se acabó el congelamiento al mover el mapa real
+- Arrastrar y hacer zoom en el mapa real pasó de **66 ms por cuadro a 17 ms** (medido con el
+  procesador frenado 4 veces, que simula un equipo lento). Tres cambios:
+- El tamaño del lienzo se mide una vez y se guarda. Antes, cada movimiento preguntaba por el
+  tamaño de la ventana y eso obligaba al navegador a recalcular toda la página: **12 ms perdidos
+  en cada cuadro**, tanto en mapa real como en esquema.
+- El **fondo satelital salió del dibujo**: ahora es una capa aparte que el navegador desliza con
+  la tarjeta gráfica. Antes volvía a escalar las 35 imágenes del fondo en cada cuadro.
+- Mientras arrastras, el mapa **suelta los rótulos** (números de posición, nombres de calles,
+  números de pista, «ubic. aprox.») y los devuelve al soltar. Los textos eran un tercio del costo
+  de dibujar. Se puede apagar en Capas → «Movimiento fluido».
+- Los movimientos se agrupan en **un solo repintado por cuadro**: aunque el dedo o el ratón manden
+  120 eventos por segundo, el mapa se dibuja 60 veces.
+- Los nombres de sector ya no recorren las 137 posiciones ni vuelven a medir su propio ancho en
+  cada cuadro: se calculan una vez y se guardan.
+
 ## v74 — la semana completa y la carga
 - Tercera fuente en la línea del tiempo: «📅 Semana», siete días seguidos de 30 en 30 minutos
   (336 pasos) que terminan hoy. Cada día lleva su propio número de vuelos y su jitter, así que no

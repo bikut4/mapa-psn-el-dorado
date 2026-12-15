@@ -1,7 +1,28 @@
 /* Cámara y Gestos Táctiles */
 const cam={cx:W/2,cy:H/2,k:.5};let kMin=.2,kMax=2.5,anim;
-const vw=()=>svg.clientWidth,vh=()=>svg.clientHeight;
-function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
+/* v75: el tamaño del lienzo se mide una vez y se guarda.  Leer svg.clientWidth en cada
+   movimiento obligaba al navegador a recalcular toda la página (≈12 ms por cuadro). */
+let _vw=0,_vh=0,_vSucio=true;
+function _vMide(){if(_vSucio){_vw=svg.clientWidth||innerWidth;_vh=svg.clientHeight||innerHeight;_vSucio=false;}}
+const vw=()=>{_vMide();return _vw;},vh=()=>{_vMide();return _vh;};
+window.__vInval=()=>{_vSucio=true;};
+addEventListener('resize',window.__vInval);
+addEventListener('orientationchange',window.__vInval);
+try{visualViewport.addEventListener('resize',window.__vInval);}catch(e){}
+/* v75: durante un gesto el mapa suelta los adornos caros (textos de calles, rótulos) */
+let _movTimer=0;
+function moviendo(on){
+  if(on){clearTimeout(_movTimer);document.body.classList.add('moviendo');}
+  else{clearTimeout(_movTimer);_movTimer=setTimeout(()=>document.body.classList.remove('moviendo'),90);}
+}
+let _lejos=null;
+function applyCam(){const cw=vw(),ch=vh();svg.setAttribute('viewBox',`${cam.cx-cw/2/cam.k} ${cam.cy-ch/2/cam.k} ${cw/cam.k} ${ch/cam.k}`);
+  const lj=cam.k<.5;if(lj!==_lejos){_lejos=lj;document.body.classList.toggle('lejos',lj);}
+  if(window.__tileCam)window.__tileCam(cw,ch);
+  if(window.__updatePills)window.__updatePills();if(window.__geoCam)window.__geoCam();}
+/* v75: un solo repintado por cuadro, aunque el dedo o el ratón manden más eventos */
+let _camRaf=0;
+function camPinta(){if(_camRaf)return;_camRaf=requestAnimationFrame(()=>{_camRaf=0;applyCam();});}
 const clampK=k=>Math.max(kMin,Math.min(kMax,k));
 function camBox(b,pad=70){
   const hud=document.querySelector('.hud');
@@ -22,7 +43,7 @@ function camBox(b,pad=70){
   const cx=(b.x1+b.x2)/2,cy=(b.y1+b.y2)/2;
   return{cx:cx+(cw/2-(panW+availW/2))/k,cy:cy+(ch/2-(top+availH/2))/k,k};
 }
-function goTo(t,ms=400){cancelAnimationFrame(anim);if(!isFinite(t.cx)||!isFinite(t.cy)||!isFinite(t.k)||t.k<=0)return;if(!(ms>0)){Object.assign(cam,t);applyCam();renderMap();return;}const s={...cam},t0=performance.now();const step=now=>{const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cam.cx=s.cx+(t.cx-s.cx)*e;cam.cy=s.cy+(t.cy-s.cy)*e;cam.k=s.k*Math.pow(t.k/s.k,e);applyCam();if(u<1)anim=requestAnimationFrame(step);};anim=requestAnimationFrame(step);}
+function goTo(t,ms=400){cancelAnimationFrame(anim);if(!isFinite(t.cx)||!isFinite(t.cy)||!isFinite(t.k)||t.k<=0)return;if(!(ms>0)){Object.assign(cam,t);applyCam();renderMap();return;}const s={...cam},t0=performance.now();moviendo(true);const step=now=>{const u=Math.min(1,(now-t0)/ms),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;cam.cx=s.cx+(t.cx-s.cx)*e;cam.cy=s.cy+(t.cy-s.cy)*e;cam.k=s.k*Math.pow(t.k/s.k,e);applyCam();if(u<1)anim=requestAnimationFrame(step);else{moviendo(false);applyCam();}};anim=requestAnimationFrame(step);}
 function boxOf(ids){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const id of ids){if(!L[id])continue;const s=(nodes[id]?nodes[id].s:50)/2+22;x1=Math.min(x1,L[id].x-s);x2=Math.max(x2,L[id].x+s);y1=Math.min(y1,L[id].y-s);y2=Math.max(y2,L[id].y+s+22);}return{x1,y1,x2,y2};}
 function fitAll(){goTo(camBox({x1:0,y1:0,x2:W,y2:H},10),300);}
 function focusSel(){
@@ -32,7 +53,7 @@ function focusSel(){
 }
 function flash(id){const n=nodes[id];if(!n)return;n.g.classList.add('flash');setTimeout(()=>n.g.classList.remove('flash'),1900);}
 function toWorld(cx,cy){const r=svg.getBoundingClientRect();return{x:cam.cx+(cx-r.left-vw()/2)/cam.k,y:cam.cy+(cy-r.top-vh()/2)/cam.k};}
-function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=svg.getBoundingClientRect();cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;applyCam();}
+function zoomAt(f,cx,cy){const w=toWorld(cx,cy),k=clampK(cam.k*f),r=svg.getBoundingClientRect();cam.k=k;cam.cx=w.x-(cx-r.left-vw()/2)/k;cam.cy=w.y-(cy-r.top-vh()/2)/k;moviendo(true);camPinta();moviendo(false);}
 
 const EDIT_GROUPS={
   t2:id=>/^F\d+$/.test(id),
@@ -97,8 +118,8 @@ svg.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)ret
   for(let i=0;i<BLDS.length;i++){
     if(BLDS[i].key===state.editGroup){BLDS[i].x+=wdx;BLDS[i].y+=wdy;if(window.__placeAllBlds)window.__placeAllBlds();}
   }
-}renderMap();}else{cam.cx-=dx/cam.k;cam.cy-=dy/cam.k;applyCam();}}}
- else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=svg.getBoundingClientRect();cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;applyCam();}});
+}renderMap();}else{cam.cx-=dx/cam.k;cam.cy-=dy/cam.k;moviendo(true);camPinta();}}}
+ else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=svg.getBoundingClientRect();cam.k=clampK(pinch.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);cam.cx=pinch.w.x-(mx-r.left-vw()/2)/cam.k;cam.cy=pinch.w.y-(my-r.top-vh()/2)/cam.k;moviendo(true);camPinta();}});
 function endPtr(e,cancel){
   if(ptrs.size===1&&down&&!down.moved&&down.id&&!cancel){
     handleNodeTap(down.id);
@@ -107,7 +128,7 @@ function endPtr(e,cancel){
   }else if(ptrs.size===1&&down&&!down.moved&&!down.id&&state.open&&!cancel){
     setOpen(false);
   }
-  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){if(dragNodes)saveLayout();down=null;dragNodes=null;}
+  ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){if(dragNodes)saveLayout();down=null;dragNodes=null;moviendo(false);applyCam();}
 }
 svg.addEventListener('pointerup',e=>endPtr(e,false));svg.addEventListener('pointercancel',e=>endPtr(e,true));
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});

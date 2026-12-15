@@ -120,14 +120,26 @@ function toggleSector(key,on){
     const b=document.createElement('button');b.type='button';b.className='zpill'+(/^rem/.test(key)||key==='t2'?' rem':key==='carga'?' cargo':'');b.textContent=SECTOR_NAMES[key];b.onclick=()=>gotoSector(key);
     pills.append(b);els[key]=b;
   }
+  /* v75: los rectángulos de zona y el tamaño de cada etiqueta se calculaban en cada cuadro
+     (10 recorridos de las 137 posiciones y 10 lecturas de ancho, que fuerzan recálculo). */
+  let _zrCache=null,_zrVer=-1,_zrGeo=null;
+  window.__zrVer=0;
+  const zrectCache=key=>{
+    if(_zrCache===null||_zrVer!==window.__zrVer||_zrGeo!==!!window.__geoOn){_zrCache={};_zrVer=window.__zrVer;_zrGeo=!!window.__geoOn;}
+    if(!(key in _zrCache))_zrCache[key]=zrect(key)||null;
+    return _zrCache[key];
+  };
+  const medida=el=>{if(!el.__w)el.__w=el.offsetWidth;if(!el.__h)el.__h=el.offsetHeight||30;return el;};
+  window.__pillsRemide=()=>{for(const k in els){els[k].__w=0;els[k].__h=0;}};
+  addEventListener('resize',window.__pillsRemide);
   window.__updatePills=function(){
     const show=cam.k<.3&&!state.edit&&!(window.__lay&&window.__lay.pills===false);pills.style.display=show?'block':'none';if(!show)return;
     const placed=[];
     for(const key in els){
-      const z=zrect(key),el=els[key];
-      if(!z){el.style.display='none';continue;}
-      el.style.display='block';
-      const w=el.offsetWidth,h=el.offsetHeight||30;
+      const z=zrectCache(key),el=els[key];
+      if(!z){if(el.style.display!=='none')el.style.display='none';continue;}
+      if(el.style.display!=='block')el.style.display='block';
+      medida(el);const w=el.__w,h=el.__h;
       let x=(z.x+z.w/2-cam.cx)*cam.k+vw()/2-w/2,y=(z.y+z.h/2-cam.cy)*cam.k+vh()/2-h/2;
       x=Math.max(6,Math.min(vw()-w-34,x));let guard=0;
       while(guard++<12&&placed.some(r=>x<r.x+r.w+4&&x+w+4>r.x&&y<r.y+r.h+4&&y+h+4>r.y))y+=h+4;

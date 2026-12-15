@@ -102,7 +102,7 @@ try{
     }
   }
 }catch(e){}
-const saveLayout=()=>{if(window.__geoOn)return{};try{
+const saveLayout=()=>{if(window.__zrVer!=null)window.__zrVer++;if(window.__geoOn)return{};try{
   const base=baseLayout(),nodesOut={};
   for(const id in L)if(Math.round(L[id].x)!==base[id].x||Math.round(L[id].y)!==base[id].y)nodesOut[id]={x:Math.round(L[id].x),y:Math.round(L[id].y)};
   const zonesOut={};

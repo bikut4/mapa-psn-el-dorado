@@ -1,6 +1,7 @@
 </head>
 <body>
 
+<div id="tileWrap"><div id="tileLayer"></div></div>
 <svg id="map" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <symbol id="pl" viewBox="0 0 24 24">
@@ -52,7 +53,7 @@
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284c7"/>
     </marker>
   </defs>
-  <g id="geo" style="display:none"><g id="g-tiles"></g><g id="g-apron"></g><g id="g-apsel"></g><g id="g-bld"></g><g id="g-rw"></g><g id="g-twy"></g><g id="g-spot"></g><g id="g-twyedit"></g></g>
+  <g id="geo" style="display:none"><g id="g-apron"></g><g id="g-apsel"></g><g id="g-bld"></g><g id="g-rw"></g><g id="g-twy"></g><g id="g-spot"></g><g id="g-twyedit"></g></g>
   <g id="zones"></g>
   <g id="g-ocu"></g>
   <g id="lines"></g>
@@ -450,6 +451,7 @@
       <label class="lp-chk"><input type="checkbox" data-lay="lbl"> Números de posición</label>
       <label class="lp-chk"><input type="checkbox" data-lay="lines"> Líneas de restricción</label>
       <label class="lp-chk"><input type="checkbox" data-lay="pills"> Nombres de sector (vista general)</label>
+      <label class="lp-chk"><input type="checkbox" data-lay="fluido"> Movimiento fluido (oculta los rótulos mientras arrastras)</label>
       <div class="lp-t">Controles en pantalla</div>
       <small class="lp-note">Elige qué botones quieres ver. El botón redondo ◉ los oculta todos de golpe para despejar el mapa.</small>
       <div id="hudList"></div>

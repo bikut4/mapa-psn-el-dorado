@@ -1278,3 +1278,22 @@ body.hud-off .modo-row{display:none}
   .lin-row button{font-size:calc(.86rem * var(--lin-fs,1))}
   .lin-mov{font-size:calc(.78rem * var(--lin-fs,1))}
 }
+
+/* ===== v75: fluidez del movimiento ===== */
+/* El fondo satelital vive fuera del SVG: así el navegador lo desliza con la tarjeta
+   gráfica en vez de volver a escalar 35 imágenes en cada cuadro. */
+#tileWrap{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;display:none;contain:strict}
+body.geo-mode.has-bg-on #tileWrap{display:block}
+#tileLayer{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+#tileLayer img{position:absolute;display:block;max-width:none;-webkit-user-drag:none;user-select:none}
+#map{z-index:1}
+body.geo-mode.has-bg-on #map{background:transparent}
+body.geo-mode.has-bg-on #tileWrap{background:#eef2f6}
+body.dark-mode.geo-mode.has-bg-on #tileWrap{background:#0b1120}
+/* Mientras el mapa se mueve se sueltan los adornos caros: los textos son un tercio
+   del costo de dibujar el mapa real. */
+body.moviendo .twy-name,body.moviendo .rw-num,body.moviendo .rw-name,
+body.moviendo .estlb,body.moviendo .spot-t,body.moviendo .tow-lbl,
+body.moviendo .ocu-lb,body.moviendo .lin-lb{display:none!important}
+body.moviendo .pos .ring,body.moviendo .ocu-ring{display:none!important}
+body.fluido.moviendo .pos text{display:none!important}
