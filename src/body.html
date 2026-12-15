@@ -67,7 +67,8 @@
 <div class="hud">
   <div class="modo-row" id="modoRow">
     <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
-    <button data-m="ocu" title="Ocupación" aria-label="Ocupación">🛩<span class="mlbl"> Ocupación</span></button>
+    <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
+    <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -81,6 +82,7 @@
   </div>
   <div class="quick-row" id="quickRow">
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
+    <button class="icon-btn pill" id="openLin" title="Línea del tiempo de la ocupación"><span>⏱</span><span class="plbl">Línea del tiempo</span></button>
     <button class="icon-btn pill" id="openPsn" title="Lista de posiciones y lo que restringe cada una"><span>📋</span><span class="plbl">Lista de PSN</span></button>
     <button class="icon-btn pill" id="toggleFilters" aria-label="Filtros" title="Filtrar por aerolínea, sector, tipo o avión">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
@@ -302,18 +304,6 @@
       <small class="lp-note" id="anNota"></small>
     </details>
     <div class="ocu-sum" id="ocuSum"></div>
-    <details class="ocu-sec" open><summary>⏱ Línea del tiempo</summary>
-      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
-      <div class="ocu-stamp" id="linResumen"></div>
-      <div id="linUso"></div>
-      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
-    </details>
-    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
-      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
-      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
-      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
-      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
-    </details>
     <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
       <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
       <div id="ocuList"></div>
@@ -358,6 +348,26 @@
     </details>
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
+  </div>
+</div>
+
+<!-- v72: pestaña propia de la línea del tiempo -->
+<div class="layers-panel lin-panel" id="linPanel" role="dialog" aria-label="Línea del tiempo de la ocupación">
+  <div class="lp-head"><b>⏱ Línea del tiempo</b><button class="lp-x" id="linPanelClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <small class="lp-note">Recorre la ocupación paso a paso y mira el avance en el mapa: en azul las posiciones ocupadas, en rojo las que quedan cerradas por restricción.</small>
+    <details class="ocu-sec" open><summary>Resumen y uso de posiciones</summary>
+      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
+      <div class="ocu-stamp" id="linResumen"></div>
+      <div id="linUso"></div>
+      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
+    </details>
+    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
+      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
+      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
+      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
+      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
+    </details>
   </div>
   <div class="lin-slot" id="linSlot"></div>
 </div>

@@ -83,12 +83,25 @@ addEventListener('pointerdown',e=>{
   if(el&&(el===e.target||el.contains(e.target)))return;
   hidePop();
 },true);
+/* v72: panel propio de la línea del tiempo */
+function openLinPanel(open){
+  const p=$('linPanel');if(!p)return;
+  if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();}
+  p.classList.toggle('open',open);
+  if(open&&typeof LIN!=='undefined'&&!LIN.on)linAbrir(true,true);
+  linDock();
+  if(open&&LIN_PC()){
+    setTimeout(()=>{
+      const ids=LIN.on?[...linEn(LIN.i).keys()].filter(id=>L[id]):[];
+      if(ids.length)goTo(camBox(boxOf(ids),90),420);else fitAll();
+    },60);
+  }
+}
 function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();renderOcu();render();}
   p.classList.toggle('open',open);syncDock();
-  if(open&&!LIN.on)linAbrir(true,true);
-  else linDock();
+  linDock();
   if(LIN_PC()){
     setTimeout(()=>{
       const ids=LIN.on?[...linEn(LIN.i).keys()].filter(id=>L[id]):state.selected.filter(id=>L[id]);
@@ -97,6 +110,8 @@ function openOcuPanel(open){
   }
 }
 $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'));
+$('openLin').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
+$('linPanelClose').onclick=()=>openLinPanel(false);
 $('ocuClose').onclick=()=>openOcuPanel(false);
 $('ocuRef').onclick=async()=>{
   const b=$('ocuRef');b.disabled=true;b.textContent='Buscando…';

@@ -1063,10 +1063,14 @@ body.dens-comoda .sec-sel{height:46px;font-size:.92rem}
 body.dens-comoda .modo-row button{padding:12px 8px;font-size:.9rem}
 body.dens-comoda .lp-body{padding:12px 14px}
 body.dens-comoda .ocu-sec>summary{padding:11px 12px;font-size:.86rem}
-/* teléfono vertical: las sugerencias solo cuando se busca */
+/* v72: tres pestañas: que quepan sin cortarse */
+.modo-row{flex-wrap:wrap}
+.modo-row button{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.modo-row button .mlbl{font-size:.78rem}}
+/* v72: las búsquedas sugeridas solo cuando se usa el buscador */
+.sug-strip{display:none!important}
+body.buscando .sug-strip{display:flex!important}
 @media (max-width:620px) and (orientation:portrait){
-  .sug-strip{display:none!important}
-  body.buscando .sug-strip{display:flex!important}
   .hud{gap:6px;padding-left:10px;padding-right:10px}
   .legend-strip{flex-wrap:nowrap}
   .layers-panel{top:118px;max-height:calc(var(--panel-vh,72) * 1vh)}

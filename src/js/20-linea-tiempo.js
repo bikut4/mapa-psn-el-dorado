@@ -401,9 +401,9 @@ function aplicaTam(){
 }
 function guardaTam(){try{localStorage.setItem(TAMK,JSON.stringify(TAM));}catch(e){}aplicaTam();}
 function linDock(){
-  const b=$('linBar'),slot=$('linSlot'),abierto=$('ocuPanel').classList.contains('open');
+  const b=$('linBar'),slot=$('linSlot'),abierto=$('linPanel')&&$('linPanel').classList.contains('open');
   if(!b||!slot)return;
-  document.body.classList.toggle('ocu-pc',abierto&&LIN_PC());
+  document.body.classList.toggle('ocu-pc',(abierto||$('ocuPanel').classList.contains('open'))&&LIN_PC());
   if(LIN_PC()){if(b.parentElement!==document.body)document.body.append(b);linBarPos();return;}
   const dentro=b.parentElement===slot;
   if(LIN.on&&abierto&&!dentro)slot.append(b);
@@ -416,7 +416,7 @@ function linBarPos(){
   const slot=$('linSlot');
   if(b.parentElement===slot){
     const fab=$('showDockBtn');
-    const pr=$('ocuPanel').getBoundingClientRect();
+    const pr=(slot.closest('.layers-panel')||$('ocuPanel')).getBoundingClientRect();
     let extra=Math.max(0,Math.round(pr.bottom-innerHeight));
     if(fab&&!fab.classList.contains('hidden'))extra+=fab.offsetHeight+6;
     slot.style.paddingBottom='calc(8px + env(safe-area-inset-bottom) + '+extra+'px)';

@@ -240,13 +240,15 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
   restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','__pop']},
-  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']}
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']},
+  /* v72: pestaña dedicada a la línea del tiempo */
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 function applyHud(){
@@ -254,6 +256,7 @@ function applyHud(){
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
   document.body.classList.toggle('modo-ocu',MODO==='ocu');
   document.body.classList.toggle('modo-restr',MODO==='restr');
+  document.body.classList.toggle('modo-linea',MODO==='linea');
   for(const [id] of HUD_ITEMS){
     const on=HUDV[id]!==false&&perm.includes(id);
     if(id==='__pop'){if(!on)hidePop();continue;}
@@ -280,15 +283,27 @@ function setModo(m,manual){
   MODO=m;try{localStorage.setItem('psn_v48_modo',m);}catch(e){}
   if(m==='restr'){
     if(typeof openOcuPanel==='function')openOcuPanel(false);
+    if(typeof openLinPanel==='function')openLinPanel(false);
+    if(typeof LIN!=='undefined'&&LIN.on&&typeof linAbrir==='function')linAbrir(false);
     occDrawer.classList.remove('open');toggleOcc.classList.remove('active');
   }else{
     if(typeof openRules==='function')openRules(false);
     if(typeof openPsnPanel==='function')openPsnPanel(false);
     if(typeof closeFE==='function'&&window.__edActive&&window.__edActive())closeFE();
+    if(m==='ocu'){
+      if(typeof openLinPanel==='function')openLinPanel(false);
+      if(typeof LIN!=='undefined'&&LIN.on&&typeof linAbrir==='function')linAbrir(false);
+    }else{
+      if(typeof openOcuPanel==='function')openOcuPanel(false);
+      occDrawer.classList.remove('open');toggleOcc.classList.remove('active');
+    }
   }
   applyHud();
   if(manual&&m==='ocu'&&typeof openOcuPanel==='function')openOcuPanel(true);
-  if(manual)toast(m==='ocu'?'Pestaña de ocupación: datos reales y escenarios de máxima ocupación.':'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
+  if(manual&&m==='linea'&&typeof openLinPanel==='function')openLinPanel(true);
+  if(manual)toast(m==='ocu'?'Pestaña de análisis: ocupación con datos reales, asignación y escenarios.'
+    :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
+    :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
 document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>setModo(b.dataset.m,true));
 applyHud();renderHudList();

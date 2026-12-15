@@ -1073,10 +1073,14 @@ body.dens-comoda .sec-sel{height:46px;font-size:.92rem}
 body.dens-comoda .modo-row button{padding:12px 8px;font-size:.9rem}
 body.dens-comoda .lp-body{padding:12px 14px}
 body.dens-comoda .ocu-sec>summary{padding:11px 12px;font-size:.86rem}
-/* teléfono vertical: las sugerencias solo cuando se busca */
+/* v72: tres pestañas: que quepan sin cortarse */
+.modo-row{flex-wrap:wrap}
+.modo-row button{min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){.modo-row button .mlbl{font-size:.78rem}}
+/* v72: las búsquedas sugeridas solo cuando se usa el buscador */
+.sug-strip{display:none!important}
+body.buscando .sug-strip{display:flex!important}
 @media (max-width:620px) and (orientation:portrait){
-  .sug-strip{display:none!important}
-  body.buscando .sug-strip{display:flex!important}
   .hud{gap:6px;padding-left:10px;padding-right:10px}
   .legend-strip{flex-wrap:nowrap}
   .layers-panel{top:118px;max-height:calc(var(--panel-vh,72) * 1vh)}
@@ -1347,7 +1351,8 @@ body.hud-off .modo-row{display:none}
 <div class="hud">
   <div class="modo-row" id="modoRow">
     <button data-m="restr" class="on" title="Restricciones" aria-label="Restricciones">⚠<span class="mlbl"> Restricciones</span></button>
-    <button data-m="ocu" title="Ocupación" aria-label="Ocupación">🛩<span class="mlbl"> Ocupación</span></button>
+    <button data-m="ocu" title="Análisis de ocupación" aria-label="Análisis de ocupación">🛩<span class="mlbl"> Ocupación</span></button>
+    <button data-m="linea" title="Línea del tiempo de la ocupación" aria-label="Línea del tiempo">⏱<span class="mlbl"> Línea</span></button>
   </div>
   <div class="search-row">
     <div class="search-wrap" id="searchWrap">
@@ -1361,6 +1366,7 @@ body.hud-off .modo-row{display:none}
   </div>
   <div class="quick-row" id="quickRow">
     <button class="icon-btn pill" id="openOcu" title="Ocupación estimada con datos públicos"><span>🛩</span><span class="plbl">Ocupación</span></button>
+    <button class="icon-btn pill" id="openLin" title="Línea del tiempo de la ocupación"><span>⏱</span><span class="plbl">Línea del tiempo</span></button>
     <button class="icon-btn pill" id="openPsn" title="Lista de posiciones y lo que restringe cada una"><span>📋</span><span class="plbl">Lista de PSN</span></button>
     <button class="icon-btn pill" id="toggleFilters" aria-label="Filtros" title="Filtrar por aerolínea, sector, tipo o avión">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg>
@@ -1582,18 +1588,6 @@ body.hud-off .modo-row{display:none}
       <small class="lp-note" id="anNota"></small>
     </details>
     <div class="ocu-sum" id="ocuSum"></div>
-    <details class="ocu-sec" open><summary>⏱ Línea del tiempo</summary>
-      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
-      <div class="ocu-stamp" id="linResumen"></div>
-      <div id="linUso"></div>
-      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
-    </details>
-    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
-      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
-      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
-      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
-      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
-    </details>
     <details class="ocu-sec" open><summary>Aeronaves sobre una posición</summary>
       <div class="lp-actions ocu-act"><button id="ocuAll"></button></div>
       <div id="ocuList"></div>
@@ -1638,6 +1632,26 @@ body.hud-off .modo-row{display:none}
     </details>
     <div class="lp-actions"><button id="ocuRef">↻ Buscar datos más recientes</button></div>
     <small class="lp-note" id="ocuSrc"></small>
+  </div>
+</div>
+
+<!-- v72: pestaña propia de la línea del tiempo -->
+<div class="layers-panel lin-panel" id="linPanel" role="dialog" aria-label="Línea del tiempo de la ocupación">
+  <div class="lp-head"><b>⏱ Línea del tiempo</b><button class="lp-x" id="linPanelClose" aria-label="Cerrar">✕</button></div>
+  <div class="lp-body">
+    <small class="lp-note">Recorre la ocupación paso a paso y mira el avance en el mapa: en azul las posiciones ocupadas, en rojo las que quedan cerradas por restricción.</small>
+    <details class="ocu-sec" open><summary>Resumen y uso de posiciones</summary>
+      <div class="lp-actions ocu-act"><button id="linOpen">⏱ Abrir línea del tiempo</button></div>
+      <div class="ocu-stamp" id="linResumen"></div>
+      <div id="linUso"></div>
+      <small class="lp-note">Dos líneas del tiempo: <b>Medido</b> (últimas 18 h, nivel real de ADS-B) y <b>Operación del día</b> (banco de pruebas con las 446 salidas del día y sus rotaciones, 00:00 a 24:00). Recorre de 15 en 15 min. El mapa resalta las ocupadas y, en rojo, las cerradas por restricción. Las aeronaves en tierra son las que midió el ADS-B; el reparto entre posiciones usa los criterios de la asignación sugerida.</small>
+    </details>
+    <details class="ocu-sec" id="tamBox"><summary>📐 Tamaños</summary>
+      <label class="tam-row"><span>Alto de la curva</span><input type="range" id="tamCurva" min="20" max="90" step="2"><b id="tamCurvaV"></b></label>
+      <label class="tam-row"><span>Letra de la línea</span><input type="range" id="tamLetra" min="80" max="140" step="5"><b id="tamLetraV"></b></label>
+      <div class="lp-actions ocu-act"><button id="tamReset">Tamaños de fábrica</button></div>
+      <small class="lp-note">El ancho y el alto de los menús, la letra y la transparencia se ajustan en <b>Capas → Apariencia y tamaños</b>.</small>
+    </details>
   </div>
   <div class="lin-slot" id="linSlot"></div>
 </div>
@@ -4595,13 +4609,15 @@ document.querySelectorAll('[data-lay]').forEach(c=>c.onchange=()=>{LAY[c.dataset
 const hudTop=()=>{const lsc=matchMedia('(orientation:landscape) and (min-width:560px)').matches;if(lsc||document.body.classList.contains('hud-off'))return 'max(10px,env(safe-area-inset-top))';return((document.querySelector('.hud')||{offsetHeight:120}).offsetHeight+8)+'px';};
 const MODOS={
   restr:{ver:['searchWrap','openHelp','__sec','__leg','openPsn','toggleFilters','openRules','toggleGeo','openLayers','__pop']},
-  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']}
+  ocu:{ver:['searchWrap','openHelp','__sec','__leg','openOcu','toggleOcc','toggleFilters','toggleGeo','openLayers','__pop']},
+  /* v72: pestaña dedicada a la línea del tiempo */
+  linea:{ver:['searchWrap','openHelp','__sec','__leg','openLin','toggleGeo','openLayers']}
 };
 let MODO='restr';
 try{MODO=localStorage.getItem('psn_v48_modo')||'restr';}catch(e){}
 if(!MODOS[MODO])MODO='restr';
 const HUDK='psn_v41_hud';
-const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
+const HUD_ITEMS=[['__pop','Tarjeta al elegir una PSN (computador)'],['searchWrap','Buscador'],['openOcu','Ocupación'],['openLin','Línea del tiempo'],['openPsn','Lista de PSN'],['toggleFilters','Filtros'],['toggleOcc','Máx. ocupación'],['toggleGeo','Mapa real / Esquema'],['openLayers','Capas'],['openRules','Editar restricciones'],['openHelp','Ayuda (?)'],['__sec','Lista de sectores'],['__leg','Leyenda de colores']];
 let HUDV={};
 try{HUDV=JSON.parse(localStorage.getItem(HUDK)||'{}');}catch(e){}
 function applyHud(){
@@ -4609,6 +4625,7 @@ function applyHud(){
   document.querySelectorAll('#modoRow button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODO));
   document.body.classList.toggle('modo-ocu',MODO==='ocu');
   document.body.classList.toggle('modo-restr',MODO==='restr');
+  document.body.classList.toggle('modo-linea',MODO==='linea');
   for(const [id] of HUD_ITEMS){
     const on=HUDV[id]!==false&&perm.includes(id);
     if(id==='__pop'){if(!on)hidePop();continue;}
@@ -4635,15 +4652,27 @@ function setModo(m,manual){
   MODO=m;try{localStorage.setItem('psn_v48_modo',m);}catch(e){}
   if(m==='restr'){
     if(typeof openOcuPanel==='function')openOcuPanel(false);
+    if(typeof openLinPanel==='function')openLinPanel(false);
+    if(typeof LIN!=='undefined'&&LIN.on&&typeof linAbrir==='function')linAbrir(false);
     occDrawer.classList.remove('open');toggleOcc.classList.remove('active');
   }else{
     if(typeof openRules==='function')openRules(false);
     if(typeof openPsnPanel==='function')openPsnPanel(false);
     if(typeof closeFE==='function'&&window.__edActive&&window.__edActive())closeFE();
+    if(m==='ocu'){
+      if(typeof openLinPanel==='function')openLinPanel(false);
+      if(typeof LIN!=='undefined'&&LIN.on&&typeof linAbrir==='function')linAbrir(false);
+    }else{
+      if(typeof openOcuPanel==='function')openOcuPanel(false);
+      occDrawer.classList.remove('open');toggleOcc.classList.remove('active');
+    }
   }
   applyHud();
   if(manual&&m==='ocu'&&typeof openOcuPanel==='function')openOcuPanel(true);
-  if(manual)toast(m==='ocu'?'Pestaña de ocupación: datos reales y escenarios de máxima ocupación.':'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
+  if(manual&&m==='linea'&&typeof openLinPanel==='function')openLinPanel(true);
+  if(manual)toast(m==='ocu'?'Pestaña de análisis: ocupación con datos reales, asignación y escenarios.'
+    :m==='linea'?'Pestaña de la línea del tiempo: recorre el día y mira avanzar la ocupación en el mapa.'
+    :'Pestaña de restricciones: elige posiciones en el mapa y mira qué bloquean.');
 }
 document.querySelectorAll('#modoRow button').forEach(b=>b.onclick=()=>setModo(b.dataset.m,true));
 applyHud();renderHudList();
@@ -6376,12 +6405,25 @@ addEventListener('pointerdown',e=>{
   if(el&&(el===e.target||el.contains(e.target)))return;
   hidePop();
 },true);
+/* v72: panel propio de la línea del tiempo */
+function openLinPanel(open){
+  const p=$('linPanel');if(!p)return;
+  if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();}
+  p.classList.toggle('open',open);
+  if(open&&typeof LIN!=='undefined'&&!LIN.on)linAbrir(true,true);
+  linDock();
+  if(open&&LIN_PC()){
+    setTimeout(()=>{
+      const ids=LIN.on?[...linEn(LIN.i).keys()].filter(id=>L[id]):[];
+      if(ids.length)goTo(camBox(boxOf(ids),90),420);else fitAll();
+    },60);
+  }
+}
 function openOcuPanel(open){
   const p=$('ocuPanel');
   if(open){p.style.top=hudTop();LAY.ocu=true;applyLayers();renderOcu();render();}
   p.classList.toggle('open',open);syncDock();
-  if(open&&!LIN.on)linAbrir(true,true);
-  else linDock();
+  linDock();
   if(LIN_PC()){
     setTimeout(()=>{
       const ids=LIN.on?[...linEn(LIN.i).keys()].filter(id=>L[id]):state.selected.filter(id=>L[id]);
@@ -6390,6 +6432,8 @@ function openOcuPanel(open){
   }
 }
 $('openOcu').onclick=()=>openOcuPanel(!$('ocuPanel').classList.contains('open'));
+$('openLin').onclick=()=>openLinPanel(!$('linPanel').classList.contains('open'));
+$('linPanelClose').onclick=()=>openLinPanel(false);
 $('ocuClose').onclick=()=>openOcuPanel(false);
 $('ocuRef').onclick=async()=>{
   const b=$('ocuRef');b.disabled=true;b.textContent='Buscando…';
@@ -6811,9 +6855,9 @@ function aplicaTam(){
 }
 function guardaTam(){try{localStorage.setItem(TAMK,JSON.stringify(TAM));}catch(e){}aplicaTam();}
 function linDock(){
-  const b=$('linBar'),slot=$('linSlot'),abierto=$('ocuPanel').classList.contains('open');
+  const b=$('linBar'),slot=$('linSlot'),abierto=$('linPanel')&&$('linPanel').classList.contains('open');
   if(!b||!slot)return;
-  document.body.classList.toggle('ocu-pc',abierto&&LIN_PC());
+  document.body.classList.toggle('ocu-pc',(abierto||$('ocuPanel').classList.contains('open'))&&LIN_PC());
   if(LIN_PC()){if(b.parentElement!==document.body)document.body.append(b);linBarPos();return;}
   const dentro=b.parentElement===slot;
   if(LIN.on&&abierto&&!dentro)slot.append(b);
@@ -6826,7 +6870,7 @@ function linBarPos(){
   const slot=$('linSlot');
   if(b.parentElement===slot){
     const fab=$('showDockBtn');
-    const pr=$('ocuPanel').getBoundingClientRect();
+    const pr=(slot.closest('.layers-panel')||$('ocuPanel')).getBoundingClientRect();
     let extra=Math.max(0,Math.round(pr.bottom-innerHeight));
     if(fab&&!fab.classList.contains('hidden'))extra+=fab.offsetHeight+6;
     slot.style.paddingBottom='calc(8px + env(safe-area-inset-bottom) + '+extra+'px)';

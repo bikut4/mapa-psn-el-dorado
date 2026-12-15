@@ -1,5 +1,14 @@
 # Historial
 
+## v72
+- Tres pestañas: «⚠ Restricciones», «🛩 Ocupación» (todo el análisis: aeronaves sobre posición,
+  asignación sugerida, banco de salidas, aterrizajes, rodaje, ocupación por hora y puertas) y
+  «⏱ Línea del tiempo», que queda sola con su propio menú para ver avanzar la ocupación en el mapa.
+- Al entrar a la pestaña de la línea del tiempo se abre sola; al salir a Restricciones o a Ocupación
+  se apaga y el mapa vuelve a lo de siempre.
+- Las búsquedas sugeridas salen de la barra: ahora solo aparecen al tocar el buscador, en cualquier
+  dispositivo.
+
 ## v71
 - Cada posición se dibuja con la mayor categoría que admite (antes se dibujaban todas como C), así
   el tamaño del icono dice de entrada hasta qué avión le cabe.

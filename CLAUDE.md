@@ -66,7 +66,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `07-hoja.js` | Hoja inferior (dock): pestañas Restricciones / Mi avión / Datos, modo oscuro |
 | `08-buscador.js` | Buscador, sugerencias, filtros por zona y categoría (`FZONES`), tablas de aerolíneas (`BOG_AIRLINES`) |
 | `09-sectores.js` | Selector de sectores con varios a la vez (`setSectores`, `SECTOR_PSN`), aviso inicial y guía |
-| `10-mapa-real.js` | Mapa real: proyección (`GEO`), capas, teselas satélite, calles de rodaje, visibilidad de controles del HUD |
+| `10-mapa-real.js` | Mapa real: proyección (`GEO`), capas, teselas satélite, calles de rodaje, visibilidad de controles del HUD y las **tres pestañas** (`MODOS`, `setModo`: restr / ocu / linea) |
 | `11-editor-reglas.js` | Editor de restricciones: listas, formulario, guardar reglas |
 | `12-editor-posiciones.js` | Editor de posiciones: mover, rotar, tamaño del avión (`mvSizeAplica`), `POS` |
 | `13-sugeridas.js` | Posiciones sugeridas por prioridad (`PREFU`, `prefUsuario`, `psnSugerida`) y descarga de la versión editada |
@@ -75,7 +75,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `16-ocupacion.js` | Ocupación estimada con datos públicos: `OCU`, pintado en el mapa, histórico `HIST`, análisis `AN` |
 | `17-asignacion.js` | Criterios de asignación: `asignar`, `costoPsn`, muelles por aerolínea, anticipación 40/90 min |
 | `18-salidas.js` | Ejemplo de banco de salidas (`SAL`), cruce de salas, puertas de T2 |
-| `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador |
+| `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador; apertura de los paneles de Ocupación (`openOcuPanel`) y de la Línea del tiempo (`openLinPanel`) |
 | `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
 | `21-init.js` | Encuadre inicial |
 
