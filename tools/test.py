@@ -34,9 +34,17 @@ with sync_playwright() as p:
         sem=pg.evaluate("LIN.stays.length"); semp=pg.evaluate("LIN.n")
         pg.evaluate("document.getElementById('openLayers').click()");pg.wait_for_timeout(400)
         capas=pg.is_visible('#layersPanel')
-        ok=(n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas and not errs)
-        print(('OK  ' if ok else 'FALLA')+'  %-11s nodos=%d afecta=%d ocupación=%s medido=%d operación=%d/%d semana=%d/%d capas=%s %s'%(
-              nombre,n,afecta,ocup,lin,oper,pasos,sem,semp,capas,('errores:'+str(errs[:2]) if errs else '')))
+        pg.evaluate("document.getElementById('openLayers').click()")
+        pg.evaluate("document.getElementById('modoRow').querySelector('[data-m=ocu]').click()");pg.wait_for_timeout(500)
+        pg.evaluate("document.getElementById('perBox').open=true;document.getElementById('perBox').dispatchEvent(new Event('toggle'))")
+        pg.wait_for_timeout(3000)
+        per=pg.evaluate("PERD?PERD.stays.length:0"); perp=pg.evaluate("PERD?PERD.n:0")
+        perc=pg.evaluate("document.querySelectorAll('#perConc .an-c').length")
+        permx=pg.evaluate("PERD?Math.max(...PERD.niv):0"); permn=pg.evaluate("PERD?Math.min(...PERD.niv):0")
+        ok=(n>130 and afecta>0 and ocup and lin>0 and oper>300 and pasos==96 and sem>2000 and semp==336 and capas
+            and per>2000 and perp==336 and perc>=5 and permn>10 and permx<=137 and not errs)
+        print(('OK  ' if ok else 'FALLA')+'  %-11s nodos=%d afecta=%d ocup=%s medido=%d día=%d/%d semana=%d/%d periodo=%d/%d (%d-%d, %d conclusiones) capas=%s %s'%(
+              nombre,n,afecta,ocup,lin,oper,pasos,sem,semp,per,perp,permn,permx,perc,capas,('errores:'+str(errs[:2]) if errs else '')))
         if not ok:fallos.append(nombre)
         if '--shot' in sys.argv:pg.screenshot(path=R+'tools/_shot_'+nombre+'.png')
         c.close()

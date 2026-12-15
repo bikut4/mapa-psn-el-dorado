@@ -1307,6 +1307,29 @@ body.moviendo .estlb,body.moviendo .spot-t,body.moviendo .tow-lbl,
 body.moviendo .ocu-lb,body.moviendo .lin-lb{display:none!important}
 body.moviendo .pos .ring,body.moviendo .ocu-ring{display:none!important}
 body.fluido.moviendo .pos text{display:none!important}
+
+/* ===== v76: periodo a la medida y análisis de ocupación ===== */
+#perFuente{flex-wrap:wrap;overflow:visible}
+#perFuente button{flex:0 0 auto}
+.per-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.per-form label{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.per-form input{display:block;width:100%;margin-top:4px;border:1.5px solid #cbd5e1;border-radius:12px;padding:9px 8px;font-size:.86rem;background:#f8fafc;color:var(--navy);font-weight:700;outline:none}
+body.dark-mode .per-form input{background:#0f172a;border-color:#334155;color:#e2e8f0}
+.per-curva{margin:10px 0 4px}
+.per-sv{width:100%;height:120px;display:block;background:#f1f5f9;border-radius:12px;cursor:crosshair}
+body.dark-mode .per-sv{background:#111827}
+.pc-area{fill:#38bdf855;stroke:#0284c7;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.pc-sep{stroke:#94a3b8;stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:.6}
+.pc-lim{stroke:#f59e0b;stroke-width:1.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.pc-pico{fill:#dc2626;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.per-ejes{display:flex;justify-content:space-between;font-size:.7rem;font-weight:800;color:var(--muted);padding:2px 2px 0}
+.an-tab.per-z{grid-template-columns:1.6fr .7fr .7fr .7fr}
+.pc-dem{fill:none;stroke:#dc2626;stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.9}
+.per-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;font-weight:800;color:var(--muted);padding:4px 2px 0}
+.per-leg span{display:inline-flex;align-items:center;gap:5px}
+.per-leg span::before{content:'';width:14px;height:3px;border-radius:2px;background:#0284c7}
+.per-leg .l2::before{background:#dc2626}
+.per-leg .l3::before{background:#f59e0b}
 </style>
 </head>
 <body>
@@ -1614,6 +1637,34 @@ body.fluido.moviendo .pos text{display:none!important}
       <div class="ocu-g" id="anZonas"></div>
       <small class="lp-note" id="anNota"></small>
     </details>
+    <!-- v76: ocupación de todo el aeropuerto a lo largo del periodo que elija el usuario -->
+    <details class="an-box ocu-sec" id="perBox">
+      <summary>📈 Ocupación del aeropuerto en el periodo</summary>
+      <small class="lp-note">Toma los datos de la línea del tiempo y analiza el periodo completo: cuántas aeronaves hubo en tierra a cada hora, cuándo fue el pico, qué tamaños y qué sectores se apretaron, qué posiciones nunca se usaron y qué vuelos no encontraron puesto. Elige las fechas que quieras.</small>
+      <div class="per-form">
+        <label>Desde <input type="date" id="perIni"></label>
+        <label>Hasta <input type="date" id="perFin"></label>
+      </div>
+      <div class="ocu-stamp">De dónde salen los vuelos</div>
+      <div class="psn-chips" id="perFuente">
+        <button data-f="banco" class="on" title="Horarios públicos con rotaciones simuladas">🗓 Banco de pruebas</button>
+        <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo">📄 Archivo propio</button>
+        <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
+      </div>
+      <div class="ocu-stamp" id="perVue"></div>
+      <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perVer">⏱ Verlo en la línea del tiempo</button></div>
+      <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" hidden>
+      <div class="ocu-stamp" id="perEstado"></div>
+      <div id="perCurva" class="per-curva"></div>
+      <div id="perConc"></div>
+      <div class="an-t">Pico simultáneo por tamaño de avión</div>
+      <div class="an-tab" id="perCat"></div>
+      <div class="an-t">Ocupación por sector</div>
+      <div class="an-tab per-z" id="perZona"></div>
+      <div class="an-t">Posiciones más usadas</div>
+      <div id="perPsn"></div>
+      <small class="lp-note" id="perNota"></small>
+    </details>
     <div class="ocu-sum" id="ocuSum"></div>
     <details class="ocu-sec" id="semBox"><summary>📅 Semana completa</summary>
       <small class="lp-note">Siete días de operación armados con el banco de pruebas: cada día lleva su propio número de vuelos, los de carga entran de madrugada y de noche, y cada salida ocupa su posición desde que llega el avión que la opera. Se cruza la sala cuando el tablero la publica.</small>
@@ -1690,7 +1741,7 @@ body.fluido.moviendo .pos text{display:none!important}
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
-  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button></div>
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button><button data-s="rango" title="El periodo de fechas que elijas en Ocupación">📈<span class="slbl"> Periodo</span></button></div>
   <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
   <div class="lin-ticks" id="linTicks"></div>
@@ -1876,7 +1927,7 @@ body.fluido.moviendo .pos text{display:none!important}
 
 <script>
 const PRISTINE={lang:document.documentElement.getAttribute('lang')||'es',head:document.head.innerHTML,body:document.body.innerHTML};
-const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref'];
+const CKEYS=['psn_v29_rules','psn_v31_twy','psn_v31_blds','psn_v30_pos','psn_layout_eldorado_v27_8','psn_v68_pref','psn_v76_per','psn_v76_per_v'];
 function __touch(){try{localStorage.setItem('psn_v30_ts',String(Date.now()));}catch(e){}}
 function __snapshot(){let s='';try{for(const k of CKEYS)s+=k+'='+(localStorage.getItem(k)||'')+'\u0001';}catch(e){}return s;}
 const EMB=/*EMB*/{"ts":1797220881486,"date":"2026-12-14T04:01:21.486Z","keys":{"psn_v29_rules":"{\"rules\":[{\"source\":\"20\",\"target\":\"22\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"22\",\"target\":\"20\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"29\",\"target\":\"30\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"28\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"29\",\"target\":\"32\",\"condition\":\"E\",\"effect\":\"max E\"},{\"source\":\"32\",\"target\":\"33\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"31\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"32\",\"target\":\"34\",\"condition\":\"F1,F2\",\"effect\":\"max C\"},{\"source\":\"35\",\"target\":\"37\",\"condition\":\"E\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"36\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"39\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"37\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"38\",\"target\":\"36\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"42\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"41\",\"target\":\"40\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"42\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"43\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"45\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"45\",\"target\":\"43\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"47\",\"target\":\"48\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"50\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"48\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"49\",\"target\":\"47\",\"condition\":\"E\",\"effect\":\"max C\"},{\"source\":\"32\",\"target\":\"30\",\"condition\":\"F1,F2\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"45\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"35\",\"target\":\"33\",\"condition\":\"E\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"33\",\"condition\":\"D\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"53\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"52\",\"target\":\"51\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"56\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"55\",\"target\":\"54\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"59\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"58\",\"target\":\"57\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"79\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"78\",\"target\":\"77\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"82\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"81\",\"target\":\"80\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"47\",\"target\":\"49\",\"condition\":\"D\",\"effect\":\"max D\"},{\"source\":\"E1\",\"target\":\"E1B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1\",\"target\":\"E1A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2\",\"target\":\"E2A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3\",\"target\":\"E3A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4\",\"target\":\"E4A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5\",\"target\":\"E5B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E7\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E6\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E9\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E23\",\"target\":\"E24\",\"condition\":\"C5,C6\",\"effect\":\"no C5,C6\"},{\"source\":\"26\",\"target\":\"27\",\"condition\":\"Any\",\"effect\":\"max C\"},{\"source\":\"27\",\"target\":\"26\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"E,D\",\"effect\":\"X\"},{\"source\":\"34\",\"target\":\"35\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"39\",\"condition\":\"C5,C6\",\"effect\":\"no 31B,31N\"},{\"source\":\"37\",\"target\":\"39\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"36\",\"condition\":\"F1, F2\",\"effect\":\"X\"},{\"source\":\"F3\",\"target\":\"F2\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F4\",\"target\":\"F3\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"F9\",\"target\":\"F8\",\"condition\":\"C5 remoto\",\"effect\":\"No C5\"},{\"source\":\"F2\",\"target\":\"F1\",\"condition\":\"C5,C6 remoto\",\"effect\":\"No C5, C6\"},{\"source\":\"E15A\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15A\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15B\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15C\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15D\",\"target\":\"E16\",\"condition\":\"Any\",\"effect\":\"MAX C\"},{\"source\":\"27\",\"target\":\"28\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"27\",\"target\":\"30\",\"condition\":\"D,E\",\"effect\":\"X\"},{\"source\":\"30\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"28\",\"target\":\"29\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"33\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"31\",\"target\":\"32\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"39\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"37\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"36\",\"target\":\"38\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"42\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"40\",\"target\":\"41\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"50\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"48\",\"target\":\"49\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"53\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"51\",\"target\":\"52\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"56\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"54\",\"target\":\"55\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"59\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"57\",\"target\":\"58\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"79\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"77\",\"target\":\"78\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"82\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"80\",\"target\":\"81\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1B\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E1A\",\"target\":\"E1\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2B\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E2A\",\"target\":\"E2\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3B\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E3A\",\"target\":\"E3\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4B\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E4A\",\"target\":\"E4\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5A\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E5B\",\"target\":\"E5\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E7\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E8\",\"target\":\"E6\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E9\",\"target\":\"E8\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"35\",\"target\":\"34\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15A\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E16\",\"target\":\"E15B\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15C\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"E15\",\"target\":\"E15D\",\"condition\":\"Any\",\"effect\":\"X\"},{\"source\":\"G2\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:Salida únicamente hacia la derecha pasando por G6 o hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 cierra paso directo hacia la derecha por G6; sale hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 cierra paso hacia abajo por G4; sale hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G5\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G7\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G8\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G9\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G6\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G6\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G6 ocupa salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G4\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G4\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G4 bloquea salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G5\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G5\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G5 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G7\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G7\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G7 condiciona salida hacia abajo por G4; retiro hacia la derecha pasando por G6\"},{\"source\":\"G9\",\"target\":\"G2\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"},{\"source\":\"G9\",\"target\":\"G3\",\"condition\":\"Any\",\"effect\":\"MOVE:G9 condiciona salida hacia la derecha por G6; retiro hacia abajo pasando por G4\"}],\"pos\":{\"11\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"11\"},\"12\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"12\"},\"13\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"13\"},\"15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"15\"},\"17\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"17\"},\"19\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"19\"},\"20\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"20\"},\"22\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"22\"},\"24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"24\"},\"26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"27\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"27\"},\"28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"28\"},\"29\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"29\"},\"30\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"31\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"31\"},\"32\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"32\"},\"33\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"34\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"34\"},\"35\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"35\"},\"36\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"36\"},\"37\":{\"max\":\"F\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"F1\",\"F2\"],\"physical\":\"N/A\",\"gate\":\"37\"},\"38\":{\"max\":\"E\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"38\"},\"39\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"39\"},\"40\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"40\"},\"41\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"41\"},\"42\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"43\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"43\"},\"45\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"45\"},\"47\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"47\"},\"48\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"48\"},\"49\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"49\"},\"50\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"51\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"51\"},\"52\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"52\"},\"53\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"53\"},\"54\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"54\"},\"55\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"55\"},\"56\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"56\"},\"57\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"58\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"59\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"60\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"61\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Remote\"},\"62\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"63\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"64\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"65\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"no 7M8,7M9,321,32B,32Q,722,72W,73H\",\"gate\":\"Remote\"},\"66\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"67\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"68\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 45 m\",\"gate\":\"Remote\"},\"71\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"71\"},\"72\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"72\"},\"73\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"73\"},\"74\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"74\"},\"75\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"75\"},\"76\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"76\"},\"77\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 40 m/no B737\",\"gate\":\"Remote\"},\"78\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Remote\"},\"79\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"79\"},\"80\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"80\"},\"81\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"81\"},\"82\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"83\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"83\"},\"84\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"84\"},\"85\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"85\"},\"86\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"86\"},\"87\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"87\"},\"88\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"88\"},\"89\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"89\"},\"101\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"102\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"103\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"104\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"105\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"106\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"107\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/no B737\",\"gate\":\"Remote\"},\"F1\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F2\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F3\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F4\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F5\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max Lenght: 40 m\",\"gate\":\"Remote\"},\"F6\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F7\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F8\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m\",\"gate\":\"Remote\"},\"F9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C5\"],\"physical\":\"Max Lenght: 38 m/ no B737\",\"gate\":\"Remote\"},\"F10\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max Span: 28 m, Max Length: 30 m\",\"gate\":\"Remote\"},\"E1A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E1\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E1B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E2\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E2B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E3\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E3B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E4\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E4B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5A\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E5\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"E1\"],\"physical\":\"Max Lenght: 59 m\",\"gate\":\"Cargo\"},\"E5B\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E6\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Min Span: 61 m\",\"gate\":\"Cargo\"},\"E7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span: 61 m\",\"gate\":\"Cargo\"},\"E8\":{\"max\":\"E\",\"min\":\"D\",\"groups\":[\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E9\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E10\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E11\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E12\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E13\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E14\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Cargo\"},\"E15\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E15A\":{\"max\":\"F\",\"min\":\"E\",\"groups\":[\"E1\",\"E2\",\"E3\",\"E4\",\"F1\"],\"physical\":\"Max Span: 70 m\",\"gate\":\"Cargo\"},\"E15B\":{\"max\":\"F\",\"min\":\"F\",\"groups\":[\"F2\"],\"physical\":\"Min Span: 70 m\",\"gate\":\"Cargo\"},\"E15C\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30 m\",\"gate\":\"Cargo\"},\"E15D\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\"],\"physical\":\"Max span: 28 m, Max lenght: 30m\",\"gate\":\"Cargo\"},\"E16\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E17\":{\"max\":\"D\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E18\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E19\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E20\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E21\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E22\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E23\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E24\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E25\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E26\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E27\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\"],\"physical\":\"N/A\",\"gate\":\"Cargo\"},\"E28\":{\"max\":\"C\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\"],\"physical\":\"Max Span: 29 m, Max lenght: 40 m \",\"gate\":\"Cargo\"},\"G1\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\",\"E4\",\"F1\",\"F2\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Recinto\"},\"G2\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\"],\"physical\":\"Max Span:61 m\",\"gate\":\"Manto\"},\"G3\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G4\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G5\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G6\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G7\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G8\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"},\"G9\":{\"max\":\"E\",\"min\":\"B\",\"groups\":[\"B\",\"C1\",\"C2\",\"C3\",\"C4\",\"C5\",\"C6\",\"D1\",\"D2\",\"E1\",\"E2\",\"E3\"],\"physical\":\"Max Lenght: 74 m\",\"gate\":\"Manto\"}}}","psn_v29_prefs":"{\"geo\":true,\"bg\":\"sat\",\"op\":100,\"dx\":0,\"dy\":0,\"lay\":{\"rw\":true,\"twy\":true,\"ap\":true,\"spot\":false,\"pos\":true,\"lbl\":true,\"lines\":true,\"pills\":true}}","psn_v30_pos":"{\"geo\":{\"11\":{\"x\":6830,\"y\":4056,\"rot\":35},\"12\":{\"x\":6775,\"y\":3997,\"rot\":35},\"13\":{\"x\":6703,\"y\":3955,\"rot\":35},\"15\":{\"x\":6615,\"y\":3900,\"rot\":35},\"17\":{\"x\":6517,\"y\":3823,\"rot\":40},\"19\":{\"x\":6400,\"y\":3742,\"rot\":60},\"20\":{\"x\":6381,\"y\":3615,\"rot\":125},\"22\":{\"x\":6446,\"y\":3513,\"rot\":135},\"24\":{\"x\":6614,\"y\":3539,\"rot\":200},\"26\":{\"x\":6683,\"y\":3596,\"rot\":217},\"27\":{\"x\":6773,\"y\":3666,\"rot\":197},\"28\":{\"x\":6847,\"y\":3738,\"rot\":192},\"29\":{\"x\":6896,\"y\":3700,\"rot\":217},\"30\":{\"x\":6940,\"y\":3710,\"rot\":217},\"31\":{\"x\":6958,\"y\":3834,\"rot\":217},\"32\":{\"x\":7014,\"y\":3792,\"rot\":217},\"33\":{\"x\":7077,\"y\":3813,\"rot\":217},\"34\":{\"x\":7073,\"y\":3903,\"rot\":217},\"35\":{\"x\":7133,\"y\":3894,\"rot\":217},\"36\":{\"x\":7206,\"y\":3913,\"rot\":192},\"37\":{\"x\":7208,\"y\":3999,\"rot\":217},\"38\":{\"x\":7274,\"y\":3934,\"rot\":217},\"39\":{\"x\":7268,\"y\":4001,\"rot\":217},\"40\":{\"x\":7329,\"y\":4059,\"rot\":217},\"41\":{\"x\":7373,\"y\":4059,\"rot\":212},\"42\":{\"x\":7424,\"y\":4071,\"rot\":217},\"43\":{\"x\":7458,\"y\":4151,\"rot\":217},\"45\":{\"x\":7551,\"y\":4232,\"rot\":217},\"47\":{\"x\":7653,\"y\":4293,\"rot\":217},\"48\":{\"x\":7700,\"y\":4371,\"rot\":217},\"49\":{\"x\":7745,\"y\":4371,\"rot\":217},\"50\":{\"x\":7806,\"y\":4380,\"rot\":217},\"51\":{\"x\":7853,\"y\":4482,\"rot\":217},\"52\":{\"x\":7910,\"y\":4459,\"rot\":217},\"53\":{\"x\":7943,\"y\":4490,\"rot\":217},\"54\":{\"x\":7969,\"y\":4589,\"rot\":217},\"55\":{\"x\":8025,\"y\":4567,\"rot\":242},\"56\":{\"x\":8060,\"y\":4602,\"rot\":227},\"57\":{\"x\":8119,\"y\":4632,\"rot\":232},\"58\":{\"x\":8124,\"y\":4679,\"rot\":242},\"59\":{\"x\":8193,\"y\":4689,\"rot\":227},\"60\":{\"x\":8252,\"y\":4745,\"rot\":217},\"61\":{\"x\":8330,\"y\":4794,\"rot\":212},\"65\":{\"x\":8524,\"y\":5109,\"rot\":127},\"66\":{\"x\":8586,\"y\":5035,\"rot\":127},\"67\":{\"x\":8642,\"y\":4968,\"rot\":127},\"68\":{\"x\":8697,\"y\":4901,\"rot\":127},\"71\":{\"x\":6567,\"y\":4287,\"rot\":227},\"72\":{\"x\":6503,\"y\":4232,\"rot\":227},\"73\":{\"x\":6429,\"y\":4182,\"rot\":227},\"74\":{\"x\":6370,\"y\":4132,\"rot\":227},\"75\":{\"x\":6273,\"y\":4074,\"rot\":217},\"76\":{\"x\":6174,\"y\":4002,\"rot\":187},\"77\":{\"x\":6055,\"y\":3988,\"rot\":147},\"78\":{\"x\":6069,\"y\":4067,\"rot\":122},\"79\":{\"x\":6020,\"y\":4065,\"rot\":122},\"80\":{\"x\":5973,\"y\":4141,\"rot\":97},\"81\":{\"x\":5982,\"y\":4177,\"rot\":77},\"82\":{\"x\":5953,\"y\":4230,\"rot\":77},\"83\":{\"x\":6066,\"y\":4262,\"rot\":72},\"84\":{\"x\":6136,\"y\":4308,\"rot\":37},\"85\":{\"x\":6201,\"y\":4359,\"rot\":37},\"86\":{\"x\":6267,\"y\":4408,\"rot\":37},\"87\":{\"x\":6334,\"y\":4455,\"rot\":37},\"88\":{\"x\":6395,\"y\":4502,\"rot\":37},\"89\":{\"x\":6463,\"y\":4549,\"rot\":37},\"101\":{\"x\":6194,\"y\":4635,\"rot\":217},\"102\":{\"x\":6128,\"y\":4589,\"rot\":217},\"103\":{\"x\":6063,\"y\":4540,\"rot\":217},\"104\":{\"x\":5998,\"y\":4491,\"rot\":217},\"105\":{\"x\":5934,\"y\":4442,\"rot\":217},\"106\":{\"x\":5869,\"y\":4393,\"rot\":217},\"107\":{\"x\":5805,\"y\":4345,\"rot\":217},\"F10\":{\"x\":8818,\"y\":4951,\"rot\":307},\"F9\":{\"x\":8776,\"y\":5002,\"rot\":307},\"F8\":{\"x\":8731,\"y\":5068,\"rot\":307},\"F7\":{\"x\":8675,\"y\":5129,\"rot\":307},\"F6\":{\"x\":8633,\"y\":5192,\"rot\":307},\"F5\":{\"x\":8801,\"y\":5328,\"rot\":127},\"F4\":{\"x\":8839,\"y\":5264,\"rot\":127},\"F3\":{\"x\":8883,\"y\":5196,\"rot\":127},\"F2\":{\"x\":8934,\"y\":5135,\"rot\":127},\"F1\":{\"x\":8983,\"y\":5069,\"rot\":127},\"G1\":{\"x\":1851,\"y\":1109,\"rot\":218},\"G6\":{\"x\":1809,\"y\":831,\"rot\":123},\"G2\":{\"x\":1685,\"y\":986,\"rot\":218},\"G5\":{\"x\":1683,\"y\":740,\"rot\":123},\"G3\":{\"x\":1577,\"y\":909,\"rot\":218},\"G9\":{\"x\":1562,\"y\":663,\"rot\":123},\"G8\":{\"x\":1415,\"y\":597,\"rot\":163},\"G7\":{\"x\":1450,\"y\":747,\"rot\":218},\"G4\":{\"x\":1373,\"y\":847,\"rot\":218},\"E2B\":{\"x\":7051,\"y\":5368,\"rot\":36},\"E3\":{\"x\":7190,\"y\":5389,\"rot\":36},\"E4\":{\"x\":7316,\"y\":5488,\"rot\":36},\"E4A\":{\"x\":7244,\"y\":5519,\"rot\":36},\"E4B\":{\"x\":7319,\"y\":5569,\"rot\":36},\"E3B\":{\"x\":7178,\"y\":5458,\"rot\":36},\"E3A\":{\"x\":7099,\"y\":5408,\"rot\":36},\"E2A\":{\"x\":6977,\"y\":5298,\"rot\":36},\"E1B\":{\"x\":6887,\"y\":5240,\"rot\":36},\"E1A\":{\"x\":6813,\"y\":5179,\"rot\":36},\"E5A\":{\"x\":7370,\"y\":5598,\"rot\":36},\"E5B\":{\"x\":7453,\"y\":5660,\"rot\":36},\"E5\":{\"x\":7448,\"y\":5588,\"rot\":36},\"E7\":{\"x\":7594,\"y\":5624,\"rot\":16},\"E9\":{\"x\":7750,\"y\":5736,\"rot\":36},\"E8\":{\"x\":7719,\"y\":5699,\"rot\":36},\"E6\":{\"x\":7670,\"y\":5628,\"rot\":36},\"E10\":{\"x\":7845,\"y\":5770,\"rot\":36},\"E11\":{\"x\":7967,\"y\":5855,\"rot\":36},\"E12\":{\"x\":8082,\"y\":5950,\"rot\":36},\"E13\":{\"x\":8198,\"y\":6038,\"rot\":36},\"E14\":{\"x\":8310,\"y\":6127,\"rot\":36},\"E16\":{\"x\":8509,\"y\":6284,\"rot\":36},\"E17\":{\"x\":8592,\"y\":6364,\"rot\":36},\"E28\":{\"x\":8285,\"y\":6549,\"rot\":216},\"E27\":{\"x\":8340,\"y\":6598,\"rot\":216},\"E26\":{\"x\":8404,\"y\":6646,\"rot\":216},\"E25\":{\"x\":8511,\"y\":6688,\"rot\":216},\"E24\":{\"x\":8575,\"y\":6739,\"rot\":216},\"E22\":{\"x\":8754,\"y\":6707,\"rot\":126},\"E21\":{\"x\":8793,\"y\":6640,\"rot\":126},\"E20\":{\"x\":8849,\"y\":6578,\"rot\":126},\"E19\":{\"x\":8706,\"y\":6463,\"rot\":306},\"E18\":{\"x\":8653,\"y\":6528,\"rot\":306},\"E23\":{\"x\":8655,\"y\":6785,\"rot\":181}},\"esq\":{}}"}}/*EMB_END*/;
@@ -2230,7 +2281,7 @@ function humanPhysical(ph){
 
 const modelGroups={};
 for(const g in DATA.models)for(const m of DATA.models[g]){(modelGroups[m]=modelGroups[m]||[]);if(!modelGroups[m].includes(g))modelGroups[m].push(g);}
-const catOf=m=>modelGroups[m][0][0];
+const catOf=m=>{const g=m&&modelGroups[m];return g&&g[0]?g[0][0]:null;};  /* v76: un modelo desconocido devuelve null, no revienta */
 const NS='http://www.w3.org/2000/svg';
 function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e;}
 
@@ -6565,7 +6616,7 @@ function operMedianoche(){
   /* medianoche de Bogotá en epoch (UTC-5) */
   return Date.UTC(Y,M-1,D,5,0,0)/1000;
 }
-function operPsn(s,cat,taken,blk){
+function operPsn(s,cat,taken,blk,largo){
   const g=(s.p||'').toUpperCase();
   const cand=T2_PSN[g]?[T2_PSN[g]].concat(Object.values(T2_PSN)):(SALA_PSN[g]||[]).slice();
   for(const x of cand)if(P[x]&&!taken.has(x)&&!(blk.get(x)>0)&&
@@ -6591,6 +6642,17 @@ function operPsn(s,cat,taken,blk){
     c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
+  /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:
+     se parquea donde quepa, incluidas la plataforma de carga y la zona de mantenimiento. */
+  if(largo){
+    const c3=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
+      CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
+    if(c3.length){
+      c3.sort((x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||costoPsn(x,cat)-costoPsn(y,cat)
+        ||x.localeCompare(y,undefined,{numeric:true}));
+      return{psn:c3[0],origen:'criterio',motivo:'parqueo prolongado'};
+    }
+  }
   return{psn:null};
 }
 
@@ -6603,65 +6665,7 @@ let SEMANA=null;
 function semanaInicio(){return operMedianoche()-6*86400;}
 function semanaDatos(){
   if(SEMANA)return SEMANA;
-  if(!OPER||!OPER.salidas||!OPER.salidas.length)return null;
-  const paso=1800,porDia=48,n=7*porDia,t0=semanaInicio();
-  const rnd=linRnd(912),items=[];
-  const dias=[];
-  for(let d=0;d<7;d++){
-    const fecha=new Date((t0+d*86400)*1000);
-    const wd=(+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha)
-      ,['sun','mon','tue','wed','thu','fri','sat'].indexOf(
-        new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha).toLowerCase()));
-    const idx=(wd+6)%7;                       /* 0 = lunes */
-    const f=SEM_FACT[idx];
-    let salidas=0,carga=0;
-    for(const s of OPER.salidas){
-      if(!s.real&&f<1&&rnd()>f)continue;       /* los días flojos llevan menos vuelos */
-      const dep=operMin(s.h);if(dep==null)continue;
-      const jit=s.real?0:Math.round((rnd()-0.5)*12);
-      const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
-      const llg=operMin(s.in);
-      const base=d*porDia;   /* en pasos, no en segundos */
-      const dMin=Math.max(0,Math.min(1439,dep+jit));
-      const i1=base+Math.round(dMin/30);
-      let i0;
-      if(llg!=null&&llg<dep)i0=base+Math.max(0,Math.round((llg+10)/30));
-      else i0=Math.max(0,base-Math.round((s.z==='carga'?240:300)/30));  /* pernoctó: venía desde la noche anterior */
-      items.push({s,mod,cat,i0,i1,d:idx});
-      salidas++;if(s.z==='carga')carga++;
-      if(!s.real&&f>1&&rnd()<f-1){             /* los días cargados llevan alguno más */
-        const dep2=Math.max(0,Math.min(1439,dep+Math.round((rnd()-0.5)*40)));
-        items.push({s:Object.assign({},s,{v:s.v+'·'}),mod,cat,
-          i0:base+Math.max(0,Math.round((dep2-(s.z==='carga'?200:70))/30)),
-          i1:base+Math.round(dep2/30),d:idx});
-        salidas++;if(s.z==='carga')carga++;
-      }
-    }
-    dias.push({idx,nombre:SEM_DIAS[idx],corto:SEM_CORTO[idx],ts:t0+d*86400,salidas,carga,pico:0,horaPico:''});
-  }
-  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
-  const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
-  ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
-  const taken=new Map(),blk=new Map(),stays=[];
-  for(const [,tipo,k] of ev){
-    const it=items[k];
-    if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
-    const r=operPsn(it.s,it.cat,taken,blk);
-    if(!r.psn)continue;
-    it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
-    stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
-      nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
-      i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,
-      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
-  }
-  const niv=new Array(n).fill(0);
-  for(const st of stays)for(let i=Math.max(0,st.i0);i<st.i1&&i<n;i++)niv[i]++;
-  for(let d=0;d<7;d++){
-    let mx=0,mi=0;
-    for(let i=d*porDia;i<(d+1)*porDia;i++)if(niv[i]>mx){mx=niv[i];mi=i;}
-    dias[d].pico=mx;dias[d].horaPico=('0'+Math.floor(((mi-d*porDia)*30)/60)).slice(-2)+':'+(((mi-d*porDia)*30)%60?'30':'00');
-  }
-  SEMANA={stays,dias,n,paso,t0,niv};
+  SEMANA=periodoDatos(semanaInicio(),7);     /* v76: el mismo armador que el periodo a la medida */
   return SEMANA;
 }
 function linBuildSemana(){
@@ -6703,7 +6707,8 @@ function linBuildOper(){
     const llg=operMin(s.in);
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
-      items.push({s,mod,cat,i0:Math.max(0,Math.round((llg+10)/15)),i1});
+      const a0=Math.max(0,Math.round((llg+10)/15));
+      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1)});
     }else{
       items.push({s,mod,cat,i0:0,i1});                                   /* pernoctó */
       const ev=19*60+Math.floor(rnd()*270);                               /* vuelve en la noche */
@@ -6721,7 +6726,7 @@ function linBuildOper(){
       if(!it.psn)continue;
       taken.delete(it.psn);linLibera(it.psn,it.cat,blk);
     }else{
-      const r=operPsn(it.s,it.cat,taken,blk);
+      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600);
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
@@ -7105,12 +7110,13 @@ function linFuente(src,quieto){
   if(!linArma()){toast('No hay datos para esa línea del tiempo.',true);return;}
   const r=$('linRange');if(r)r.max=LIN.n-1;
   linPintaStrip();linTicks();
-  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:LIN.n-1);
+  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:src==='rango'?Math.round(LIN.n*0.5):LIN.n-1);
   if(!quieto)toast(src==='semana'?'Semana completa: siete días de operación, de 30 en 30 minutos.'
     :src==='oper'?'Operación del día: las salidas con sus rotaciones, de 15 en 15 minutos.'
+    :src==='rango'?'Periodo elegido por ti. Cámbialo en Ocupación → «Ocupación del aeropuerto en el periodo».'
     :'Ocupación medida por ADS-B en las últimas 18 h.');
 }
-function linArma(){return LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
+function linArma(){return LIN.src==='rango'?linBuildRango():LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
 function linAbrir(on,quieto){
   if(on&&!LIN.stays&&!linArma()){if(!quieto)toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
   LIN.on=on;document.body.classList.toggle('lin-on',on);
@@ -7218,6 +7224,452 @@ requestAnimationFrame(()=>{
   try{setGeo(PR.geo,{instant:true});render();applyCam();}
   catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
 });
+/* ===================== v76: PERIODO A LA MEDIDA Y ANÁLISIS DE OCUPACIÓN =====================
+   Un solo apartado que: (1) arma la ocupación de cualquier rango de fechas, (2) la manda a la
+   línea del tiempo y (3) la analiza de punta a punta (pico, valle, tamaños, sectores, posiciones,
+   vuelos que se quedaron sin posición).  Los datos pueden venir del banco de pruebas, de un
+   archivo propio del AODB/tablero, o de OpenSky con el rango que el usuario elija. */
+const PERK='psn_v76_per';
+const PER={ini:null,fin:null,fuente:'banco'};
+try{Object.assign(PER,JSON.parse(localStorage.getItem(PERK)||'{}'));}catch(e){}
+let PERD=null;        /* ocupación construida del periodo */
+let PERVUE=null;      /* vuelos propios (archivo o internet), cada uno con su fecha */
+try{const v=JSON.parse(localStorage.getItem(PERK+'_v')||'null');if(v&&v.length)PERVUE=v;}catch(e){}
+const perGuarda=()=>{try{localStorage.setItem(PERK,JSON.stringify(PER));if(typeof __touch==='function')__touch();}catch(e){}};
+const perGuardaVue=()=>{try{PERVUE&&PERVUE.length?localStorage.setItem(PERK+'_v',JSON.stringify(PERVUE)):localStorage.removeItem(PERK+'_v');}catch(e){toast('Los vuelos no cupieron en la memoria del navegador; se usan solo en esta sesión.',true);}};
+
+const perISO=ts=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ts*1000));
+const perMedianoche=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3],5,0,0)/1000:null;};
+const perDiaSem=ts=>['sun','mon','tue','wed','thu','fri','sat'].indexOf(
+  new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(new Date(ts*1000)).toLowerCase());
+const perFecha=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',day:'2-digit',month:'short'}).format(new Date(ts*1000));
+
+/* ---------- construcción de la ocupación de N días ---------- */
+/* Generaliza lo que hacía la semana: sirve para 1 día o para 31, con el banco de pruebas o con
+   vuelos reales fechados.  Devuelve pasos de 30 min (o 15 min si es un solo día). */
+function periodoDatos(t0,nDiasPed,opts){
+  opts=opts||{};
+  const vuelos=opts.vuelos||null;
+  /* se arma un día extra ANTES y otro DESPUÉS del periodo, y los dos se descartan: así la curva
+     empieza con la plataforma como quedó de la noche anterior (y no con todos los aviones
+     entrando a la vez en el paso 0) y no se vacía al final con los que salen al día siguiente. */
+  const nDias=nDiasPed+2;
+  t0=t0-86400;
+  const paso=(nDiasPed<=1&&!vuelos)?900:1800,porDia=Math.round(86400/paso),n=nDias*porDia;
+  if(!vuelos&&(!OPER||!OPER.salidas||!OPER.salidas.length))return null;
+  const rnd=linRnd(912+nDiasPed),items=[],dias=[];
+  const minPaso=paso/60;
+  if(vuelos){
+    const porFecha={};
+    for(const v of vuelos){(porFecha[v.fecha]=porFecha[v.fecha]||[]).push(v);}
+    for(let d=0;d<nDias;d++){
+      const ts=t0+d*86400,f=perISO(ts),lista=porFecha[f]||[];
+      let salidas=0,carga=0;
+      for(const s of lista){
+        const dep=operMin(s.h);if(dep==null)continue;
+        const mod=(s.m&&catOf(s.m))?s.m:salModelo({v:s.v}),cat=catOf(mod)||'C';
+        const llg=operMin(s.in),base=d*porDia;
+        let i1=base+Math.round(dep/minPaso),i0;
+        if(llg!=null&&llg<dep)i0=base+Math.max(0,Math.round((llg+10)/minPaso));
+        else i0=Math.max(0,base-Math.round((s.z==='carga'?240:300)/minPaso));
+        if(i1<=i0)i1=i0+1;      /* una estancia dura al menos un paso: si no, se liberaba antes de ocuparse */
+        items.push({s,mod,cat,i0,i1,d});
+        salidas++;if(s.z==='carga')carga++;
+      }
+      dias.push({idx:d,nombre:perFecha(ts),corto:perFecha(ts),ts,salidas,carga,pico:0,horaPico:''});
+    }
+  }else{
+    for(let d=0;d<nDias;d++){
+      const ts=t0+d*86400,idx=(perDiaSem(ts)+6)%7,f=SEM_FACT[idx];
+      let salidas=0,carga=0;
+      for(const s of OPER.salidas){
+        if(!s.real&&f<1&&rnd()>f)continue;
+        const dep=operMin(s.h);if(dep==null)continue;
+        const jit=s.real?0:Math.round((rnd()-0.5)*12);
+        const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
+        const llg=operMin(s.in),base=d*porDia;
+        const dMin=Math.max(0,Math.min(1439,dep+jit));
+        let i1=base+Math.round(dMin/minPaso),i0;
+        if(llg!=null&&llg<dep)i0=base+Math.max(0,Math.round((llg+10)/minPaso));
+        else i0=Math.max(0,base-Math.round((s.z==='carga'?240:300)/minPaso));
+        if(i1<=i0)i1=i0+1;
+        items.push({s,mod,cat,i0,i1,d});
+        salidas++;if(s.z==='carga')carga++;
+        if(!s.real&&f>1&&rnd()<f-1){
+          const dep2=Math.max(0,Math.min(1439,dep+Math.round((rnd()-0.5)*40)));
+          const j0=base+Math.max(0,Math.round((dep2-(s.z==='carga'?200:70))/minPaso));
+          items.push({s:Object.assign({},s,{v:s.v+'·'}),mod,cat,i0:j0,
+            i1:Math.max(j0+1,base+Math.round(dep2/minPaso)),d});
+          salidas++;if(s.z==='carga')carga++;
+        }
+      }
+      dias.push({idx,nombre:SEM_DIAS[idx]+' '+perFecha(ts),corto:SEM_CORTO[idx],ts,salidas,carga,pico:0,horaPico:''});
+    }
+  }
+  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
+  const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
+  ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+  const taken=new Map(),blk=new Map(),stays=[];
+  let sinPsn=0;const sinCat={};
+  for(const [,tipo,k] of ev){
+    const it=items[k];
+    if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
+    const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*paso>=4*3600);
+    if(!r.psn){if(it.i1>porDia){sinPsn++;sinCat[it.cat]=(sinCat[it.cat]||0)+1;}continue;}
+    it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
+    stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
+      nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
+      i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,
+      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+' · sale '+it.s.h+(it.s.d?' a '+it.s.d:'')});
+  }
+  const nivE=new Array(n).fill(0);
+  for(const st of stays)for(let i=Math.max(0,st.i0);i<st.i1&&i<n;i++)nivE[i]++;
+  /* demanda: todos los aviones que querían estar en tierra, hayan encontrado posición o no */
+  const demE=new Array(n).fill(0);
+  for(const it of items)for(let i=Math.max(0,it.i0);i<it.i1&&i<n;i++)demE[i]++;
+  /* se descarta el día de calentamiento */
+  const nR=nDiasPed*porDia,t0R=t0+86400;
+  const niv=nivE.slice(porDia,porDia+nDiasPed*porDia),dem=demE.slice(porDia,porDia+nDiasPed*porDia);
+  const staysR=[];
+  for(const st of stays){
+    const i0=st.i0-porDia,i1=st.i1-porDia;
+    if(i1<=0||i0>=nR)continue;
+    staysR.push(Object.assign({},st,{i0:Math.max(0,i0),i1:Math.min(nR,i1),dia:Math.max(0,st.dia-1)}));
+  }
+  const diasR=dias.slice(1,1+nDiasPed);
+  for(let d=0;d<diasR.length;d++){
+    let mx=0,mi=d*porDia;
+    for(let i=d*porDia;i<(d+1)*porDia&&i<nR;i++)if(niv[i]>mx){mx=niv[i];mi=i;}
+    const min=((mi-d*porDia)*paso/60)|0;
+    diasR[d].pico=mx;diasR[d].horaPico=('0'+Math.floor(min/60)).slice(-2)+':'+('0'+(min%60)).slice(-2);
+  }
+  return{stays:staysR,dias:diasR,n:nR,paso,t0:t0R,niv,dem,sinPsn,sinCat,porDia,nDias:nDiasPed,
+         fuente:vuelos?'propios':'banco'};
+}
+
+/* ---------- la línea del tiempo también puede mostrar el periodo ---------- */
+function linBuildRango(){
+  if(!PERD)PERD=perConstruye();
+  if(!PERD)return false;
+  LIN.stays=PERD.stays;LIN.t0=PERD.t0;LIN.paso=PERD.paso;LIN.n=PERD.n;LIN.niv=PERD.niv;LIN.blkCache=new Map();
+  return true;
+}
+function perDias(){
+  const a=perMedianoche(PER.ini),b=perMedianoche(PER.fin);
+  if(a==null||b==null)return null;
+  const d=Math.round((b-a)/86400)+1;
+  if(d<1)return null;
+  return{t0:a,dias:Math.min(31,d)};
+}
+function perConstruye(){
+  const r=perDias();if(!r)return null;
+  return periodoDatos(r.t0,r.dias,PER.fuente!=='banco'&&PERVUE&&PERVUE.length?{vuelos:PERVUE}:null);
+}
+
+/* ---------- análisis ---------- */
+const PER_ZONAS=[['norte','Muelle norte (11–24)'],['espin_norte','Espigón norte (26–61)'],
+  ['rem_norte','Remotas norte (62–68)'],['sur','Muelle sur (71–89)'],['rem_sur','Remotas sur (101–107)'],
+  ['t2','Terminal 2 (F)'],['carga','Carga (E)'],['manto','Mantenimiento (G)'],['recinto','Recinto (G1)']];
+function perZonaDe(id){for(const [k] of PER_ZONAS)if(GZ[k]&&GZ[k](id))return k;return 'otra';}
+function perCurvas(stays,n,clave){
+  const m={};
+  for(const s of stays){
+    const k=clave(s);if(k==null)continue;
+    let a=m[k];if(!a)a=m[k]=new Int32Array(n+2);
+    const i0=Math.max(0,s.i0),i1=Math.min(n,s.i1);if(i1<=i0)continue;
+    a[i0]++;a[i1]--;
+  }
+  const out={};
+  for(const k in m){const a=m[k],c=new Int32Array(n);let acc=0;for(let i=0;i<n;i++){acc+=a[i];c[i]=acc;}out[k]=c;}
+  return out;
+}
+const perMaxI=c=>{let m=0,i=0;for(let j=0;j<c.length;j++)if(c[j]>m){m=c[j];i=j;}return{max:m,i};};
+function perHora(D,i){
+  const ts=D.t0+i*D.paso;
+  return new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',weekday:'short',day:'2-digit',month:'short',
+    hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
+}
+function analizaPeriodo(D){
+  const n=D.n,niv=D.niv;
+  const ord=[...niv].sort((a,b)=>a-b);
+  const pico=perMaxI(niv);
+  let valle={max:1e9,i:0};for(let i=0;i<n;i++)if(niv[i]<valle.max){valle={max:niv[i],i};}
+  const prom=niv.reduce((a,b)=>a+b,0)/Math.max(1,n);
+  const med=ord[n>>1]||0;
+  const cat=perCurvas(D.stays,n,s=>s.cat);
+  const zona=perCurvas(D.stays,n,s=>perZonaDe(s.psn));
+  const tipo=perCurvas(D.stays,n,s=>isRemotePos(s.psn)?'remota':'contacto');
+  /* uso por posición */
+  const uso={},vue={};
+  for(const s of D.stays){const h=Math.min(n,s.i1)-Math.max(0,s.i0);if(h<=0)continue;uso[s.psn]=(uso[s.psn]||0)+h;vue[s.psn]=(vue[s.psn]||0)+1;}
+  const aptas=IDS.filter(id=>P[id]&&P[id].gate!=='Manto'&&P[id].gate!=='Recinto');
+  const nunca=aptas.filter(id=>!uso[id]);
+  const top=Object.keys(uso).sort((a,b)=>uso[b]-uso[a]).slice(0,12)
+    .map(id=>({id,horas:uso[id]*D.paso/3600,vuelos:vue[id],pct:Math.round(uso[id]/n*100)}));
+  /* cuánto cierra la restricción, muestreado a lo largo del periodo */
+  let bloq=[],bMax={n:0,i:0};
+  const muestras=Math.min(16,n);
+  for(let k=0;k<muestras;k++){
+    const i=Math.round(k*(n-1)/Math.max(1,muestras-1));
+    let c=0;
+    const ocu=new Map();
+    for(const s of D.stays)if(s.i0<=i&&i<s.i1)ocu.set(s.psn,s);
+    const blk=new Set();
+    for(const [id,s] of ocu)for(const [tg,ef] of computeAffectedFor(id,null,s.cat))
+      if(ef.kind==='blocked'&&!ocu.has(tg))blk.add(tg);
+    c=blk.size;bloq.push(c);if(c>bMax.n)bMax={n:c,i};
+  }
+  const bProm=bloq.reduce((a,b)=>a+b,0)/Math.max(1,bloq.length);
+  /* saturación */
+  const capC=(AN&&AN.capacidad_practica&&AN.capacidad_practica.C_total)||aptas.length;
+  let sobre=0;for(let i=0;i<n;i++)if(niv[i]>=capC*0.8)sobre++;
+  /* demanda contra lo que la plataforma pudo atender */
+  const dem=D.dem||niv,picoDem=perMaxI(dem);
+  let falta=0,faltaMax=0;for(let i=0;i<n;i++){const f=dem[i]-niv[i];if(f>0){falta++;if(f>faltaMax)faltaMax=f;}}
+  const utilPax=IDS.filter(id=>P[id]&&!/^E/.test(id)&&P[id].gate!=='Manto'&&P[id].gate!=='Recinto').length;
+  const utilCarga=IDS.filter(id=>P[id]&&/^E/.test(id)).length;
+  /* por hora del día */
+  const porHora=new Array(24).fill(0),cuenta=new Array(24).fill(0);
+  for(let i=0;i<n;i++){const h=new Date((D.t0+i*D.paso)*1000).getUTCHours();const hb=(h+19)%24;porHora[hb]+=niv[i];cuenta[hb]++;}
+  for(let h=0;h<24;h++)porHora[h]=cuenta[h]?porHora[h]/cuenta[h]:0;
+  return{D,pico,valle,prom,med,cat,zona,tipo,uso,vue,nunca,top,aptas:aptas.length,
+    bloq:{prom:bProm,max:bMax},capC,sobre,pctSobre:Math.round(sobre/Math.max(1,n)*100),porHora,
+    dem,picoDem,falta,pctFalta:Math.round(falta/Math.max(1,n)*100),faltaMax,utilPax,utilCarga};
+}
+
+/* ---------- dibujo ---------- */
+function perCurvaSVG(A){
+  const D=A.D,n=D.n,w=600,h=120,mx=Math.max(1,A.picoDem.max,A.pico.max);
+  const X=i=>(i*w/Math.max(1,n-1)).toFixed(1),Y=v=>(h-(v||0)/mx*(h-12)).toFixed(1);
+  let d='M0 '+h;
+  for(let i=0;i<n;i++)d+=' L'+X(i)+' '+Y(D.niv[i]);
+  d+=' L'+w+' '+h+' Z';
+  let dd='';
+  if(D.dem)for(let i=0;i<n;i++)dd+=(i?' L':'M')+X(i)+' '+Y(D.dem[i]);
+  let sep='';
+  if(D.nDias>1&&D.nDias<=16)for(let k=1;k<D.nDias;k++){const x=X(k*D.porDia);sep+=`<line x1="${x}" y1="0" x2="${x}" y2="${h}" class="pc-sep"/>`;}
+  const yl=Y(A.utilPax);
+  return `<svg viewBox="0 0 ${w} ${h}" class="per-sv" preserveAspectRatio="none" role="img" aria-label="Curva de ocupación del periodo">
+    <path d="${d}" class="pc-area"/>${dd?`<path d="${dd}" class="pc-dem"/>`:''}${sep}
+    <line x1="0" y1="${yl}" x2="${w}" y2="${yl}" class="pc-lim"/>
+    <circle cx="${X(A.pico.i)}" cy="${Y(A.pico.max)}" r="4" class="pc-pico"/></svg>`;
+}
+function renderPeriodo(){
+  const box=$('perBox');if(!box)return;
+  const est=$('perEstado');
+  if(!PERD){est.textContent='Elige las fechas y pulsa «Actualizar el periodo».';
+    ['perCurva','perConc','perCat','perZona','perPsn'].forEach(id=>{const e=$(id);if(e)e.innerHTML='';});return;}
+  const A=analizaPeriodo(PERD),D=PERD;
+  const horas=Math.round(D.n*D.paso/3600);
+  est.innerHTML='<b>'+D.dias.length+(D.dias.length===1?' día':' días')+'</b> · '+horas+' h en pasos de '+(D.paso/60)+' min · '+
+    D.stays.length+' estancias · fuente: <b>'+(D.fuente==='propios'?'datos propios':'banco de pruebas')+'</b>';
+  /* curva */
+  const cur=$('perCurva');
+  cur.innerHTML=perCurvaSVG(A)+
+    '<div class="per-ejes"><span>'+perFecha(D.t0)+'</span><span>toca la curva para ir a ese momento</span><span>'+perFecha(D.t0+(D.nDias-1)*86400)+'</span></div>'+
+    '<div class="per-leg"><span class="l1">ocupadas (pico '+A.pico.max+')</span><span class="l2">demanda (pico '+A.picoDem.max+')</span><span class="l3">posiciones de pasajeros ('+A.utilPax+')</span></div>';
+  const sv=cur.querySelector('svg');
+  if(sv)sv.onclick=e=>{
+    const r=sv.getBoundingClientRect();
+    const i=Math.max(0,Math.min(D.n-1,Math.round((e.clientX-r.left)/r.width*(D.n-1))));
+    perALinea(i);
+  };
+  /* conclusiones */
+  const cs=[];
+  const pctPico=Math.round(A.pico.max/A.capC*100);
+  cs.push(['ok','1',`El máximo del periodo fue de <b>${A.pico.max} aeronaves en tierra a la vez</b>, el <b>${perHora(D,A.pico.i)}</b>: el <b>${pctPico}%</b> de las ${A.capC} posiciones que se pueden usar simultáneamente con aviones tamaño C. El mínimo fue <b>${A.valle.max}</b> (${perHora(D,A.valle.i)}) y el promedio <b>${A.prom.toFixed(1)}</b>.`]);
+  const cm=['F','E','D','C','B'].filter(c=>A.cat[c]).map(c=>({c,...perMaxI(A.cat[c])}));
+  const grande=cm.filter(x=>x.c==='E'||x.c==='F');
+  if(grande.length){
+    const txt=grande.map(x=>`<b>${x.max} tamaño ${x.c}</b> a la vez (de ${(AN.capacidad[x.c]||{}).total||'?'} posiciones aptas)`).join(' y ');
+    cs.push([grande.some(x=>x.max/(((AN.capacidad[x.c]||{}).total)||99)>0.8)?'w':'ok','2',
+      `Aviones grandes: en el pico hubo ${txt}. Ese es el cuello de botella real del aeropuerto, porque las posiciones que los admiten son pocas y cerrarlas arrastra vecinas.`]);
+  }
+  if(D.sinPsn)cs.push(['w','3',`La <b>demanda llegó a ${A.picoDem.max} aviones en tierra a la vez</b> y la plataforma solo pudo atender <b>${A.pico.max}</b>: <b>${D.sinPsn} vuelos del periodo se quedaron sin posición</b>${Object.keys(D.sinCat||{}).length?' ('+Object.entries(D.sinCat).sort((a,b)=>b[1]-a[1]).map(([c,v])=>v+' de tamaño '+c).join(', ')+')':''}, y faltaron puestos durante el <b>${A.pctFalta}%</b> del tiempo, hasta <b>${A.faltaMax}</b> a la vez. Son ${A.utilPax} posiciones de pasajeros y ${A.utilCarga} de carga: con esta demanda no alcanzan.`]);
+  else cs.push(['g','3',`Todos los vuelos encontraron posición: la demanda tocó <b>${A.picoDem.max}</b> y las ${A.utilPax} posiciones de pasajeros más las ${A.utilCarga} de carga alcanzaron en todo momento.`]);
+  cs.push(['w','4',`Las restricciones entre posiciones dejan fuera de uso <b>${A.bloq.prom.toFixed(1)} posiciones en promedio</b> y hasta <b>${A.bloq.max.n}</b> en el momento más apretado (${perHora(D,A.bloq.max.i)}). Es cerca de la cuarta parte de la plataforma perdida sin que haya un avión encima: ahí está el margen que daría revisar las reglas.`]);
+  const usadas=Object.keys(A.uso).length;
+  cs.push([A.nunca.length>A.aptas*0.3?'w':'g','5',`Se usaron <b>${usadas} posiciones distintas</b> de ${A.aptas} aptas; <b>${A.nunca.length} no se usaron nunca</b> en todo el periodo. El aeropuerto estuvo por encima del 80% de su capacidad práctica el <b>${A.pctSobre}%</b> del tiempo.`]);
+  $('perConc').innerHTML=cs.map(([k,n2,t])=>`<div class="an-c ${k==='ok'?'':k}"><i>${n2}</i><span>${t}</span></div>`).join('');
+  /* tabla por tamaño */
+  let h='<div class="h">Tamaño</div><div class="h">Pico a la vez</div><div class="h">Aptas</div><div class="h">Uso del pico</div>';
+  const mxc=Math.max(1,...cm.map(x=>x.max));
+  for(const c of ['B','C','D','E','F']){
+    const cu=A.cat[c],m=cu?perMaxI(cu):{max:0,i:0},ap=((AN.capacidad[c]||{}).total)||0;
+    h+=`<div class="c" title="${esc(CATNOM[c]||c)}">${c}</div>`+
+       `<div><div class="an-bar" style="width:${Math.round(m.max/mxc*100)}%"></div><small>${m.max}</small></div>`+
+       `<div>${ap||'—'}</div><div>${ap?Math.round(m.max/ap*100)+'%':'—'}</div>`;
+  }
+  $('perCat').innerHTML=h;
+  /* tabla por sector */
+  let z='<div class="h">Sector</div><div class="h">Pico</div><div class="h">Posiciones</div><div class="h">Uso</div>';
+  for(const [k,nom] of PER_ZONAS){
+    const cu=A.zona[k];if(!cu)continue;
+    const m=perMaxI(cu),tot=IDS.filter(id=>perZonaDe(id)===k).length;
+    z+=`<div class="c">${esc(nom)}</div><div>${m.max}</div><div>${tot}</div><div>${tot?Math.round(m.max/tot*100)+'%':'—'}</div>`;
+  }
+  const ct=A.tipo.contacto?perMaxI(A.tipo.contacto).max:0,rt=A.tipo.remota?perMaxI(A.tipo.remota).max:0;
+  z+=`<div class="c">Contacto / remotas</div><div>${ct} / ${rt}</div><div>—</div><div>—</div>`;
+  $('perZona').innerHTML=z;
+  /* posiciones */
+  const pb=$('perPsn');
+  pb.innerHTML='<div class="lin-uso">'+A.top.map(x=>`<button data-psn="${esc(x.id)}">${esc(x.id)}<small>${x.horas.toFixed(0)} h · ${x.vuelos} vuelos · ${x.pct}%</small></button>`).join('')+'</div>'+
+    (A.nunca.length?'<div class="ocu-stamp" style="margin-top:8px">Nunca usadas en el periodo ('+A.nunca.length+'): '+A.nunca.slice(0,40).map(esc).join(', ')+(A.nunca.length>40?'…':'')+'</div>':'');
+  pb.querySelectorAll('[data-psn]').forEach(b=>b.onclick=()=>{openOcuPanel(false);addSelected(b.dataset.psn);goTo(camBox(boxOf([b.dataset.psn]),160),420);});
+  $('perNota').innerHTML='El pico «a la vez» por tamaño cuenta las aeronaves de ese tamaño que estuvieron en tierra al mismo tiempo; «aptas» son las posiciones que admiten ese tamaño según las reglas cargadas en este mapa. '+
+    (D.fuente==='propios'?'Los vuelos son los que tú cargaste.':'Los vuelos son el banco de pruebas armado con horarios públicos; sirve para dimensionar, no para operar.');
+}
+function perALinea(i){
+  setModo('linea',false);
+  LIN.src='rango';LIN.stays=null;
+  document.querySelectorAll('#linSrc button').forEach(b=>b.classList.toggle('on',b.dataset.s==='rango'));
+  if(!linArma()){toast('No hay periodo construido.',true);return;}
+  const r=$('linRange');if(r)r.max=LIN.n-1;
+  linPintaStrip();linTicks();
+  if(!LIN.on)linAbrir(true,true);
+  linIr(Math.max(0,Math.min(LIN.n-1,i)));
+  openOcuPanel(false);
+  toast('Línea del tiempo en el periodo elegido · '+perHora(PERD,i));
+}
+
+/* ---------- traer datos ---------- */
+function perNormVuelo(o){
+  /* acepta nombres de columna en español o inglés, del AODB, del FIDS o de una exportación propia */
+  const g=(...ks)=>{for(const k of ks){for(const kk in o){if(kk.toLowerCase().replace(/[\s_]/g,'')===k)return(''+o[kk]).trim();}}return'';};
+  const hm=s=>{const m=/(\d{1,2})[:h.](\d{2})/.exec(s||'');return m?('0'+m[1]).slice(-2)+':'+m[2]:'';};
+  const fecha=(()=>{
+    const f=g('fecha','date','dia','day','fechavuelo','std');
+    let m=/(\d{4})-(\d{2})-(\d{2})/.exec(f);if(m)return m[1]+'-'+m[2]+'-'+m[3];
+    m=/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/.exec(f);
+    if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
+    return'';
+  })();
+  const v=g('vuelo','flight','numerovuelo','flightnumber','callsign','identificador');
+  const h=hm(g('salida','departure','std','horasalida','hora','etd','sobt'));
+  const inn=hm(g('llegada','arrival','sta','horallegada','eta','in'));
+  const p=g('sala','gate','puerta','posicion','psn','stand','muelle');
+  const m=g('tipo','equipo','aircraft','actype','equipment','modelo');
+  const zz=(g('zona','tipovuelo','sector','servicio')||'').toLowerCase();
+  const z=/carg|freight|cao/.test(zz)?'carga':/int/.test(zz)?'int':/t2|terminal\s*2/.test(zz)?'t2':'nal';
+  if(!v||!h||!fecha)return null;
+  return{v,h,in:inn||null,p:p||'',z,m:m||null,real:1,fecha};
+}
+function perLeeCSV(txt){
+  const sep=(txt.split('\n')[0].match(/;/g)||[]).length>(txt.split('\n')[0].match(/,/g)||[]).length?';':',';
+  const filas=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  if(filas.length<2)return[];
+  const cab=filas[0].split(sep).map(s=>s.replace(/^"|"$/g,'').trim());
+  const out=[];
+  for(let i=1;i<filas.length;i++){
+    const c=filas[i].split(sep).map(s=>s.replace(/^"|"$/g,'').trim());
+    const o={};cab.forEach((k,j)=>o[k]=c[j]||'');
+    const v=perNormVuelo(o);if(v)out.push(v);
+  }
+  return out;
+}
+function perCargaArchivo(f){
+  const fr=new FileReader();
+  fr.onload=()=>{
+    let vs=[];
+    const t=(''+fr.result).trim();
+    try{
+      if(t[0]==='['||t[0]==='{'){
+        const j=JSON.parse(t);
+        const arr=Array.isArray(j)?j:(j.salidas||j.vuelos||j.flights||[]);
+        vs=arr.map(perNormVuelo).filter(Boolean);
+      }else vs=perLeeCSV(t);
+    }catch(e){toast('No pude leer el archivo: '+e.message,true);return;}
+    if(!vs.length){toast('El archivo no trajo vuelos que pueda entender. Necesito al menos fecha, número de vuelo y hora de salida.',true);return;}
+    PERVUE=vs;perGuardaVue();
+    const fs=vs.map(v=>v.fecha).sort();
+    PER.ini=fs[0];PER.fin=fs[fs.length-1];PER.fuente='archivo';perGuarda();perSyncUI();
+    toast(vs.length+' vuelos leídos, del '+fs[0]+' al '+fs[fs.length-1]+'. Pulsa «Actualizar el periodo».');
+    perActualiza();
+  };
+  fr.onerror=()=>toast('No se pudo abrir el archivo.',true);
+  fr.readAsText(f);
+}
+const OSKY='https://opensky-network.org/api';
+async function perTraeRed(){
+  const r=perDias();if(!r){toast('Elige primero las fechas.',true);return;}
+  if(r.dias>7){toast('Para traer de internet, el rango no puede pasar de 7 días.',true);return;}
+  const est=$('perEstado');
+  const salidas=[],llegadas=[];
+  for(let d=0;d<r.dias;d++){
+    const a=r.t0+d*86400,b=a+86400;
+    est.textContent='Trayendo el día '+(d+1)+' de '+r.dias+'…';
+    for(const [tipo,arr] of [['departure',salidas],['arrival',llegadas]]){
+      try{
+        const res=await fetch(OSKY+'/flights/'+tipo+'?airport=SKBO&begin='+a+'&end='+b,{cache:'no-store'});
+        if(res.status===404){continue;}
+        if(!res.ok)throw new Error('respuesta '+res.status);
+        const j=await res.json();
+        if(Array.isArray(j))arr.push(...j);
+      }catch(e){
+        est.innerHTML='<b>No se pudo traer de internet.</b> '+esc(e.message)+
+          '. OpenSky limita las consultas anónimas y solo guarda un tiempo corto de historia; el tablero de El Dorado bloquea la lectura automática y Flightradar24 no permite extracción. Puedes cargar un archivo propio del AODB o usar el banco de pruebas.';
+        return;
+      }
+    }
+  }
+  if(!salidas.length){est.innerHTML='<b>OpenSky no devolvió salidas para ese rango.</b> Su histórico anónimo es corto; prueba con los últimos días o carga un archivo propio.';return;}
+  /* cada salida se empareja con la última llegada del mismo avión: eso es una rotación */
+  const porAvion={};
+  for(const a of llegadas)(porAvion[a.icao24]=porAvion[a.icao24]||[]).push(a);
+  for(const k in porAvion)porAvion[k].sort((x,y)=>x.lastSeen-y.lastSeen);
+  const hm=ts=>new Intl.DateTimeFormat('es-CO',{timeZone:'America/Bogota',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(ts*1000));
+  const vs=[];
+  for(const s of salidas){
+    const t=s.firstSeen;if(!t)continue;
+    const prev=(porAvion[s.icao24]||[]).filter(a=>a.lastSeen<t).pop();
+    const cs=(s.callsign||'').trim();if(!cs)continue;
+    const cd=cs.slice(0,3);
+    vs.push({v:cs,h:hm(t),in:prev&&t-prev.lastSeen<20*3600?hm(prev.lastSeen):null,p:'',
+      z:/^(AVA|LAN|VVC|RPB)$/.test(cd)?'nal':'int',m:null,real:1,fecha:perISO(t)});
+  }
+  PERVUE=vs;perGuardaVue();PER.fuente='red';perGuarda();perSyncUI();
+  est.textContent=vs.length+' salidas traídas de OpenSky ('+llegadas.length+' llegadas para emparejar rotaciones).';
+  perActualiza(true);
+}
+function perActualiza(quieto){
+  const r=perDias();
+  if(!r){toast('Elige las fechas: desde y hasta.',true);return;}
+  const est=$('perEstado');est.textContent='Armando la ocupación de '+r.dias+(r.dias===1?' día':' días')+'…';
+  setTimeout(()=>{
+    const t0=performance.now();
+    PERD=perConstruye();
+    if(!PERD){est.textContent='No se pudo armar el periodo.';return;}
+    if(LIN.src==='rango'){LIN.stays=null;linArma();const q=$('linRange');if(q)q.max=LIN.n-1;linPintaStrip();linTicks();linIr(Math.min(LIN.i,LIN.n-1));}
+    renderPeriodo();
+    if(!quieto)toast('Periodo listo: '+PERD.stays.length+' estancias en '+r.dias+(r.dias===1?' día':' días')+' ('+Math.round(performance.now()-t0)+' ms).');
+  },30);
+}
+function perSyncUI(){
+  const a=$('perIni'),b=$('perFin');
+  if(a)a.value=PER.ini||'';
+  if(b)b.value=PER.fin||'';
+  document.querySelectorAll('#perFuente button').forEach(x=>x.classList.toggle('on',x.dataset.f===PER.fuente));
+  const nv=$('perVue');
+  if(nv)nv.textContent=PERVUE&&PERVUE.length?PERVUE.length+' vuelos propios cargados':'';
+}
+setTimeout(()=>{
+  if(!$('perBox'))return;
+  if(!PER.ini||!PER.fin){const hoy=operMedianoche();PER.fin=perISO(hoy);PER.ini=perISO(hoy-6*86400);}
+  perSyncUI();
+  $('perIni').onchange=()=>{PER.ini=$('perIni').value;perGuarda();};
+  $('perFin').onchange=()=>{PER.fin=$('perFin').value;perGuarda();};
+  document.querySelectorAll('#perFuente button').forEach(x=>x.onclick=()=>{
+    PER.fuente=x.dataset.f;perGuarda();perSyncUI();
+    if(x.dataset.f==='archivo')$('perFile').click();
+    else if(x.dataset.f==='red')perTraeRed();
+  });
+  $('perFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)perCargaArchivo(f);e.target.value='';};
+  $('perRun').onclick=()=>perActualiza();
+  $('perVer').onclick=()=>{if(!PERD)perActualiza(true);setTimeout(()=>perALinea(PERD?Math.round(PERD.n*0.5):0),120);};
+  $('perBox').addEventListener('toggle',()=>{if($('perBox').open&&!PERD)perActualiza(true);});
+  const atajo=$('perDesdeLinea');
+  if(atajo)atajo.onclick=()=>{setModo('ocu',false);openOcuPanel(true);$('perBox').open=true;if(!PERD)perActualiza(true);else renderPeriodo();};
+},0);
 </script>
 </body>
 </html>

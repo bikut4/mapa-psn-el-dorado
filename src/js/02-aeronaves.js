@@ -324,7 +324,7 @@ function humanPhysical(ph){
 
 const modelGroups={};
 for(const g in DATA.models)for(const m of DATA.models[g]){(modelGroups[m]=modelGroups[m]||[]);if(!modelGroups[m].includes(g))modelGroups[m].push(g);}
-const catOf=m=>modelGroups[m][0][0];
+const catOf=m=>{const g=m&&modelGroups[m];return g&&g[0]?g[0][0]:null;};  /* v76: un modelo desconocido devuelve null, no revienta */
 const NS='http://www.w3.org/2000/svg';
 function S(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.append(e);return e;}
 

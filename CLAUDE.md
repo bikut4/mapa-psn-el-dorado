@@ -78,6 +78,7 @@ y cada `/*@nombre@*/` se reemplaza por `data/nombre.json`.
 | `19-tarjeta-psn.js` | Tarjeta flotante al elegir una PSN en computador; apertura de los paneles de Ocupación (`openOcuPanel`) y de la Línea del tiempo (`openLinPanel`) |
 | `20-linea-tiempo.js` | Línea del tiempo (`LIN`): fuente medida (ADS-B) y operación del día (`OPER`), apariencia (`AP`), tamaños (`TAM`) |
 | `21-init.js` | Encuadre inicial |
+| `22-periodo.js` | Periodo a la medida: `periodoDatos` (arma la ocupación de N días, es también el motor de la semana), análisis completo (`analizaPeriodo`, `renderPeriodo`), curva de ocupación contra demanda, y las tres vías para traer datos: banco de pruebas, archivo propio (CSV/JSON) y OpenSky |
 
 CSS: `src/styles.css` está en orden histórico; las secciones nuevas están marcadas
 `/* ===== vNN: ... ===== */`. Las variables que controlan la apariencia están en `:root`:
@@ -122,6 +123,22 @@ terminan en el momento de la consulta (máximo ~18 h) y limita por frecuencia; e
 trabajo suele no tener salida a esos servicios, así que los datos se traen con las herramientas web
 o se dejan como están.
 
+## Rendimiento (v75)
+
+- **El tamaño del lienzo se mide una vez** (`vw()`/`vh()` en `06-camara.js`). No vuelvas a leer
+  `svg.clientWidth` dentro de un gesto: obliga a recalcular la página entera (12 ms por cuadro).
+  Si algo cambia el tamaño del lienzo, llama `window.__vInval()`.
+- Los movimientos se agrupan con `camPinta()` (un `applyCam` por cuadro). No llames `applyCam`
+  directamente desde `pointermove`.
+- Mientras hay gesto, `document.body` lleva la clase `moviendo`, y con `fluido` (capa opcional)
+  también se ocultan los rótulos de las PSN. Los textos son un tercio del costo de dibujar.
+- **El fondo satelital está fuera del SVG**, en `#tileLayer` (HTML), y se mueve con una sola
+  transformación (`window.__tileCam`). No lo devuelvas a `<image>` dentro del SVG.
+- Los nombres de sector cachean el rectángulo de cada zona y su propio ancho; si mueves posiciones
+  desde código, sube `window.__zrVer`.
+- Para medir: `python3 -I tools/perf_geo.py 4` (costo por cuadro), `tools/perf_capas.py` (qué capa
+  cuesta) y `tools/perf_exp.py` (probar candidatos).
+
 ## Rendimiento (v73)
 
 - Los datos se incrustan como `JSON.parse('…')` (lo hace `tools/build.py`); **`emb` es la excepción**
@@ -144,6 +161,12 @@ o se dejan como están.
 - Varias variables globales se declaran con `let`/`const` cerca del final (por ejemplo `POS`, `AP`,
   `PREFU`). Si una función que corre **al cargar** las usa, hay que protegerla con una variable
   `var` auxiliar (como `PSZ` o `APTAM`) o con `try/catch`: `typeof` no sirve para `let` sin inicializar.
+- **Una estancia tiene que durar al menos un paso.** Si `i1<=i0`, el barrido de eventos libera la
+  posición antes de ocuparla y queda tomada para siempre: el pico bajaba día a día sin motivo.
+- `catOf` devuelve `null` para un modelo desconocido (antes reventaba, y eso tumbaba la
+  importación de archivos con tipos que el mapa no conoce).
+- Una aeronave que se queda más de 4 h se parquea donde quepa, incluidas la plataforma de carga y
+  mantenimiento (quinto parámetro `largo` de `operPsn`). Sin eso el modelo saturaba de noche.
 - `renderMap` está envuelto varias veces (ocupación, sectores, E15). Lo que dependa del tamaño o del
   icono de un nodo debe correr **después** de esas envolturas.
 - Cuando cambies algo visual, revisa teléfono (390×800), horizontal (880×420) y computador

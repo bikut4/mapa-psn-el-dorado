@@ -1,5 +1,32 @@
 # Historial
 
+## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
+- Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
+  **hasta** (hasta 31 días) y arma la ocupación completa, la analiza y la manda a la línea del
+  tiempo. La línea del tiempo tiene ahora una cuarta fuente, **📈 Periodo**.
+- **Curva de ocupación contra demanda**: en azul las posiciones ocupadas, en rojo punteado los
+  aviones que querían estar en tierra y en ámbar la línea de las posiciones de pasajeros. Tocas la
+  curva y la línea del tiempo salta a ese momento, con el mapa pintado.
+- El análisis dice, en español: pico y a qué hora, mínimo, promedio, **pico simultáneo por tamaño
+  de avión** contra las posiciones que lo admiten, **ocupación por sector**, contacto contra
+  remotas, posiciones más usadas, las que **no se usaron nunca**, cuántos vuelos **se quedaron sin
+  posición** y cuánta plataforma **cierran las restricciones** (14 posiciones en promedio, hasta 31
+  en el momento más apretado: cerca de la cuarta parte, sin un avión encima).
+- **Tres formas de traer los datos**, a demanda: el banco de pruebas, un **archivo propio** del
+  AODB o del tablero (CSV o JSON, con fecha, vuelo, hora de salida, hora de llegada, sala y tipo;
+  entiende los nombres de columna en español y en inglés) y **OpenSky** para el rango elegido,
+  emparejando llegadas con salidas para reconstruir cada rotación. Lo que cargues queda guardado y
+  viaja en la versión descargada.
+- Tres correcciones del modelo que cambian los números para bien:
+  - Se arma un día **antes** y otro **después** del periodo y se descartan: antes la curva
+    arrancaba con todos los aviones entrando a la vez y terminaba vaciándose sola.
+  - Una estancia que empezaba y terminaba en el mismo paso **liberaba la posición antes de
+    ocuparla** y la dejaba tomada para siempre: el pico caía día tras día (110 → 75 en una semana).
+    Ahora la semana da 110 todos los días.
+  - Una aeronave que se queda **más de cuatro horas** ya se parquea donde quepa, incluida la
+    plataforma de carga y mantenimiento, en vez de retener una posición de contacto toda la noche.
+- Un tipo de avión desconocido ya no tumba nada: antes `catOf` reventaba y se caía la importación.
+
 ## v75 — se acabó el congelamiento al mover el mapa real
 - Arrastrar y hacer zoom en el mapa real pasó de **66 ms por cuadro a 17 ms** (medido con el
   procesador frenado 4 veces, que simula un equipo lento). Tres cambios:

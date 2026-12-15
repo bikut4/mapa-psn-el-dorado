@@ -11,7 +11,7 @@ function operMedianoche(){
   /* medianoche de Bogotá en epoch (UTC-5) */
   return Date.UTC(Y,M-1,D,5,0,0)/1000;
 }
-function operPsn(s,cat,taken,blk){
+function operPsn(s,cat,taken,blk,largo){
   const g=(s.p||'').toUpperCase();
   const cand=T2_PSN[g]?[T2_PSN[g]].concat(Object.values(T2_PSN)):(SALA_PSN[g]||[]).slice();
   for(const x of cand)if(P[x]&&!taken.has(x)&&!(blk.get(x)>0)&&
@@ -37,6 +37,17 @@ function operPsn(s,cat,taken,blk){
     c2.sort((x,y)=>prefUsuario(y,inf)-prefUsuario(x,inf)||(carga?0:(isContactPos(x)?0:1)-(isContactPos(y)?0:1))||costoPsn(x,cat)-costoPsn(y,cat)||x.localeCompare(y,undefined,{numeric:true}));
     return{psn:c2[0],origen:'criterio',motivo:(FZONES[z]&&FZONES[z].t)||z};
   }
+  /* v76: una aeronave que se queda varias horas no ocupa una posición de contacto toda la noche:
+     se parquea donde quepa, incluidas la plataforma de carga y la zona de mantenimiento. */
+  if(largo){
+    const c3=IDS.filter(id=>!taken.has(id)&&!(blk.get(id)>0)&&P[id]&&
+      CATS.indexOf(cat)>=CATS.indexOf(P[id].min)&&CATS.indexOf(cat)<=CATS.indexOf(P[id].max));
+    if(c3.length){
+      c3.sort((x,y)=>(isContactPos(x)?1:0)-(isContactPos(y)?1:0)||costoPsn(x,cat)-costoPsn(y,cat)
+        ||x.localeCompare(y,undefined,{numeric:true}));
+      return{psn:c3[0],origen:'criterio',motivo:'parqueo prolongado'};
+    }
+  }
   return{psn:null};
 }
 
@@ -49,65 +60,7 @@ let SEMANA=null;
 function semanaInicio(){return operMedianoche()-6*86400;}
 function semanaDatos(){
   if(SEMANA)return SEMANA;
-  if(!OPER||!OPER.salidas||!OPER.salidas.length)return null;
-  const paso=1800,porDia=48,n=7*porDia,t0=semanaInicio();
-  const rnd=linRnd(912),items=[];
-  const dias=[];
-  for(let d=0;d<7;d++){
-    const fecha=new Date((t0+d*86400)*1000);
-    const wd=(+new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha)
-      ,['sun','mon','tue','wed','thu','fri','sat'].indexOf(
-        new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',weekday:'short'}).format(fecha).toLowerCase()));
-    const idx=(wd+6)%7;                       /* 0 = lunes */
-    const f=SEM_FACT[idx];
-    let salidas=0,carga=0;
-    for(const s of OPER.salidas){
-      if(!s.real&&f<1&&rnd()>f)continue;       /* los días flojos llevan menos vuelos */
-      const dep=operMin(s.h);if(dep==null)continue;
-      const jit=s.real?0:Math.round((rnd()-0.5)*12);
-      const mod=s.m||salModelo({v:s.v}),cat=catOf(mod)||'C';
-      const llg=operMin(s.in);
-      const base=d*porDia;   /* en pasos, no en segundos */
-      const dMin=Math.max(0,Math.min(1439,dep+jit));
-      const i1=base+Math.round(dMin/30);
-      let i0;
-      if(llg!=null&&llg<dep)i0=base+Math.max(0,Math.round((llg+10)/30));
-      else i0=Math.max(0,base-Math.round((s.z==='carga'?240:300)/30));  /* pernoctó: venía desde la noche anterior */
-      items.push({s,mod,cat,i0,i1,d:idx});
-      salidas++;if(s.z==='carga')carga++;
-      if(!s.real&&f>1&&rnd()<f-1){             /* los días cargados llevan alguno más */
-        const dep2=Math.max(0,Math.min(1439,dep+Math.round((rnd()-0.5)*40)));
-        items.push({s:Object.assign({},s,{v:s.v+'·'}),mod,cat,
-          i0:base+Math.max(0,Math.round((dep2-(s.z==='carga'?200:70))/30)),
-          i1:base+Math.round(dep2/30),d:idx});
-        salidas++;if(s.z==='carga')carga++;
-      }
-    }
-    dias.push({idx,nombre:SEM_DIAS[idx],corto:SEM_CORTO[idx],ts:t0+d*86400,salidas,carga,pico:0,horaPico:''});
-  }
-  items.sort((a,b)=>a.i0-b.i0||a.i1-b.i1);
-  const ev=[];items.forEach((it,k)=>{ev.push([it.i0,0,k]);ev.push([it.i1,1,k]);});
-  ev.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
-  const taken=new Map(),blk=new Map(),stays=[];
-  for(const [,tipo,k] of ev){
-    const it=items[k];
-    if(tipo===1){if(!it.psn)continue;taken.delete(it.psn);linLibera(it.psn,it.cat,blk);continue;}
-    const r=operPsn(it.s,it.cat,taken,blk);
-    if(!r.psn)continue;
-    it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
-    stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],
-      nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',modelo:it.mod,cat:it.cat,psn:r.psn,
-      i0:Math.max(0,it.i0),i1:it.i1,origen:r.origen,real:!!it.s.real,carga:it.s.z==='carga',dia:it.d,
-      motivo:(it.s.z==='carga'?'carga · ':'')+(r.motivo||'')+' · sale '+it.s.h+' a '+(it.s.d||'')});
-  }
-  const niv=new Array(n).fill(0);
-  for(const st of stays)for(let i=Math.max(0,st.i0);i<st.i1&&i<n;i++)niv[i]++;
-  for(let d=0;d<7;d++){
-    let mx=0,mi=0;
-    for(let i=d*porDia;i<(d+1)*porDia;i++)if(niv[i]>mx){mx=niv[i];mi=i;}
-    dias[d].pico=mx;dias[d].horaPico=('0'+Math.floor(((mi-d*porDia)*30)/60)).slice(-2)+':'+(((mi-d*porDia)*30)%60?'30':'00');
-  }
-  SEMANA={stays,dias,n,paso,t0,niv};
+  SEMANA=periodoDatos(semanaInicio(),7);     /* v76: el mismo armador que el periodo a la medida */
   return SEMANA;
 }
 function linBuildSemana(){
@@ -149,7 +102,8 @@ function linBuildOper(){
     const llg=operMin(s.in);
     const i1=Math.min(n,Math.round(dep/15));
     if(llg!=null&&llg<dep){
-      items.push({s,mod,cat,i0:Math.max(0,Math.round((llg+10)/15)),i1});
+      const a0=Math.max(0,Math.round((llg+10)/15));
+      items.push({s,mod,cat,i0:a0,i1:Math.max(a0+1,i1)});
     }else{
       items.push({s,mod,cat,i0:0,i1});                                   /* pernoctó */
       const ev=19*60+Math.floor(rnd()*270);                               /* vuelve en la noche */
@@ -167,7 +121,7 @@ function linBuildOper(){
       if(!it.psn)continue;
       taken.delete(it.psn);linLibera(it.psn,it.cat,blk);
     }else{
-      const r=operPsn(it.s,it.cat,taken,blk);
+      const r=operPsn(it.s,it.cat,taken,blk,(it.i1-it.i0)*900>=4*3600);
       if(!r.psn)continue;
       it.psn=r.psn;taken.set(r.psn,it);linOcupa(r.psn,it.cat,blk);
       stays.push({cs:it.s.v,vuelo:it.s.v,cd:(it.s.v||'').split(' ')[0],nom:(AL[(it.s.v||'').split(' ')[0]]||{}).name||'',
@@ -551,12 +505,13 @@ function linFuente(src,quieto){
   if(!linArma()){toast('No hay datos para esa línea del tiempo.',true);return;}
   const r=$('linRange');if(r)r.max=LIN.n-1;
   linPintaStrip();linTicks();
-  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:LIN.n-1);
+  linIr(src==='oper'?Math.round(LIN.n*0.5):src==='semana'?LIN.n-24:src==='rango'?Math.round(LIN.n*0.5):LIN.n-1);
   if(!quieto)toast(src==='semana'?'Semana completa: siete días de operación, de 30 en 30 minutos.'
     :src==='oper'?'Operación del día: las salidas con sus rotaciones, de 15 en 15 minutos.'
+    :src==='rango'?'Periodo elegido por ti. Cámbialo en Ocupación → «Ocupación del aeropuerto en el periodo».'
     :'Ocupación medida por ADS-B en las últimas 18 h.');
 }
-function linArma(){return LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
+function linArma(){return LIN.src==='rango'?linBuildRango():LIN.src==='semana'?linBuildSemana():LIN.src==='oper'?linBuildOper():linBuild();}
 function linAbrir(on,quieto){
   if(on&&!LIN.stays&&!linArma()){if(!quieto)toast('Todavía no hay histórico para la línea del tiempo.',true);return;}
   LIN.on=on;document.body.classList.toggle('lin-on',on);

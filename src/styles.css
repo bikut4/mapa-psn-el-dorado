@@ -1297,3 +1297,26 @@ body.moviendo .estlb,body.moviendo .spot-t,body.moviendo .tow-lbl,
 body.moviendo .ocu-lb,body.moviendo .lin-lb{display:none!important}
 body.moviendo .pos .ring,body.moviendo .ocu-ring{display:none!important}
 body.fluido.moviendo .pos text{display:none!important}
+
+/* ===== v76: periodo a la medida y análisis de ocupación ===== */
+#perFuente{flex-wrap:wrap;overflow:visible}
+#perFuente button{flex:0 0 auto}
+.per-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.per-form label{font-size:.72rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.per-form input{display:block;width:100%;margin-top:4px;border:1.5px solid #cbd5e1;border-radius:12px;padding:9px 8px;font-size:.86rem;background:#f8fafc;color:var(--navy);font-weight:700;outline:none}
+body.dark-mode .per-form input{background:#0f172a;border-color:#334155;color:#e2e8f0}
+.per-curva{margin:10px 0 4px}
+.per-sv{width:100%;height:120px;display:block;background:#f1f5f9;border-radius:12px;cursor:crosshair}
+body.dark-mode .per-sv{background:#111827}
+.pc-area{fill:#38bdf855;stroke:#0284c7;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.pc-sep{stroke:#94a3b8;stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke;opacity:.6}
+.pc-lim{stroke:#f59e0b;stroke-width:1.5;stroke-dasharray:6 5;vector-effect:non-scaling-stroke}
+.pc-pico{fill:#dc2626;stroke:#fff;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.per-ejes{display:flex;justify-content:space-between;font-size:.7rem;font-weight:800;color:var(--muted);padding:2px 2px 0}
+.an-tab.per-z{grid-template-columns:1.6fr .7fr .7fr .7fr}
+.pc-dem{fill:none;stroke:#dc2626;stroke-width:1.4;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.9}
+.per-leg{display:flex;flex-wrap:wrap;gap:10px;font-size:.7rem;font-weight:800;color:var(--muted);padding:4px 2px 0}
+.per-leg span{display:inline-flex;align-items:center;gap:5px}
+.per-leg span::before{content:'';width:14px;height:3px;border-radius:2px;background:#0284c7}
+.per-leg .l2::before{background:#dc2626}
+.per-leg .l3::before{background:#f59e0b}

@@ -304,6 +304,34 @@
       <div class="ocu-g" id="anZonas"></div>
       <small class="lp-note" id="anNota"></small>
     </details>
+    <!-- v76: ocupación de todo el aeropuerto a lo largo del periodo que elija el usuario -->
+    <details class="an-box ocu-sec" id="perBox">
+      <summary>📈 Ocupación del aeropuerto en el periodo</summary>
+      <small class="lp-note">Toma los datos de la línea del tiempo y analiza el periodo completo: cuántas aeronaves hubo en tierra a cada hora, cuándo fue el pico, qué tamaños y qué sectores se apretaron, qué posiciones nunca se usaron y qué vuelos no encontraron puesto. Elige las fechas que quieras.</small>
+      <div class="per-form">
+        <label>Desde <input type="date" id="perIni"></label>
+        <label>Hasta <input type="date" id="perFin"></label>
+      </div>
+      <div class="ocu-stamp">De dónde salen los vuelos</div>
+      <div class="psn-chips" id="perFuente">
+        <button data-f="banco" class="on" title="Horarios públicos con rotaciones simuladas">🗓 Banco de pruebas</button>
+        <button data-f="archivo" title="CSV o JSON del AODB, del FIDS o tuyo">📄 Archivo propio</button>
+        <button data-f="red" title="Salidas y llegadas de OpenSky (histórico corto)">🌐 Traer de internet</button>
+      </div>
+      <div class="ocu-stamp" id="perVue"></div>
+      <div class="lp-actions ocu-act"><button id="perRun">↻ Actualizar el periodo</button><button id="perVer">⏱ Verlo en la línea del tiempo</button></div>
+      <input type="file" id="perFile" accept=".csv,.json,.txt,.tsv" hidden>
+      <div class="ocu-stamp" id="perEstado"></div>
+      <div id="perCurva" class="per-curva"></div>
+      <div id="perConc"></div>
+      <div class="an-t">Pico simultáneo por tamaño de avión</div>
+      <div class="an-tab" id="perCat"></div>
+      <div class="an-t">Ocupación por sector</div>
+      <div class="an-tab per-z" id="perZona"></div>
+      <div class="an-t">Posiciones más usadas</div>
+      <div id="perPsn"></div>
+      <small class="lp-note" id="perNota"></small>
+    </details>
     <div class="ocu-sum" id="ocuSum"></div>
     <details class="ocu-sec" id="semBox"><summary>📅 Semana completa</summary>
       <small class="lp-note">Siete días de operación armados con el banco de pruebas: cada día lleva su propio número de vuelos, los de carga entran de madrugada y de noche, y cada salida ocupa su posición desde que llega el avión que la opera. Se cruza la sala cuando el tablero la publica.</small>
@@ -380,7 +408,7 @@
 
 <!-- v51: barra de la línea del tiempo -->
 <div class="lin-bar" id="linBar" hidden role="group" aria-label="Línea del tiempo de ocupación">
-  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button></div>
+  <div class="lin-src" id="linSrc"><button data-s="adsb" class="on" title="Ocupación medida por ADS-B en las últimas 18 h">📡<span class="slbl"> Medido (18 h)</span></button><button data-s="oper" title="Operación completa del día, banco de pruebas">🗓<span class="slbl"> Día</span></button><button data-s="semana" title="Siete días de operación, con carga">📅<span class="slbl"> Semana</span></button><button data-s="rango" title="El periodo de fechas que elijas en Ocupación">📈<span class="slbl"> Periodo</span></button></div>
   <div class="lin-kpi" id="linKpi"></div>
   <div class="lin-strip" id="linStrip"></div>
   <div class="lin-ticks" id="linTicks"></div>
