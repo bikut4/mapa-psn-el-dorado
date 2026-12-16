@@ -1,6 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Exporta los datos de la v1 a las aplicaciones nuevas, aplicando lo que el usuario
-tenga guardado dentro del archivo (data/emb.json).
+"""Exporta los datos de la v1 a la v2, aplicando lo que el usuario tenga guardado
+dentro del archivo (data/emb.json).
+
+La aplicación de solo restricciones vive en su propio repositorio
+(bikut4/restricciones-psn-el-dorado) y tiene su propio exportador: allá se copian
+data/emb.json, data/geo_mapa.json y data/reglas.json a datos/fuente/ y se corre
+herramientas/exportar.py.
 
 La v1 guarda las posiciones movidas a mano en `psn_v30_pos` y las pinta encima de
 `geo_mapa.json`.  Si se exporta el archivo base sin esas correcciones, las PSN quedan
@@ -11,7 +16,7 @@ Uso: python3 -I tools/exportar.py
 import io, json, os, shutil
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
-DESTINOS = ['v2/datos/', 'restricciones/datos/']
+DESTINOS = ['v2/datos/']
 
 
 def leer(p):
