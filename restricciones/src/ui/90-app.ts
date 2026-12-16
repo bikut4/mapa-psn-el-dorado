@@ -13,7 +13,7 @@ interface Paquete {
 }
 
 /* ---------- pantalla de carga ---------- */
-let saltarPrecarga = false;
+let bajando = false;
 function paso(texto: string, pct: number, detalle = ''): void {
   txt('cargaPaso', texto);
   txt('cargaDetalle', detalle);
@@ -24,8 +24,6 @@ const respirar = (): Promise<void> => new Promise((r) => requestAnimationFrame((
 
 async function arrancar(p: Paquete): Promise<void> {
   const t0 = performance.now();
-  $('cargaSaltar').onclick = () => { saltarPrecarga = true; };
-
   paso('Preparando las posiciones y las reglas…', 6);
   await respirar();
   compilarRed(p.reglas);
@@ -46,26 +44,15 @@ async function arrancar(p: Paquete): Promise<void> {
   marcarSucio();
   conectarInterfaz();
 
-  $('cargaSaltar').hidden = false;
-  await precargarTeselas(
-    (hechas, total) => paso('Bajando la foto satelital del aeropuerto…', 22 + (hechas / total) * 74,
-      hechas + ' de ' + total + ' imágenes'),
-    () => saltarPrecarga,
-  );
-  $('cargaSaltar').hidden = true;
-
+  /* Nada más que pedir: el mapa de vectores ya viene dentro del archivo.  La foto
+     satelital solo se baja si el usuario la enciende en el menú. */
   paso('Listo', 100);
   await respirar();
-  ponerTeselas();
   txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · listo en ' +
     ((performance.now() - t0) / 1000).toFixed(1) + ' s');
   const capa = $('carga');
   capa.classList.add('listo');
   setTimeout(() => { capa.hidden = true; }, 400);
-  if (saltarPrecarga) {
-    saltarPrecarga = false;
-    precargarTeselas(() => {}, () => false);
-  }
 }
 
 /* ---------- selección ---------- */
@@ -238,10 +225,26 @@ function conectarInterfaz(): void {
     c.onchange = () => {
       (EST.capas as Record<string, boolean>)[c.dataset.capa!] = c.checked;
       invalidarFija();
-      if (c.dataset.capa === 'fondo') { if (window.__fondoCam) window.__fondoCam(); else ponerTeselas(); }
+      if (c.dataset.capa === 'fondo') {
+        encenderSatelite(c.checked);
+        txt('satEstado', c.checked ? 'Se van bajando las imágenes de lo que vas mirando.' : '');
+      }
       marcarSucio();
     };
   }
+  avisoFallo = (m) => { txt('satEstado', m); };
+  $('miBajarSat').onclick = async () => {
+    if (bajando) return;
+    const chk = document.querySelector<HTMLInputElement>('[data-capa=fondo]')!;
+    if (!chk.checked) { chk.checked = true; EST.capas.fondo = true; encenderSatelite(true); marcarSucio(); }
+    bajando = true;
+    await precargarTeselas(
+      (hechas, total) => txt('satEstado', 'Bajando ' + hechas + ' de ' + total + ' imágenes…'),
+      () => false,
+    );
+    bajando = false;
+    txt('satEstado', 'Foto satelital completa: moverse por el mapa ya no pide nada.');
+  };
   for (const b of Array.from(document.querySelectorAll<HTMLButtonElement>('#segTamano button')))
     b.onclick = () => {
       EST.tamano = b.dataset.tam as 'cat' | 'real';

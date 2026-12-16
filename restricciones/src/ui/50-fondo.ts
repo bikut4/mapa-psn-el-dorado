@@ -19,7 +19,10 @@ const fallidas = new Set<string>();
 const colgadas = new Set<string>();
 let zActual = -1;
 let temporizador = 0;
-let FONDO: 'sat' | 'osm' | 'none' = 'sat';
+/* Arranca APAGADO: esta aplicación responde con el mapa de vectores, que ya va dentro
+   del archivo.  La foto satelital es un gusto, no un requisito, y se pide solo si el
+   usuario la enciende. */
+let FONDO: 'sat' | 'osm' | 'none' = 'none';
 let opacidadFondo = 100;
 
 const urlTesela = (z: number, x: number, y: number): string =>
@@ -165,6 +168,15 @@ function cuentaPrecarga(zMin = Z_MIN, zMax = Z_MAX): number {
  * Baja la foto satelital de TODO el aeropuerto, de los niveles más lejanos a los más
  * cercanos, con unas pocas descargas a la vez.  Lo que se baja se queda en memoria.
  */
+/** Se rinde si el servidor de la foto no responde: no deja la aplicación esperando. */
+let avisoFallo: ((m: string) => void) | null = null;
+function encenderSatelite(on: boolean): void {
+  FONDO = on ? 'sat' : 'none';
+  if (!on) { for (const g of grupos.values()) g.style.display = 'none'; return; }
+  if (window.__fondoCam) window.__fondoCam();
+  ponerTeselas();
+}
+
 async function precargarTeselas(
   avisar: (hechas: number, total: number) => void,
   cancelado: () => boolean,
@@ -188,11 +200,15 @@ async function precargarTeselas(
           const fin = (): void => res();
           im.addEventListener('load', fin, { once: true });
           im.addEventListener('error', fin, { once: true });
-          setTimeout(fin, 8000);
+          setTimeout(fin, 4000);   /* no esperar eternamente a un servidor que no responde */
         });
       }
       hechas++;
       if (hechas % 3 === 0 || hechas === total) avisar(hechas, total);
+      if (fallidas.size >= 12 && teselas.size === 0) {
+        if (avisoFallo) avisoFallo('No se pudo traer la foto satelital. El mapa funciona igual sin ella.');
+        return;
+      }
     }
   };
   await Promise.all(Array.from({ length: 6 }, obrero));

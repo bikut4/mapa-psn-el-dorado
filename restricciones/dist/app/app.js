@@ -319,7 +319,7 @@ const EST = {
     cat: -1,
     vista: 'real',
     tamano: 'cat',
-    capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: true },
+    capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: false },
     /** Atenuar las posiciones donde el avión elegido no cabe. */
     atenuarNoCaben: true,
     moviendo: false,
@@ -353,6 +353,8 @@ function recalcular() {
         for (const p of dondeCabe(c))
             CABEN.add(p);
     }
+    if (typeof marcarE15 === 'function')
+        marcarE15();
     AFECTADAS.clear();
     const salida = [];
     for (const p of EST.seleccion) {
@@ -490,6 +492,42 @@ function envergaduraDe(p, modelo) {
         : EST.cat >= 0 && cabe(p, EST.cat) ? EST.cat : catAsumida(p);
     return FLOTA.env_std[CATS[cat]] || 35;
 }
+const ESTAMPAS = new Map();
+/** Tamaños a los que se guarda la estampa; se pega escalada al tamaño exacto. */
+const ESCALONES = [12, 18, 26, 38, 54, 76, 108, 152, 214, 300];
+const escalonDe = (px) => {
+    for (const e of ESCALONES)
+        if (px <= e)
+            return e;
+    return 0; /* más grande que el último: se dibuja el trazo real */
+};
+function estampaDe(modelo, color, escalon, dpr) {
+    const clave = modelo + '|' + color + '|' + escalon + '|' + dpr;
+    const ya = ESTAMPAS.get(clave);
+    if (ya)
+        return ya;
+    const s = silueta(modelo);
+    const largo = Math.max(s.b, s.l);
+    /* el lienzo es cuadrado para poder girarlo sin recortar */
+    const lado = Math.ceil(escalon * (largo / s.b) * 1.08);
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(lado * dpr);
+    c.height = Math.ceil(lado * dpr);
+    const g = c.getContext('2d');
+    const esc = (escalon / s.b) * dpr;
+    g.setTransform(esc, 0, 0, esc, (lado * dpr) / 2, (lado * dpr) / 2);
+    g.fillStyle = color;
+    g.fill(s.cuerpo);
+    g.fill(s.piezas);
+    if (escalon >= 38) {
+        g.fillStyle = '#ffffff';
+        g.globalAlpha = 0.4;
+        g.fill(s.claro);
+    }
+    const e = { lienzo: c, lado };
+    ESTAMPAS.set(clave, e);
+    return e;
+}
 
 "use strict";
 /* Interfaz · el mapa, dibujado en un lienzo.
@@ -529,6 +567,42 @@ function iniciarLienzo(c, geo, esq) {
     aplicarVista();
     ajustarTamano();
 }
+/* La E15 es un solo puesto con cinco variantes según el avión (E15, E15A…E15D).  En el
+   mapa se dibuja UNA, como en la versión original; cuál, depende del avión elegido. */
+const E15 = ['E15', 'E15A', 'E15B', 'E15C', 'E15D'];
+let E15IDX = [];
+let OCULTA = new Uint8Array(0);
+function unificarE15() {
+    E15IDX = E15.map((id) => RED.indice.get(id) ?? -1).filter((p) => p >= 0);
+    if (E15IDX.length < 2)
+        return;
+    const base = E15IDX[0];
+    for (const p of E15IDX) {
+        PX[p] = PX[base];
+        PY[p] = PY[base];
+        PROT[p] = PROT[base];
+    }
+    marcarE15();
+}
+/** Deja visible la variante que admite el avión elegido, y esconde las demás. */
+function marcarE15() {
+    if (OCULTA.length !== RED.n)
+        OCULTA = new Uint8Array(RED.n);
+    if (E15IDX.length < 2)
+        return;
+    let elegida = E15IDX[0];
+    if (typeof hayAvion === 'function' && hayAvion()) {
+        const c = EST.modelo ? RED.catDeModelo.get(EST.modelo) ?? -1 : EST.cat;
+        const cabeAqui = E15IDX.filter((p) => cabe(p, c));
+        if (cabeAqui.length)
+            elegida = cabeAqui[0];
+    }
+    const sel = E15IDX.find((p) => EST.seleccion.has(p));
+    if (sel !== undefined)
+        elegida = sel;
+    for (const p of E15IDX)
+        OCULTA[p] = p === elegida ? 0 : 1;
+}
 /** Pasa las coordenadas de la vista elegida a los arreglos de dibujo. */
 function aplicarVista() {
     const n = RED.n;
@@ -547,11 +621,28 @@ function aplicarVista() {
     }
     MUNDO = real ? { w: GEO.W, h: GEO.H } : { w: ESQ.W, h: ESQ.H };
     UPM = real ? GEO.S : 1.15;
+    unificarE15();
     invalidarFija();
 }
 let dpr = 1;
+/* Mientras se arrastra se dibuja a menos densidad y al soltar se devuelve la nitidez.
+   En una pantalla del doble de densidad son cuatro veces menos píxeles por cuadro, y
+   eso es lo que decide si el movimiento va a 60 o a 30 por segundo.  Nadie nota la
+   diferencia con el mapa en movimiento. */
+const densidadPlena = () => Math.min(2, window.devicePixelRatio || 1);
+const densidadMovil = () => Math.min(1.25, densidadPlena());
+function fijarDensidad(moviendoAhora) {
+    const d = moviendoAhora ? densidadMovil() : densidadPlena();
+    if (Math.abs(d - dpr) < 0.01)
+        return;
+    dpr = d;
+    const w = lienzo.clientWidth, h = lienzo.clientHeight;
+    lienzo.width = Math.round(w * dpr);
+    lienzo.height = Math.round(h * dpr);
+    marcarSucio();
+}
 function ajustarTamano() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = densidadPlena();
     const w = lienzo.clientWidth, h = lienzo.clientHeight;
     if (lienzo.width !== Math.round(w * dpr) || lienzo.height !== Math.round(h * dpr)) {
         lienzo.width = Math.round(w * dpr);
@@ -580,39 +671,31 @@ const aMundo = (sx, sy) => [
     CAM.cy + (sy - CAM.vh / 2) / CAM.k,
 ];
 const visible = (v, x, y, r) => x + r >= v.x0 && x - r <= v.x1 && y + r >= v.y0 && y - r <= v.y1;
-/* ---------- capa fija: lo que no cambia se dibuja una vez y se pega ----------
-   Plataformas, edificios, pistas y calles son siempre iguales: solo se mueven con la
-   cámara.  Se dibujan en un lienzo aparte, más grande que la pantalla, y mientras se
-   arrastra basta con pegarlo corrido.  Se rehace solo al cambiar el acercamiento o al
-   salirse del margen. */
-let fija = null;
-let fijaCtx = null;
-const fijaEst = { cx: 0, cy: 0, k: 0, firma: '', valida: false };
-const PAD = 0.3;
-const firmaCapas = () => EST.vista + '|' + Object.values(EST.capas).map((b) => (b ? 1 : 0)).join('');
-function rehacerFija() {
-    const w = Math.ceil(CAM.vw * (1 + 2 * PAD)), h = Math.ceil(CAM.vh * (1 + 2 * PAD));
-    if (!fija) {
-        fija = document.createElement('canvas');
-        fijaCtx = fija.getContext('2d');
-    }
-    if (fija.width !== Math.round(w * dpr) || fija.height !== Math.round(h * dpr)) {
-        fija.width = Math.round(w * dpr);
-        fija.height = Math.round(h * dpr);
-    }
-    const g = fijaCtx;
+/* ---------- el cuadro ----------
+   Se dibuja todo de una, en un solo lienzo.  Medido con el procesador frenado ocho
+   veces, el mapa entero cuesta 2 a 4 ms: no vale la pena guardar capas aparte, y una
+   lámina grande flotando le sale más cara al navegador que volver a trazar. */
+const invalidarFija = () => { };
+function pintar() {
+    cuadro = 0;
+    if (!sucio)
+        return;
+    sucio = false;
     const k = CAM.k;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.clearRect(0, 0, w, h);
-    g.setTransform(k * dpr, 0, 0, k * dpr, (w / 2 - CAM.cx * k) * dpr, (h / 2 - CAM.cy * k) * dpr);
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
     const v = {
-        x0: CAM.cx - w / 2 / k, y0: CAM.cy - h / 2 / k,
-        x1: CAM.cx + w / 2 / k, y1: CAM.cy + h / 2 / k,
+        x0: CAM.cx - CAM.vw / 2 / k, y0: CAM.cy - CAM.vh / 2 / k,
+        x1: CAM.cx + CAM.vw / 2 / k, y1: CAM.cy + CAM.vh / 2 / k,
     };
-    const antes = ctx;
-    ctx = g;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (EST.vista === 'real' && EST.capas.fondo)
+        ctx.clearRect(0, 0, CAM.vw, CAM.vh);
+    else {
+        ctx.fillStyle = COLOR.fondo;
+        ctx.fillRect(0, 0, CAM.vw, CAM.vh);
+    }
+    ctx.setTransform(k * dpr, 0, 0, k * dpr, (CAM.vw / 2 - CAM.cx * k) * dpr, (CAM.vh / 2 - CAM.cy * k) * dpr);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
     if (EST.vista === 'real') {
         if (EST.capas.plataformas)
             dibujarPlataformas(v);
@@ -626,48 +709,6 @@ function rehacerFija() {
     else {
         dibujarZonas(v);
     }
-    ctx = antes;
-    fijaEst.cx = CAM.cx;
-    fijaEst.cy = CAM.cy;
-    fijaEst.k = k;
-    fijaEst.firma = firmaCapas();
-    fijaEst.valida = true;
-}
-function fijaSirve() {
-    if (!fijaEst.valida || !fija)
-        return false;
-    if (fijaEst.k !== CAM.k || fijaEst.firma !== firmaCapas())
-        return false;
-    const dx = Math.abs(CAM.cx - fijaEst.cx) * CAM.k, dy = Math.abs(CAM.cy - fijaEst.cy) * CAM.k;
-    return dx <= CAM.vw * PAD && dy <= CAM.vh * PAD;
-}
-const invalidarFija = () => { fijaEst.valida = false; };
-function pintar() {
-    cuadro = 0;
-    if (!sucio)
-        return;
-    sucio = false;
-    const k = CAM.k;
-    const v = {
-        x0: CAM.cx - CAM.vw / 2 / k, y0: CAM.cy - CAM.vh / 2 / k,
-        x1: CAM.cx + CAM.vw / 2 / k, y1: CAM.cy + CAM.vh / 2 / k,
-    };
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, CAM.vw, CAM.vh);
-    if (!(EST.vista === 'real' && EST.capas.fondo)) {
-        ctx.fillStyle = COLOR.fondo;
-        ctx.fillRect(0, 0, CAM.vw, CAM.vh);
-    }
-    /* la capa fija, pegada con el corrimiento que toque */
-    if (!fijaSirve())
-        rehacerFija();
-    const w = fija.width / dpr, h = fija.height / dpr;
-    const ox = CAM.vw / 2 - w / 2 - (CAM.cx - fijaEst.cx) * k;
-    const oy = CAM.vh / 2 - h / 2 - (CAM.cy - fijaEst.cy) * k;
-    ctx.drawImage(fija, 0, 0, fija.width, fija.height, ox, oy, w, h);
-    ctx.setTransform(k * dpr, 0, 0, k * dpr, (CAM.vw / 2 - CAM.cx * k) * dpr, (CAM.vh / 2 - CAM.cy * k) * dpr);
-    ctx.lineJoin = 'round';
-    ctx.lineCap = 'round';
     dibujarEnlaces(v);
     dibujarAviones(v);
     /* mientras se arrastra no se escriben los rótulos: el texto es lo más caro de dibujar */
@@ -808,6 +849,8 @@ function dibujarAviones(v) {
     const conAvion = hayAvion();
     const radioMax = 80 * UPM; /* ningún avión pasa de eso: sirve para descartar rápido */
     for (let p = 0; p < RED.n; p++) {
+        if (OCULTA[p])
+            continue;
         if (!visible(v, PX[p], PY[p], radioMax))
             continue;
         const modelo = modeloParaPosicion(p);
@@ -815,17 +858,25 @@ function dibujarAviones(v) {
         const s = silueta(modelo);
         const esc = (b / s.b) * UPM;
         const entra = !conAvion || CABEN.has(p);
-        /* con un avión elegido, donde no cabe se insinúa y donde cabe lleva su marca */
+        const color = colorDe(p);
         if (conAvion && !entra && EST.atenuarNoCaben && !EST.seleccion.has(p) && !AFECTADAS.has(p))
             ctx.globalAlpha = 0.16;
+        /* envergadura en pantalla: decide si se pega una estampa o se traza de verdad */
+        const pxEnv = b * UPM * CAM.k;
+        const escalon = escalonDe(pxEnv);
         ctx.save();
         ctx.translate(PX[p], PY[p]);
         ctx.rotate(PROT[p]);
-        ctx.scale(esc, esc);
-        ctx.fillStyle = colorDe(p);
-        ctx.fill(s.cuerpo);
-        ctx.fill(s.piezas);
-        if (CAM.k * esc > 0.25) {
+        if (escalon) {
+            const e = estampaDe(modelo, color, escalon, dpr);
+            const lado = (e.lado / escalon) * b * UPM; /* del escalón al tamaño real del mundo */
+            ctx.drawImage(e.lienzo, -lado / 2, -lado / 2, lado, lado);
+        }
+        else {
+            ctx.scale(esc, esc);
+            ctx.fillStyle = color;
+            ctx.fill(s.cuerpo);
+            ctx.fill(s.piezas);
             ctx.fillStyle = '#ffffff';
             ctx.globalAlpha *= 0.4;
             ctx.fill(s.claro);
@@ -855,10 +906,12 @@ function dibujarRotulos(v) {
     ctx.strokeStyle = COLOR.textoHalo;
     ctx.fillStyle = COLOR.texto;
     for (let p = 0; p < RED.n; p++) {
+        if (OCULTA[p])
+            continue;
         const y = PY[p] + 30 * UPM;
         if (!visible(v, PX[p], y, 40 * UPM))
             continue;
-        const t = RED.ids[p];
+        const t = E15IDX.includes(p) ? 'E15' : RED.ids[p];
         ctx.strokeText(t, PX[p], y);
         ctx.fillText(t, PX[p], y);
     }
@@ -868,6 +921,8 @@ function posicionEn(sx, sy) {
     const [wx, wy] = aMundo(sx, sy);
     let mejor = -1, mejorD = Infinity;
     for (let p = 0; p < RED.n; p++) {
+        if (OCULTA[p])
+            continue;
         const dx = wx - PX[p], dy = wy - PY[p];
         const d = dx * dx + dy * dy;
         const r = 26 * UPM;
@@ -893,11 +948,16 @@ function moviendo(on) {
     if (on) {
         if (!EST.moviendo) {
             EST.moviendo = true;
+            fijarDensidad(true);
             marcarSucio();
         }
     }
     else {
-        soltarTimer = window.setTimeout(() => { EST.moviendo = false; marcarSucio(); }, 80);
+        soltarTimer = window.setTimeout(() => {
+            EST.moviendo = false;
+            fijarDensidad(false);
+            marcarSucio();
+        }, 80);
     }
 }
 const limitarK = (k) => Math.max(CAM.kMin, Math.min(CAM.kMax, k));
@@ -1026,7 +1086,10 @@ const fallidas = new Set();
 const colgadas = new Set();
 let zActual = -1;
 let temporizador = 0;
-let FONDO = 'sat';
+/* Arranca APAGADO: esta aplicación responde con el mapa de vectores, que ya va dentro
+   del archivo.  La foto satelital es un gusto, no un requisito, y se pide solo si el
+   usuario la enciende. */
+let FONDO = 'none';
 let opacidadFondo = 100;
 const urlTesela = (z, x, y) => FONDO === 'sat'
     ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
@@ -1175,6 +1238,19 @@ function cuentaPrecarga(zMin = Z_MIN, zMax = Z_MAX) {
  * Baja la foto satelital de TODO el aeropuerto, de los niveles más lejanos a los más
  * cercanos, con unas pocas descargas a la vez.  Lo que se baja se queda en memoria.
  */
+/** Se rinde si el servidor de la foto no responde: no deja la aplicación esperando. */
+let avisoFallo = null;
+function encenderSatelite(on) {
+    FONDO = on ? 'sat' : 'none';
+    if (!on) {
+        for (const g of grupos.values())
+            g.style.display = 'none';
+        return;
+    }
+    if (window.__fondoCam)
+        window.__fondoCam();
+    ponerTeselas();
+}
 async function precargarTeselas(avisar, cancelado, zMin = Z_MIN, zMax = Z_MAX) {
     const total = cuentaPrecarga(zMin, zMax);
     let hechas = 0;
@@ -1198,12 +1274,17 @@ async function precargarTeselas(avisar, cancelado, zMin = Z_MIN, zMax = Z_MAX) {
                     const fin = () => res();
                     im.addEventListener('load', fin, { once: true });
                     im.addEventListener('error', fin, { once: true });
-                    setTimeout(fin, 8000);
+                    setTimeout(fin, 4000); /* no esperar eternamente a un servidor que no responde */
                 });
             }
             hechas++;
             if (hechas % 3 === 0 || hechas === total)
                 avisar(hechas, total);
+            if (fallidas.size >= 12 && teselas.size === 0) {
+                if (avisoFallo)
+                    avisoFallo('No se pudo traer la foto satelital. El mapa funciona igual sin ella.');
+                return;
+            }
         }
     };
     await Promise.all(Array.from({ length: 6 }, obrero));
@@ -1218,7 +1299,7 @@ const txt = (id, s) => { const e = document.getElementById(id); if (e)
     e.textContent = s; };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* ---------- pantalla de carga ---------- */
-let saltarPrecarga = false;
+let bajando = false;
 function paso(texto, pct, detalle = '') {
     txt('cargaPaso', texto);
     txt('cargaDetalle', detalle);
@@ -1229,7 +1310,6 @@ function paso(texto, pct, detalle = '') {
 const respirar = () => new Promise((r) => requestAnimationFrame(() => r()));
 async function arrancar(p) {
     const t0 = performance.now();
-    $('cargaSaltar').onclick = () => { saltarPrecarga = true; };
     paso('Preparando las posiciones y las reglas…', 6);
     await respirar();
     compilarRed(p.reglas);
@@ -1250,21 +1330,15 @@ async function arrancar(p) {
         window.__fondoCam();
     marcarSucio();
     conectarInterfaz();
-    $('cargaSaltar').hidden = false;
-    await precargarTeselas((hechas, total) => paso('Bajando la foto satelital del aeropuerto…', 22 + (hechas / total) * 74, hechas + ' de ' + total + ' imágenes'), () => saltarPrecarga);
-    $('cargaSaltar').hidden = true;
+    /* Nada más que pedir: el mapa de vectores ya viene dentro del archivo.  La foto
+       satelital solo se baja si el usuario la enciende en el menú. */
     paso('Listo', 100);
     await respirar();
-    ponerTeselas();
     txt('estado', RED.n + ' posiciones · ' + RED.m + ' reglas · listo en ' +
         ((performance.now() - t0) / 1000).toFixed(1) + ' s');
     const capa = $('carga');
     capa.classList.add('listo');
     setTimeout(() => { capa.hidden = true; }, 400);
-    if (saltarPrecarga) {
-        saltarPrecarga = false;
-        precargarTeselas(() => { }, () => false);
-    }
 }
 /* ---------- selección ---------- */
 function tocarPosicion(psn) {
@@ -1435,14 +1509,28 @@ function conectarInterfaz() {
             EST.capas[c.dataset.capa] = c.checked;
             invalidarFija();
             if (c.dataset.capa === 'fondo') {
-                if (window.__fondoCam)
-                    window.__fondoCam();
-                else
-                    ponerTeselas();
+                encenderSatelite(c.checked);
+                txt('satEstado', c.checked ? 'Se van bajando las imágenes de lo que vas mirando.' : '');
             }
             marcarSucio();
         };
     }
+    avisoFallo = (m) => { txt('satEstado', m); };
+    $('miBajarSat').onclick = async () => {
+        if (bajando)
+            return;
+        const chk = document.querySelector('[data-capa=fondo]');
+        if (!chk.checked) {
+            chk.checked = true;
+            EST.capas.fondo = true;
+            encenderSatelite(true);
+            marcarSucio();
+        }
+        bajando = true;
+        await precargarTeselas((hechas, total) => txt('satEstado', 'Bajando ' + hechas + ' de ' + total + ' imágenes…'), () => false);
+        bajando = false;
+        txt('satEstado', 'Foto satelital completa: moverse por el mapa ya no pide nada.');
+    };
     for (const b of Array.from(document.querySelectorAll('#segTamano button')))
         b.onclick = () => {
             EST.tamano = b.dataset.tam;

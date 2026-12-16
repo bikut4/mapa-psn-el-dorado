@@ -17,6 +17,9 @@ aplicación. Esta es solo el consultor de restricciones, y por eso abre en un se
   donde no, y te dice en cuántas de las 137 entra. Las restricciones se recalculan con ese avión.
 - Puedes elegir **varias posiciones a la vez** para ver el efecto combinado.
 - Se instala en el celular y **funciona sin señal**.
+- **No pide nada a la red al abrir.** El mapa de vectores va dentro del archivo. La foto
+  satelital está apagada y es opcional: se enciende en el menú, y ahí se puede bajar
+  completa si quieres moverte sin esperas.
 
 ## Las dos entregas
 
@@ -57,8 +60,8 @@ python3 -I herramientas/probar.py --shot    # humo en tres pantallas + medición
 
 | | |
 |---|---|
-| Abrir (con el satélite completo bajado) | **0,7 – 1,1 s** |
-| Arrastrar el mapa, procesador frenado 4× | **16,7 ms por cuadro**, el tope de la pantalla |
+| Abrir, sin internet | **0,1 s** · cero peticiones a la red |
+| Arrastrar el mapa, procesador frenado 8×, pantalla de triple densidad | **16,7 ms por cuadro**, el tope de la pantalla |
 | Tamaño del archivo suelto | **169 KB** |
 
 El motor de reglas es el mismo que el de la aplicación grande, verificado contra el original con
@@ -78,3 +81,18 @@ No es la asignación real de OPAIN: sirve para consultar y planear, no para oper
 
 Se edita `datos/reglas.json` y se vuelve a armar. La aplicación grande
 (`mapa-psn-el-dorado`) usa el mismo archivo: conviene cambiarlo en un solo lado y copiarlo.
+
+## Lo que se aprendió midiendo
+
+- Dibujar el mapa entero cuesta **2 a 4 ms** con el procesador frenado ocho veces. El dibujo
+  nunca fue el problema.
+- Lo que decidía la fluidez era **cuántos píxeles tiene que pintar el navegador**: en una
+  pantalla de doble densidad son cuatro veces más. Por eso, **mientras se arrastra se baja la
+  densidad** y al soltar se devuelve la nitidez. Con eso pasó de 33 a 16,7 ms por cuadro.
+- Guardar las capas quietas en una lámina aparte para pegarla corrida **salió peor**: copiar
+  esa lámina costaba 83 ms por cuadro, más que volver a trazar todo. Se quitó.
+- Las posiciones del mapa real salen de `geo_mapa.json` **más las correcciones que el usuario
+  guardó en la v1** (`data/emb.json`). Se aplican con `tools/exportar.py` del otro repositorio.
+  Sin eso, 127 posiciones quedan donde estaban antes de acomodarlas.
+- La **E15** es un solo puesto con cinco variantes según el avión; en el mapa se dibuja una sola,
+  como en la versión original, y cambia a la variante que admite el avión elegido.

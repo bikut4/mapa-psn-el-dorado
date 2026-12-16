@@ -31,7 +31,7 @@ const EST = {
   cat: -1,
   vista: 'real' as 'real' | 'esquema',
   tamano: 'cat' as 'cat' | 'real',
-  capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: true },
+  capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: false },
   /** Atenuar las posiciones donde el avión elegido no cabe. */
   atenuarNoCaben: true,
   moviendo: false,
@@ -67,6 +67,7 @@ function recalcular(): void {
     for (const p of dondeCabe(c)) CABEN.add(p);
   }
 
+  if (typeof marcarE15 === 'function') marcarE15();
   AFECTADAS.clear();
   const salida: Afectacion[] = [];
   for (const p of EST.seleccion) {

@@ -235,7 +235,6 @@ button{font:inherit;color:inherit}
     <p id="cargaPaso">Preparando…</p>
     <div class="cargaBarra"><i id="cargaRelleno"></i></div>
     <p id="cargaDetalle" class="cargaChico"></p>
-    <button id="cargaSaltar" class="cargaSaltar" hidden>Entrar ya y seguir bajando el satélite</button>
   </div>
 </div>
 
@@ -265,13 +264,16 @@ button{font:inherit;color:inherit}
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
-      <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
       <label><input type="checkbox" data-capa="plataformas" checked> Plataformas</label>
       <label><input type="checkbox" data-capa="calles" checked> Calles</label>
       <label><input type="checkbox" data-capa="pistas" checked> Pistas</label>
       <label><input type="checkbox" data-capa="edificios" checked> Edificios</label>
       <label><input type="checkbox" data-capa="rotulos" checked> Rótulos</label>
     </div>
+    <div class="menuTitulo">Foto satelital</div>
+    <label class="menuChk"><input type="checkbox" data-capa="fondo"> Mostrar la foto satelital</label>
+    <button class="menuItem" id="miBajarSat">⬇ Bajarla completa para moverse sin esperas</button>
+    <p id="satEstado" class="estado"></p>
     <div class="menuTitulo">Tamaño de los aviones</div>
     <div class="segmento" id="segTamano">
       <button data-tam="cat" class="on">Por categoría</button>

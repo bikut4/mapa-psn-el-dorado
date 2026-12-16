@@ -123,3 +123,43 @@ function envergaduraDe(p: number, modelo: string): number {
     : EST.cat >= 0 && cabe(p, EST.cat) ? EST.cat : catAsumida(p);
   return FLOTA.env_std[CATS[cat]] || 35;
 }
+
+/* ---------- estampas: cada silueta dibujada una vez y pegada ----------
+   Rellenar 137 contornos con sus motores en cada cuadro es lo más caro que queda.
+   Cada combinación de tipo, color y tamaño se dibuja UNA vez en un lienzo pequeño y
+   después solo se pega girada, que es una operación del navegador. */
+interface Estampa { lienzo: HTMLCanvasElement; lado: number; }
+const ESTAMPAS = new Map<string, Estampa>();
+/** Tamaños a los que se guarda la estampa; se pega escalada al tamaño exacto. */
+const ESCALONES = [12, 18, 26, 38, 54, 76, 108, 152, 214, 300];
+const escalonDe = (px: number): number => {
+  for (const e of ESCALONES) if (px <= e) return e;
+  return 0;                      /* más grande que el último: se dibuja el trazo real */
+};
+
+function estampaDe(modelo: string, color: string, escalon: number, dpr: number): Estampa {
+  const clave = modelo + '|' + color + '|' + escalon + '|' + dpr;
+  const ya = ESTAMPAS.get(clave);
+  if (ya) return ya;
+  const s = silueta(modelo);
+  const largo = Math.max(s.b, s.l);
+  /* el lienzo es cuadrado para poder girarlo sin recortar */
+  const lado = Math.ceil(escalon * (largo / s.b) * 1.08);
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(lado * dpr);
+  c.height = Math.ceil(lado * dpr);
+  const g = c.getContext('2d')!;
+  const esc = (escalon / s.b) * dpr;
+  g.setTransform(esc, 0, 0, esc, (lado * dpr) / 2, (lado * dpr) / 2);
+  g.fillStyle = color;
+  g.fill(s.cuerpo);
+  g.fill(s.piezas);
+  if (escalon >= 38) {
+    g.fillStyle = '#ffffff';
+    g.globalAlpha = 0.4;
+    g.fill(s.claro);
+  }
+  const e: Estampa = { lienzo: c, lado };
+  ESTAMPAS.set(clave, e);
+  return e;
+}

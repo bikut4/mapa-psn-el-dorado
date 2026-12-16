@@ -11,9 +11,13 @@ let soltarTimer = 0;
 function moviendo(on: boolean): void {
   clearTimeout(soltarTimer);
   if (on) {
-    if (!EST.moviendo) { EST.moviendo = true; marcarSucio(); }
+    if (!EST.moviendo) { EST.moviendo = true; fijarDensidad(true); marcarSucio(); }
   } else {
-    soltarTimer = window.setTimeout(() => { EST.moviendo = false; marcarSucio(); }, 80);
+    soltarTimer = window.setTimeout(() => {
+      EST.moviendo = false;
+      fijarDensidad(false);
+      marcarSucio();
+    }, 80);
   }
 }
 
