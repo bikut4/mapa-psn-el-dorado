@@ -22,6 +22,16 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
   ADS-B y la importación de datos. Léela en `v2/LEEME.md`. **No mezcles las dos**: un cambio de
   reglas o de datos se hace en `data/` y se copia a `v2/datos/`.
 
+## Hay un tercer proyecto
+
+- **`restricciones/`** es la aplicación de solo restricciones, que vive en su propio repositorio
+  (`bikut4/restricciones-psn-el-dorado`). La carpeta de aquí es la copia de trabajo: al cambiarla,
+  súbela también allá. Léela en `restricciones/LEEME.md`.
+- **`python3 -I tools/exportar.py`** copia los datos de la v1 a las dos aplicaciones nuevas
+  aplicando las posiciones que el usuario guardó dentro del archivo (`data/emb.json`). **Córrelo
+  siempre** después de tocar `data/reglas.json` o `data/geo_mapa.json`, o las PSN del mapa real
+  quedan donde estaban antes de que él las acomodara (127 de ellas).
+
 ## Reglas de trabajo (así se ahorra)
 
 1. **No leas `index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo

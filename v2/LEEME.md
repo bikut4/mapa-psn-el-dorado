@@ -125,9 +125,16 @@ Mientras tanto, **la v1 es la que se usa en la operación**.
 - Se arma **un día antes y otro después** del periodo y se descartan.
 - El recorte y la transformación del fondo van en **elementos distintos**: si el mismo elemento
   recorta y se escala, el recorte se escala con él y el satélite se encoge a una esquina.
-- Lo que no cambia (plataformas, edificios, pistas, calles) se dibuja **una vez** en un lienzo
-  aparte más grande que la pantalla y se pega corrido mientras se arrastra. Se rehace solo al
-  cambiar el acercamiento o al salirse del margen.
+- **Se dibuja todo en un solo lienzo, en cada cuadro.** Medido con el procesador frenado ocho
+  veces, el mapa entero cuesta 2 a 4 ms. Guardar las capas quietas en una lámina aparte para
+  pegarla corrida costaba 83 ms por cuadro: mucho peor. No lo vuelvas a intentar sin medir.
+- **Mientras se arrastra se baja la densidad del lienzo** y al soltar se devuelve la nitidez.
+  En una pantalla de doble densidad son cuatro veces menos píxeles por cuadro, y eso es lo que
+  decide si el movimiento va a 60 o a 30 por segundo.
+- Las posiciones del mapa real salen de `geo_mapa.json` **más lo que el usuario guardó en la v1**
+  (`data/emb.json`): se aplican con `python3 -I tools/exportar.py`. Sin eso, 127 posiciones
+  quedan donde estaban antes de acomodarlas.
+- La **E15** se dibuja como una sola, con la variante que admite el avión o la que esté ocupada.
 - Las teselas **viven en memoria pero se cuelgan en la página solo si se ven**: 200 imágenes
   colgadas obligan al navegador a mantener una capa enorme.
 - Mientras se arrastra **no se escriben los rótulos**: el texto es lo más caro de dibujar.

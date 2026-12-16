@@ -52,6 +52,7 @@ function recalcularAfectadas(): void {
   const firma = [...EST.seleccion].join(',') + '|' + (EST.modelo || '') + '|' + EST.cat;
   if (firma === afectadasFirma) return;
   afectadasFirma = firma;
+  if (typeof marcarE15 === 'function') marcarE15();
   AFECTADAS.clear();
   const salida: Afectacion[] = [];
   for (const p of EST.seleccion) {

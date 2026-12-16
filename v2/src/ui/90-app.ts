@@ -419,5 +419,6 @@ function mostrarPaso(i: number): void {
   }
   EST.ocupadas = ocu;
   EST.cerradasLinea = cer;
+  marcarE15();
   marcarSucio();
 }
