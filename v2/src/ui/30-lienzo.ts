@@ -25,7 +25,7 @@ const COLOR = {
   calle: '#94a3b8', calleEje: '#facc15',
   edificio: '#cbd5e1', edificioBorde: '#94a3b8',
   avion: '#2563eb', avionRemoto: '#7c3aed', avionCerrado: '#dc2626',
-  avionElegido: '#16a34a', avionLimitado: '#f59e0b', avionOcupado: '#0d9488',
+  avionElegido: '#16a34a', avionLimitado: '#f59e0b', avionOcupado: '#0d9488', cabe: '#16a34a',
   borde: '#0b1220',
   texto: '#0f172a', textoHalo: '#ffffff',
   zona: '#f8fafc', zonaBorde: '#e2e8f0',
@@ -59,6 +59,8 @@ function marcarE15(): void {
   let elegida = E15IDX[0];
   const c = EST.modelo ? RED.catDeModelo.get(EST.modelo) ?? -1 : EST.cat;
   if (c >= 0) { const q = E15IDX.filter((p) => cabe(p, c)); if (q.length) elegida = q[0]; }
+  /* manda la que el usuario eligió a mano en el cuadro de la E15 */
+  if (EST.e15) { const m = RED.indice.get(EST.e15); if (m !== undefined) elegida = m; }
   const ocu = E15IDX.find((p) => EST.ocupadas.has(p));
   const sel = E15IDX.find((p) => EST.seleccion.has(p));
   if (ocu !== undefined) elegida = ocu;
@@ -267,6 +269,7 @@ function colorDe(p: number): string {
 
 function dibujarAviones(v: Vista): void {
   const linea = EST.pasoLinea >= 0;
+  const conAvion = hayAvion();
   const radioMax = 80 * UPM;        /* ningún avión pasa de eso: sirve para descartar rápido */
   for (let p = 0; p < RED.n; p++) {
     if (OCULTA[p]) continue;
@@ -275,6 +278,19 @@ function dibujarAviones(v: Vista): void {
     const b = envergaduraDe(p, modelo);
     const s = silueta(modelo);
     const esc = (b / s.b) * UPM;
+    const entra = !conAvion || CABEN.has(p);
+    const suelta = !EST.seleccion.has(p) && !AFECTADAS.has(p);
+    /* con avión elegido: donde no cabe se apaga, y donde cabe lleva su aro verde */
+    if (conAvion && !linea && !entra && EST.atenuarNoCaben && suelta) ctx.globalAlpha = 0.16;
+    if (conAvion && !linea && entra && suelta) {
+      ctx.beginPath();
+      ctx.arc(PX[p], PY[p], 30 * UPM, 0, 6.2832);
+      ctx.strokeStyle = COLOR.cabe;
+      ctx.lineWidth = 3 / CAM.k;
+      ctx.globalAlpha = 0.85;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
     if (linea && !EST.seleccion.has(p) && !AFECTADAS.has(p)) {
       if (EST.cerradasLinea.has(p)) {
         /* cerrada por restricción no es un avión: no hay nadie ahí.  Se marca el puesto. */

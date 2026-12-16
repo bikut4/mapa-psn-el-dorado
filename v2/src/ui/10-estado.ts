@@ -37,6 +37,10 @@ const EST = {
   /** Tamaño de los iconos: por categoría o por envergadura real. */
   tamano: 'cat' as 'cat' | 'real',
   capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: true },
+  /** Atenuar las posiciones donde el avión elegido no cabe. */
+  atenuarNoCaben: true,
+  /** Variante de la E15 que el usuario eligió a mano, si eligió alguna. */
+  e15: null as string | null,
   /** Paso de la línea del tiempo que se está mirando, o −1 si está apagada. */
   pasoLinea: -1,
   /** Posiciones ocupadas en ese paso, y las que quedan cerradas. */
@@ -48,12 +52,28 @@ const EST = {
 
 /** Resultado del motor para la selección actual, recalculado solo cuando cambia. */
 const AFECTADAS = new Map<number, Afectacion>();
+/** Posiciones donde cabe el avión elegido. */
+const CABEN = new Set<number>();
 let afectadasFirma = '';
 
+/** ¿Hay un avión elegido, por modelo o por categoría? */
+const hayAvion = (): boolean => !!EST.modelo || EST.cat >= 0;
+
+/** La categoría del avión elegido, o null si no hay ninguno. */
+function catElegida(): number | null {
+  if (EST.modelo) return RED.catDeModelo.get(EST.modelo) ?? null;
+  return EST.cat >= 0 ? EST.cat : null;
+}
+
 function recalcularAfectadas(): void {
-  const firma = [...EST.seleccion].join(',') + '|' + (EST.modelo || '') + '|' + EST.cat;
+  const firma = [...EST.seleccion].join(',') + '|' + (EST.modelo || '') + '|' + EST.cat + '|' + (EST.e15 || '');
   if (firma === afectadasFirma) return;
   afectadasFirma = firma;
+
+  CABEN.clear();
+  const ce = catElegida();
+  if (ce !== null) for (const p of dondeCabe(ce)) CABEN.add(p);
+
   if (typeof marcarE15 === 'function') marcarE15();
   AFECTADAS.clear();
   const salida: Afectacion[] = [];

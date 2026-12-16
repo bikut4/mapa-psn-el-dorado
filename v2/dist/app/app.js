@@ -77,6 +77,8 @@ function compilarRed(d) {
         rEfeTxt: new Array(m).fill(''),
         rDesdeOff: new Int32Array(n + 1),
         rDesde: new Int32Array(m),
+        rHaciaOff: new Int32Array(n + 1),
+        rHacia: new Int32Array(m),
         grupoDeModelo, catDeModelo,
     };
     for (let k = 0; k < m; k++) {
@@ -141,19 +143,23 @@ function compilarRed(d) {
             }
         }
     }
-    /* índice por origen (CSR) */
-    const cuenta = new Int32Array(n);
-    for (let k = 0; k < m; k++)
-        cuenta[red.rOrigen[k]]++;
-    let acc = 0;
-    for (let i = 0; i < n; i++) {
-        red.rDesdeOff[i] = acc;
-        acc += cuenta[i];
-    }
-    red.rDesdeOff[n] = acc;
-    const cursor = red.rDesdeOff.slice(0, n);
-    for (let k = 0; k < m; k++)
-        red.rDesde[cursor[red.rOrigen[k]]++] = k;
+    /* índices CSR: por origen y por destino */
+    const csr = (de, off, lista) => {
+        const cuenta = new Int32Array(n);
+        for (let k = 0; k < m; k++)
+            cuenta[de[k]]++;
+        let acc = 0;
+        for (let i = 0; i < n; i++) {
+            off[i] = acc;
+            acc += cuenta[i];
+        }
+        off[n] = acc;
+        const cursor = off.slice(0, n);
+        for (let k = 0; k < m; k++)
+            lista[cursor[de[k]]++] = k;
+    };
+    csr(red.rOrigen, red.rDesdeOff, red.rDesde);
+    csr(red.rDestino, red.rHaciaOff, red.rHacia);
     RED = red;
     return red;
 }
@@ -260,6 +266,31 @@ function cerradasDe(psn, cat, cuenta, delta) {
         if (activa)
             cuenta[RED.rDestino[k]] += delta;
     }
+}
+/** La pregunta al revés: qué posiciones, al ocuparse, dejan a esta sin uso o con límite. */
+function quienAfectaA(psn) {
+    const salida = [];
+    if (psn < 0)
+        return salida;
+    const ini = RED.rHaciaOff[psn], fin = RED.rHaciaOff[psn + 1];
+    for (let j = ini; j < fin; j++) {
+        const k = RED.rHacia[j];
+        salida.push({
+            origen: RED.rOrigen[k], regla: k,
+            efecto: RED.rEfecto[k], maxCat: RED.rMaxCat[k],
+        });
+    }
+    salida.sort((a, b) => (a.efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) - (b.efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) ||
+        RED.ids[a.origen].localeCompare(RED.ids[b.origen], 'es', { numeric: true }));
+    return salida;
+}
+/** Todas las posiciones donde cabe un avión de esa categoría. */
+function dondeCabe(cat) {
+    const out = [];
+    for (let p = 0; p < RED.n; p++)
+        if (cabe(p, cat))
+            out.push(p);
+    return out;
 }
 
 "use strict";
@@ -859,6 +890,10 @@ const EST = {
     /** Tamaño de los iconos: por categoría o por envergadura real. */
     tamano: 'cat',
     capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: true },
+    /** Atenuar las posiciones donde el avión elegido no cabe. */
+    atenuarNoCaben: true,
+    /** Variante de la E15 que el usuario eligió a mano, si eligió alguna. */
+    e15: null,
     /** Paso de la línea del tiempo que se está mirando, o −1 si está apagada. */
     pasoLinea: -1,
     /** Posiciones ocupadas en ese paso, y las que quedan cerradas. */
@@ -869,12 +904,27 @@ const EST = {
 };
 /** Resultado del motor para la selección actual, recalculado solo cuando cambia. */
 const AFECTADAS = new Map();
+/** Posiciones donde cabe el avión elegido. */
+const CABEN = new Set();
 let afectadasFirma = '';
+/** ¿Hay un avión elegido, por modelo o por categoría? */
+const hayAvion = () => !!EST.modelo || EST.cat >= 0;
+/** La categoría del avión elegido, o null si no hay ninguno. */
+function catElegida() {
+    if (EST.modelo)
+        return RED.catDeModelo.get(EST.modelo) ?? null;
+    return EST.cat >= 0 ? EST.cat : null;
+}
 function recalcularAfectadas() {
-    const firma = [...EST.seleccion].join(',') + '|' + (EST.modelo || '') + '|' + EST.cat;
+    const firma = [...EST.seleccion].join(',') + '|' + (EST.modelo || '') + '|' + EST.cat + '|' + (EST.e15 || '');
     if (firma === afectadasFirma)
         return;
     afectadasFirma = firma;
+    CABEN.clear();
+    const ce = catElegida();
+    if (ce !== null)
+        for (const p of dondeCabe(ce))
+            CABEN.add(p);
     if (typeof marcarE15 === 'function')
         marcarE15();
     AFECTADAS.clear();
@@ -1042,7 +1092,7 @@ const COLOR = {
     calle: '#94a3b8', calleEje: '#facc15',
     edificio: '#cbd5e1', edificioBorde: '#94a3b8',
     avion: '#2563eb', avionRemoto: '#7c3aed', avionCerrado: '#dc2626',
-    avionElegido: '#16a34a', avionLimitado: '#f59e0b', avionOcupado: '#0d9488',
+    avionElegido: '#16a34a', avionLimitado: '#f59e0b', avionOcupado: '#0d9488', cabe: '#16a34a',
     borde: '#0b1220',
     texto: '#0f172a', textoHalo: '#ffffff',
     zona: '#f8fafc', zonaBorde: '#e2e8f0',
@@ -1085,6 +1135,12 @@ function marcarE15() {
         const q = E15IDX.filter((p) => cabe(p, c));
         if (q.length)
             elegida = q[0];
+    }
+    /* manda la que el usuario eligió a mano en el cuadro de la E15 */
+    if (EST.e15) {
+        const m = RED.indice.get(EST.e15);
+        if (m !== undefined)
+            elegida = m;
     }
     const ocu = E15IDX.find((p) => EST.ocupadas.has(p));
     const sel = E15IDX.find((p) => EST.seleccion.has(p));
@@ -1340,6 +1396,7 @@ function colorDe(p) {
 }
 function dibujarAviones(v) {
     const linea = EST.pasoLinea >= 0;
+    const conAvion = hayAvion();
     const radioMax = 80 * UPM; /* ningún avión pasa de eso: sirve para descartar rápido */
     for (let p = 0; p < RED.n; p++) {
         if (OCULTA[p])
@@ -1350,6 +1407,20 @@ function dibujarAviones(v) {
         const b = envergaduraDe(p, modelo);
         const s = silueta(modelo);
         const esc = (b / s.b) * UPM;
+        const entra = !conAvion || CABEN.has(p);
+        const suelta = !EST.seleccion.has(p) && !AFECTADAS.has(p);
+        /* con avión elegido: donde no cabe se apaga, y donde cabe lleva su aro verde */
+        if (conAvion && !linea && !entra && EST.atenuarNoCaben && suelta)
+            ctx.globalAlpha = 0.16;
+        if (conAvion && !linea && entra && suelta) {
+            ctx.beginPath();
+            ctx.arc(PX[p], PY[p], 30 * UPM, 0, 6.2832);
+            ctx.strokeStyle = COLOR.cabe;
+            ctx.lineWidth = 3 / CAM.k;
+            ctx.globalAlpha = 0.85;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+        }
         if (linea && !EST.seleccion.has(p) && !AFECTADAS.has(p)) {
             if (EST.cerradasLinea.has(p)) {
                 /* cerrada por restricción no es un avión: no hay nadie ahí.  Se marca el puesto. */
@@ -1922,7 +1993,60 @@ function motivoBloqueo(psn) {
             ', y ' + (EST.modelo ? 'el ' + EST.modelo + ' es' : 'buscas') + ' tamaño ' + CATS[cat] + '.';
     return null;
 }
+/* ---------- la E15: un solo espacio con cinco variantes ---------- */
+let e15Directo = false;
+/** Qué cierra y qué limita cada variante de la E15, para poder compararlas. */
+function e15Efectos(p) {
+    const salida = [];
+    const n = afectadasDe(p, catAsumida(p), null, salida);
+    const cierra = [], limita = [];
+    for (let i = 0; i < n; i++) {
+        const a = salida[i];
+        (esCierre(a.efecto) ? cierra : limita).push(RED.ids[a.psn]);
+    }
+    return { cierra, limita };
+}
+function abrirE15() {
+    const lista = $('e15Lista');
+    lista.replaceChildren();
+    const enUso = E15IDX.find((p) => EST.seleccion.has(p));
+    for (const p of E15IDX) {
+        const id = RED.ids[p], { cierra, limita } = e15Efectos(p);
+        const entra = !hayAvion() || CABEN.has(p);
+        const b = document.createElement('button');
+        b.className = 'e15Opt' + (p === enUso ? ' on' : !entra ? ' na' : '');
+        const marca = p === enUso ? '<span class="tg2 ok">✓ en uso</span>'
+            : !entra ? '<span class="tg2 bad">no admite el avión elegido</span>' : '';
+        b.innerHTML = `<b>${id}</b>${marca}` +
+            `<div class="nt">Aviones tamaño ${CATS[RED.min[p]]}–${CATS[RED.max[p]]}</div>` +
+            `<div class="ef">${cierra.length ? '<b>Deja sin uso:</b> ' + cierra.join(', ') + '. ' : ''}` +
+            `${limita.length ? '<b>Limita:</b> ' + limita.join(', ') + '.' : ''}` +
+            `${!cierra.length && !limita.length ? 'No afecta otras posiciones.' : ''}</div>`;
+        b.onclick = () => {
+            $('e15Fondo').hidden = true;
+            EST.e15 = id;
+            if (p === enUso)
+                return;
+            for (const o of E15IDX)
+                EST.seleccion.delete(o);
+            e15Directo = true;
+            try {
+                tocarPosicion(p);
+            }
+            finally {
+                e15Directo = false;
+            }
+        };
+        lista.append(b);
+    }
+    $('e15Fondo').hidden = false;
+}
 function tocarPosicion(psn) {
+    /* la E15 pregunta cuál de las cinco antes de elegirla */
+    if (!e15Directo && E15IDX.includes(psn) && !EST.seleccion.has(psn)) {
+        abrirE15();
+        return;
+    }
     if (EST.seleccion.has(psn))
         EST.seleccion.delete(psn);
     else {
@@ -1938,10 +2062,17 @@ function tocarPosicion(psn) {
             }
         }
         EST.seleccion.add(psn);
+        /* como en la v1: si el avión elegido no cabe ahí, se avisa */
+        if (hayAvion() && !CABEN.has(psn))
+            avisar('⚠ La ' + RED.ids[psn] + ' no admite ' +
+                (EST.modelo ? 'el ' + EST.modelo : 'categoría ' + CATS[EST.cat]) +
+                ': ' + rangoDe(psn) + '. Se elige igual, pero no cierra nada.');
     }
     recalcularAfectadas();
     marcarSucio();
     pintarHoja();
+    if (typeof pintarAvion === 'function')
+        pintarAvion();
 }
 /** «con cualquier avión», «con un avión tamaño D», «con un avión del grupo C5 o C6». */
 function fraseCondicion(k) {
@@ -1982,11 +2113,30 @@ function pintarHoja() {
         return;
     }
     hoja.hidden = false;
-    const elegidas = [...EST.seleccion].map((p) => RED.ids[p]).join(', ');
+    const soloUna = [...EST.seleccion];
+    const elegidas = soloUna.map((p) => RED.ids[p]).join(', ');
     let cerradas = 0, limitadas = 0;
     for (const [, a] of AFECTADAS)
         esCierre(a.efecto) ? cerradas++ : limitadas++;
     txt('hojaTitulo', (EST.seleccion.size === 1 ? 'Posición ' : 'Posiciones ') + elegidas);
+    /* ficha: qué es esa posición y si el avión elegido cabe */
+    const ficha = $('hojaFicha');
+    if (soloUna.length === 1) {
+        const p = soloUna[0];
+        const rango = RED.min[p] === RED.max[p] ? 'solo aviones tamaño ' + CATS[RED.max[p]]
+            : 'aviones de tamaño ' + CATS[RED.min[p]] + ' a ' + CATS[RED.max[p]];
+        const partes = [TIPO_PUESTO[RED.tipo[p]], 'admite ' + rango];
+        if (RED.puerta[p] && RED.tipo[p] === 0)
+            partes.push('puerta ' + RED.puerta[p]);
+        if (hayAvion()) {
+            const nom = EST.modelo ? 'el ' + EST.modelo : 'un avión tamaño ' + CATS[EST.cat];
+            partes.push(CABEN.has(p) ? '✓ ' + nom + ' cabe aquí' : '✕ ' + nom + ' no cabe aquí');
+        }
+        ficha.textContent = partes.join(' · ');
+        ficha.hidden = false;
+    }
+    else
+        ficha.hidden = true;
     txt('hojaResumen', cerradas || limitadas
         ? 'Si ocupas ' + (EST.seleccion.size === 1 ? 'la ' + elegidas : 'estas ' + EST.seleccion.size) + ': ' +
             (cerradas ? cerradas + (cerradas === 1 ? ' posición no se puede usar' : ' posiciones no se pueden usar') : '') +
@@ -2010,6 +2160,86 @@ function pintarHoja() {
         b.onclick = () => irA(PX[psn], PY[psn], Math.max(CAM.k, 1), 420);
         lista.append(b);
     }
+    /* la pregunta al revés: quién me deja sin este puesto */
+    const inv = $('hojaInverso');
+    inv.replaceChildren();
+    if (soloUna.length === 1) {
+        const yo = RED.ids[soloUna[0]];
+        const quien = quienAfectaA(soloUna[0]);
+        txt('hojaInversoTitulo', quien.length
+            ? 'Y al revés: la ' + yo + ' se ve afectada si ocupan ' + quien.length +
+                (quien.length === 1 ? ' posición' : ' posiciones')
+            : 'Al revés: ninguna otra posición afecta a la ' + yo);
+        for (const q of quien) {
+            const b = document.createElement('button');
+            b.className = 'fila ' + (esCierre(q.efecto) ? 'cerrada' : 'limitada');
+            const efe = RED.rEfeTxt[q.regla];
+            const mov = efe.toUpperCase().startsWith('MOVE:');
+            const dice = mov ? 'restricción de movimiento'
+                : esCierre(q.efecto) ? 'deja sin uso la ' + yo
+                    : q.efecto === 2 /* Efecto.Limitada */ && q.maxCat < 4 ? 'limita la ' + yo + ' a tamaño ' + CATS[q.maxCat]
+                        : 'afecta la ' + yo;
+            const porque = mov ? efe.slice(5).trim()
+                : 'cuando la ' + RED.ids[q.origen] + ' se ocupa ' + fraseCondicion(q.regla);
+            b.innerHTML = `<b>${RED.ids[q.origen]}</b><span>${dice}</span><small>${porque}</small>`;
+            b.onclick = () => irA(PX[q.origen], PY[q.origen], Math.max(CAM.k, 1), 420);
+            inv.append(b);
+        }
+    }
+    else
+        txt('hojaInversoTitulo', '');
+}
+const TIPO_PUESTO = ['Puesto con puente', 'Puesto remoto', 'Puesto de carga', 'Puesto de mantenimiento', 'Recinto'];
+/* ---------- elegir avión ---------- */
+function listaModelos() {
+    return [...RED.catDeModelo.keys()].sort((a, b) => (RED.catDeModelo.get(a) - RED.catDeModelo.get(b)) || a.localeCompare(b));
+}
+function pintarAvion() {
+    const cont = $('avionLista');
+    cont.replaceChildren();
+    const filtro = $('avionBuscar').value.trim().toUpperCase();
+    for (const m of listaModelos()) {
+        if (filtro && !m.includes(filtro))
+            continue;
+        const b = document.createElement('button');
+        b.className = 'avionItem' + (EST.modelo === m ? ' on' : '');
+        const c = RED.catDeModelo.get(m);
+        const env = FLOTA.enverg[m] || FLOTA.acft[m]?.b;
+        b.innerHTML = `<b>${m}</b><small>cat. ${CATS[c]}${env ? ' · ' + env + ' m' : ''}</small>`;
+        b.onclick = () => elegirAvion(m, -1);
+        cont.append(b);
+    }
+    for (const b of Array.from(document.querySelectorAll('#catChips button')))
+        if (b.dataset.cat)
+            b.classList.toggle('on', !EST.modelo && EST.cat === CATS.indexOf(b.dataset.cat));
+    txt('avionResumen', hayAvion()
+        ? (EST.modelo ? 'El ' + EST.modelo : 'Categoría ' + CATS[EST.cat]) + ' cabe en ' + CABEN.size + ' de ' + RED.n + ' posiciones'
+        : 'Elige un avión para ver dónde cabe');
+    $('btnAvion').classList.toggle('on', hayAvion());
+}
+function elegirAvion(modelo, cat) {
+    EST.modelo = modelo;
+    EST.cat = cat;
+    recalcularAfectadas();
+    pintarAvion();
+    pintarHoja();
+    marcarSucio();
+    /* si lo elegido no admite ese avión, hay que decirlo: en la v1 salía un aviso */
+    if (hayAvion() && EST.seleccion.size) {
+        const malas = [...EST.seleccion].filter((p) => !CABEN.has(p)).map((p) => RED.ids[p]);
+        if (malas.length) {
+            const que = modelo ? 'el ' + modelo : 'categoría ' + CATS[cat];
+            avisar(malas.length === 1
+                ? '⚠ La ' + malas[0] + ' no admite ' + que + ': ' + rangoDe(RED.indice.get(malas[0])) + '.'
+                : '⚠ ' + malas.length + ' de las elegidas no admiten ' + que + ': ' + malas.slice(0, 6).join(', ') +
+                    (malas.length > 6 ? '…' : '') + '.');
+        }
+    }
+}
+/** «admite aviones de tamaño B a D», para los avisos. */
+function rangoDe(p) {
+    return RED.min[p] === RED.max[p] ? 'admite solo tamaño ' + CATS[RED.max[p]]
+        : 'admite de ' + CATS[RED.min[p]] + ' a ' + CATS[RED.max[p]];
 }
 /* ---------- paneles ---------- */
 let periodoActual = null;
@@ -2068,6 +2298,56 @@ function conectarPaneles() {
     $('miPeriodo').onclick = () => { abrirMenu(false); abrirPanel(true); };
     $('miLinea').onclick = () => { abrirMenu(false); abrirLinea(oculto('linBar')); };
     $('miLimpiar').onclick = () => { abrirMenu(false); limpiarSeleccion(); };
+    /* elegir avión */
+    const abrirAvion = (si) => {
+        $('avion').hidden = !si;
+        if (si) {
+            abrirMenu(false);
+            pintarAvion();
+        }
+    };
+    $('btnAvion').onclick = () => abrirAvion(oculto('avion'));
+    $('miAvion').onclick = () => abrirAvion(true);
+    $('cerrarAvion').onclick = () => abrirAvion(false);
+    $('avionBuscar').oninput = () => pintarAvion();
+    for (const b of Array.from(document.querySelectorAll('#catChips button')))
+        if (b.dataset.cat) {
+            const c = CATS.indexOf(b.dataset.cat);
+            b.onclick = () => elegirAvion(null, !EST.modelo && EST.cat === c ? -1 : c);
+        }
+    $('avionNinguno').onclick = () => elegirAvion(null, -1);
+    /* ayuda y cuadro de la E15 */
+    $('miAyuda').onclick = () => { abrirMenu(false); $('ayudaFondo').hidden = false; };
+    $('ayudaCerrar').onclick = () => { $('ayudaFondo').hidden = true; };
+    $('ayudaFondo').onclick = (e) => { if (e.target === $('ayudaFondo'))
+        $('ayudaFondo').hidden = true; };
+    $('e15Cerrar').onclick = () => { $('e15Fondo').hidden = true; };
+    $('e15Fondo').onclick = (e) => { if (e.target === $('e15Fondo'))
+        $('e15Fondo').hidden = true; };
+    /* ver el mapa: acercar, alejar, todo, centrar lo elegido */
+    const zoom = (f) => zoomEn(f, innerWidth / 2, innerHeight / 2);
+    $('miMas').onclick = () => zoom(1.5);
+    $('miMenos').onclick = () => zoom(1 / 1.5);
+    $('miTodo').onclick = () => { abrirMenu(false); encuadrar(0, 0, MUNDO.w, MUNDO.h, 40); };
+    $('miCentrar').onclick = () => {
+        abrirMenu(false);
+        const ps = [...EST.seleccion, ...AFECTADAS.keys()];
+        if (!ps.length) {
+            avisar('Primero elige una posición.');
+            return;
+        }
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const p of ps) {
+            x0 = Math.min(x0, PX[p]);
+            x1 = Math.max(x1, PX[p]);
+            y0 = Math.min(y0, PY[p]);
+            y1 = Math.max(y1, PY[p]);
+        }
+        encuadrar(x0, y0, x1, y1, 160);
+    };
+    const atenuar = $('chkAtenuar');
+    atenuar.checked = EST.atenuarNoCaben;
+    atenuar.onchange = () => { EST.atenuarNoCaben = atenuar.checked; marcarSucio(); };
     const multiple = $('chkMultiple');
     multiple.checked = EST.multiple;
     multiple.onchange = () => {

@@ -55,6 +55,11 @@ interface Red {
       rDesde[ rDesdeOff[p] … rDesdeOff[p+1] ). */
   rDesdeOff: Int32Array;
   rDesde: Int32Array;
+  /** El mismo índice al revés: las reglas que AFECTAN a la posición p son
+      rHacia[ rHaciaOff[p] … rHaciaOff[p+1] ).  Sirve para la pregunta que uno se hace
+      parado en la plataforma: ¿quién me deja sin este puesto? */
+  rHaciaOff: Int32Array;
+  rHacia: Int32Array;
 
   /* ---- modelos ---- */
   /** Modelo → bits de los grupos a los que pertenece. */
@@ -117,6 +122,8 @@ function compilarRed(d: DatosCrudos): Red {
     rEfeTxt: new Array(m).fill(''),
     rDesdeOff: new Int32Array(n + 1),
     rDesde: new Int32Array(m),
+    rHaciaOff: new Int32Array(n + 1),
+    rHacia: new Int32Array(m),
     grupoDeModelo, catDeModelo,
   };
 
@@ -176,14 +183,18 @@ function compilarRed(d: DatosCrudos): Red {
     }
   }
 
-  /* índice por origen (CSR) */
-  const cuenta = new Int32Array(n);
-  for (let k = 0; k < m; k++) cuenta[red.rOrigen[k]]++;
-  let acc = 0;
-  for (let i = 0; i < n; i++) { red.rDesdeOff[i] = acc; acc += cuenta[i]; }
-  red.rDesdeOff[n] = acc;
-  const cursor = red.rDesdeOff.slice(0, n);
-  for (let k = 0; k < m; k++) red.rDesde[cursor[red.rOrigen[k]]++] = k;
+  /* índices CSR: por origen y por destino */
+  const csr = (de: Uint16Array, off: Int32Array, lista: Int32Array): void => {
+    const cuenta = new Int32Array(n);
+    for (let k = 0; k < m; k++) cuenta[de[k]]++;
+    let acc = 0;
+    for (let i = 0; i < n; i++) { off[i] = acc; acc += cuenta[i]; }
+    off[n] = acc;
+    const cursor = off.slice(0, n);
+    for (let k = 0; k < m; k++) lista[cursor[de[k]]++] = k;
+  };
+  csr(red.rOrigen, red.rDesdeOff, red.rDesde);
+  csr(red.rDestino, red.rHaciaOff, red.rHacia);
 
   RED = red;
   return red;
@@ -275,4 +286,29 @@ function cerradasDe(psn: number, cat: number, cuenta: Int16Array, delta: number)
     }
     if (activa) cuenta[RED.rDestino[k]] += delta;
   }
+}
+
+/** La pregunta al revés: qué posiciones, al ocuparse, dejan a esta sin uso o con límite. */
+function quienAfectaA(psn: number): { origen: number; regla: number; efecto: Efecto; maxCat: number }[] {
+  const salida: { origen: number; regla: number; efecto: Efecto; maxCat: number }[] = [];
+  if (psn < 0) return salida;
+  const ini = RED.rHaciaOff[psn], fin = RED.rHaciaOff[psn + 1];
+  for (let j = ini; j < fin; j++) {
+    const k = RED.rHacia[j];
+    salida.push({
+      origen: RED.rOrigen[k], regla: k,
+      efecto: RED.rEfecto[k] as Efecto, maxCat: RED.rMaxCat[k],
+    });
+  }
+  salida.sort((a, b) =>
+    (a.efecto === Efecto.Cerrada ? 0 : 1) - (b.efecto === Efecto.Cerrada ? 0 : 1) ||
+    RED.ids[a.origen].localeCompare(RED.ids[b.origen], 'es', { numeric: true }));
+  return salida;
+}
+
+/** Todas las posiciones donde cabe un avión de esa categoría. */
+function dondeCabe(cat: number): number[] {
+  const out: number[] = [];
+  for (let p = 0; p < RED.n; p++) if (cabe(p, cat)) out.push(p);
+  return out;
 }

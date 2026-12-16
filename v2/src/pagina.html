@@ -27,6 +27,7 @@
   <button id="btnMenu" class="icono" aria-label="Menú">☰</button>
   <input id="buscar" type="search" inputmode="search" placeholder="Posición (38, F3, E12)" autocomplete="off" spellcheck="false">
   <button id="btnVista" class="icono" aria-label="Cambiar de vista" title="Esquema o mapa real">🛰</button>
+  <button id="btnAvion" class="icono" aria-label="Elegir avión" title="Elegir avión y ver dónde cabe">✈</button>
   <button id="btnLinea" class="icono" aria-label="Línea del tiempo" title="Línea del tiempo">⏱</button>
   <div id="estado" class="estado"></div>
 </header>
@@ -43,10 +44,19 @@
 
 <nav id="menu" class="menu" hidden>
   <div class="menuCaja">
+    <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
     <button class="menuItem" id="miPeriodo">📈 Ocupación del periodo</button>
     <button class="menuItem" id="miLinea">⏱ Línea del tiempo</button>
+    <button class="menuItem" id="miAyuda">❓ Cómo se usa</button>
     <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
+    <div class="menuTitulo">Ver el mapa</div>
+    <div class="segmento" id="segCamara">
+      <button id="miMas" title="Acercar">+</button>
+      <button id="miMenos" title="Alejar">−</button>
+      <button id="miTodo" title="Ver el aeropuerto completo">⤢</button>
+      <button id="miCentrar" title="Centrar lo elegido">◎</button>
+    </div>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
       <label><input type="checkbox" data-capa="fondo" checked> Satélite</label>
@@ -61,8 +71,53 @@
       <button data-tam="cat" class="on">Por categoría</button>
       <button data-tam="real">Envergadura real</button>
     </div>
+    <label class="menuChk"><input type="checkbox" id="chkAtenuar" checked> Atenuar donde no cabe el avión</label>
   </div>
 </nav>
+
+<section id="avion" class="panel" hidden>
+  <header><span class="tirador"></span><b>Qué avión</b><button id="cerrarAvion" class="icono" aria-label="Cerrar">✕</button></header>
+  <div class="cuerpo">
+    <p id="avionResumen" class="estado"></p>
+    <div class="menuTitulo">Por categoría</div>
+    <div class="chips" id="catChips">
+      <button data-cat="B">B</button><button data-cat="C">C</button><button data-cat="D">D</button>
+      <button data-cat="E">E</button><button data-cat="F">F</button>
+      <button id="avionNinguno" class="ancho">Ninguno</button>
+    </div>
+    <div class="menuTitulo">Por tipo de avión</div>
+    <input id="avionBuscar" type="search" placeholder="320, 788, 744…" autocomplete="off">
+    <div id="avionLista" class="avionLista"></div>
+  </div>
+</section>
+
+<div id="e15Fondo" class="modalFondo" hidden>
+  <div class="modalCaja" role="dialog" aria-label="Cuál E15 vas a usar">
+    <h2>E15 · ¿cuál vas a usar?</h2>
+    <p class="estado">Las E15 comparten el mismo espacio: solo se puede usar <b>una</b> a la vez.
+      Elige cuál y verás qué deja sin uso.</p>
+    <div id="e15Lista"></div>
+    <button id="e15Cerrar" class="accion suave">Cerrar</button>
+  </div>
+</div>
+
+<div id="ayudaFondo" class="modalFondo" hidden>
+  <div class="modalCaja" role="dialog" aria-label="Cómo se usa">
+    <h2>Cómo se usa</h2>
+    <ul class="ayuda">
+      <li><b>Toca una posición</b> y abajo sale qué admite y qué deja sin uso si la ocupas,
+        y al revés: quién la deja sin uso a ella.</li>
+      <li><b>✈ Elegir avión</b>: marca con un aro verde dónde cabe y apaga donde no.
+        Las restricciones se recalculan con ese avión.</li>
+      <li><b>Varias posiciones</b>: préndelo en el menú. Una posición que las elegidas ya
+        restringen no se deja elegir y te dice por qué.</li>
+      <li><b>⏱ Línea del tiempo</b> y <b>📈 Ocupación del periodo</b>: cómo se llena el
+        aeropuerto en las fechas que elijas.</li>
+      <li><b>La E15</b> es un solo espacio con cinco variantes: tócala y elige cuál usas.</li>
+    </ul>
+    <button id="ayudaCerrar" class="accion suave">Entendido</button>
+  </div>
+</div>
 
 <section id="linBar" class="linBar" hidden>
   <div class="linFila">
@@ -82,11 +137,14 @@
   <div class="hojaCabeza">
     <div>
       <h2 id="hojaTitulo"></h2>
+      <p id="hojaFicha" class="ficha" hidden></p>
       <p id="hojaResumen"></p>
     </div>
     <button id="hojaCerrar" class="icono" aria-label="Cerrar">✕</button>
   </div>
   <div id="hojaLista" class="lista"></div>
+  <h3 id="hojaInversoTitulo" class="subtitulo"></h3>
+  <div id="hojaInverso" class="lista"></div>
 </section>
 
 <section id="panel" class="panel" hidden>

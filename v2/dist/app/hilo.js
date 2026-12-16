@@ -77,6 +77,8 @@ function compilarRed(d) {
         rEfeTxt: new Array(m).fill(''),
         rDesdeOff: new Int32Array(n + 1),
         rDesde: new Int32Array(m),
+        rHaciaOff: new Int32Array(n + 1),
+        rHacia: new Int32Array(m),
         grupoDeModelo, catDeModelo,
     };
     for (let k = 0; k < m; k++) {
@@ -141,19 +143,23 @@ function compilarRed(d) {
             }
         }
     }
-    /* índice por origen (CSR) */
-    const cuenta = new Int32Array(n);
-    for (let k = 0; k < m; k++)
-        cuenta[red.rOrigen[k]]++;
-    let acc = 0;
-    for (let i = 0; i < n; i++) {
-        red.rDesdeOff[i] = acc;
-        acc += cuenta[i];
-    }
-    red.rDesdeOff[n] = acc;
-    const cursor = red.rDesdeOff.slice(0, n);
-    for (let k = 0; k < m; k++)
-        red.rDesde[cursor[red.rOrigen[k]]++] = k;
+    /* índices CSR: por origen y por destino */
+    const csr = (de, off, lista) => {
+        const cuenta = new Int32Array(n);
+        for (let k = 0; k < m; k++)
+            cuenta[de[k]]++;
+        let acc = 0;
+        for (let i = 0; i < n; i++) {
+            off[i] = acc;
+            acc += cuenta[i];
+        }
+        off[n] = acc;
+        const cursor = off.slice(0, n);
+        for (let k = 0; k < m; k++)
+            lista[cursor[de[k]]++] = k;
+    };
+    csr(red.rOrigen, red.rDesdeOff, red.rDesde);
+    csr(red.rDestino, red.rHaciaOff, red.rHacia);
     RED = red;
     return red;
 }
@@ -260,6 +266,31 @@ function cerradasDe(psn, cat, cuenta, delta) {
         if (activa)
             cuenta[RED.rDestino[k]] += delta;
     }
+}
+/** La pregunta al revés: qué posiciones, al ocuparse, dejan a esta sin uso o con límite. */
+function quienAfectaA(psn) {
+    const salida = [];
+    if (psn < 0)
+        return salida;
+    const ini = RED.rHaciaOff[psn], fin = RED.rHaciaOff[psn + 1];
+    for (let j = ini; j < fin; j++) {
+        const k = RED.rHacia[j];
+        salida.push({
+            origen: RED.rOrigen[k], regla: k,
+            efecto: RED.rEfecto[k], maxCat: RED.rMaxCat[k],
+        });
+    }
+    salida.sort((a, b) => (a.efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) - (b.efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) ||
+        RED.ids[a.origen].localeCompare(RED.ids[b.origen], 'es', { numeric: true }));
+    return salida;
+}
+/** Todas las posiciones donde cabe un avión de esa categoría. */
+function dondeCabe(cat) {
+    const out = [];
+    for (let p = 0; p < RED.n; p++)
+        if (cabe(p, cat))
+            out.push(p);
+    return out;
 }
 
 "use strict";
