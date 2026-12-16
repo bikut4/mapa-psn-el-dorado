@@ -56,6 +56,21 @@ button{font:inherit;color:inherit}
 .estado{font-size:12px;color:var(--suave);margin:0}
 .barra .estado{display:none}
 
+.menuChk{display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:14.5px;cursor:pointer}
+.menuChk input{width:19px;height:19px;accent-color:var(--acento)}
+
+/* ---------- aviso flotante ---------- */
+.aviso{
+  position:fixed;z-index:7;top:calc(var(--barra) + var(--arriba) + 10px);left:12px;right:12px;
+  width:max-content;max-width:min(520px,calc(100% - 24px));margin:0 auto;
+  padding:11px 15px;border-radius:13px;
+  background:var(--tinta);color:#fff;font-size:14.5px;line-height:1.35;box-shadow:var(--sombra);
+  text-align:center;pointer-events:none;opacity:0;transition:opacity .18s ease
+}
+.aviso.ver{opacity:1}
+/* en computador baja para no tapar la leyenda de colores */
+@media (min-width:860px){.aviso{top:calc(var(--barra) + var(--arriba) + 72px)}}
+
 /* ---------- leyenda de colores (solo en computador) ---------- */
 .leyendaColores{display:none}
 @media (min-width:860px){
@@ -246,7 +261,7 @@ body.conLinea .hoja{display:none}
   <span class="lc" data-c="contacto">Contacto</span>
   <span class="lc" data-c="remota">Remota</span>
   <span class="lc" data-c="elegida">Elegida</span>
-  <span class="lc" data-c="cerrada">Cerrada</span>
+  <span class="lc" data-c="cerrada">No se puede usar</span>
   <span class="lc" data-c="limitada">Limitada</span>
   <span class="lc" data-c="ocupada">Ocupada (línea del tiempo)</span>
 </div>
@@ -255,6 +270,7 @@ body.conLinea .hoja{display:none}
   <div class="menuCaja">
     <button class="menuItem" id="miPeriodo">📈 Ocupación del periodo</button>
     <button class="menuItem" id="miLinea">⏱ Línea del tiempo</button>
+    <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
@@ -284,6 +300,8 @@ body.conLinea .hoja{display:none}
   </div>
   <div id="lineaHora" class="linHora"></div>
 </section>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <section id="hoja" class="hoja" hidden>
   <div class="hojaCabeza">
@@ -1164,6 +1182,8 @@ function capacidadSimultanea(cat) {
 const EST = {
     /** Posiciones elegidas, por índice. */
     seleccion: new Set(),
+    /** Si está apagado se elige de a una; el usuario lo prende en el menú. */
+    multiple: false,
     /** Avión elegido, si lo hay. */
     modelo: null,
     /** Categoría elegida, si no hay modelo. */
@@ -2203,11 +2223,56 @@ async function arrancar(p, fuenteHilo) {
     console.log('[arranque] total', total, 'ms · satélite', msTeselas, 'ms');
 }
 /* ---------- selección y hoja inferior ---------- */
+let relojAviso = 0;
+/** Mensaje corto y flotante; se va solo. */
+function avisar(m) {
+    const e = $('aviso');
+    e.textContent = m;
+    e.hidden = false;
+    requestAnimationFrame(() => e.classList.add('ver'));
+    clearTimeout(relojAviso);
+    relojAviso = window.setTimeout(() => {
+        e.classList.remove('ver');
+        setTimeout(() => { if (!e.classList.contains('ver'))
+            e.hidden = true; }, 220);
+    }, 4000);
+}
+/**
+ * Si la posición que se va a sumar ya está restringida por las elegidas, devuelve el
+ * motivo para avisarlo; si se puede usar igual, devuelve null.
+ */
+function motivoBloqueo(psn) {
+    const a = AFECTADAS.get(psn);
+    if (!a)
+        return null;
+    const yo = RED.ids[psn], otra = RED.ids[a.origen];
+    if (esCierre(a.efecto))
+        return 'La ' + yo + ' está restringida: no se puede usar mientras la ' + otra + ' esté en uso.';
+    if (a.efecto === 4 /* Efecto.Movimiento */)
+        return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso no se puede sacar ni meter el avión.';
+    const cat = EST.modelo ? RED.catDeModelo.get(EST.modelo) ?? null : (EST.cat >= 0 ? EST.cat : null);
+    if (a.efecto === 2 /* Efecto.Limitada */ && a.maxCat < 4 && cat !== null && cat > a.maxCat)
+        return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso solo admite hasta tamaño ' + CATS[a.maxCat] +
+            ', y ' + (EST.modelo ? 'el ' + EST.modelo + ' es' : 'buscas') + ' tamaño ' + CATS[cat] + '.';
+    return null;
+}
 function tocarPosicion(psn) {
     if (EST.seleccion.has(psn))
         EST.seleccion.delete(psn);
-    else
+    else {
+        /* de a una, salvo que el usuario haya pedido varias en el menú */
+        if (!EST.multiple)
+            EST.seleccion.clear();
+        else {
+            /* sumando a lo ya elegido: no se deja elegir una que quedó restringida */
+            const motivo = motivoBloqueo(psn);
+            if (motivo) {
+                avisar(motivo);
+                return;
+            }
+        }
         EST.seleccion.add(psn);
+    }
     recalcularAfectadas();
     marcarSucio();
     pintarHoja();
@@ -2337,6 +2402,20 @@ function conectarPaneles() {
     $('miPeriodo').onclick = () => { abrirMenu(false); abrirPanel(true); };
     $('miLinea').onclick = () => { abrirMenu(false); abrirLinea(oculto('linBar')); };
     $('miLimpiar').onclick = () => { abrirMenu(false); limpiarSeleccion(); };
+    const multiple = $('chkMultiple');
+    multiple.checked = EST.multiple;
+    multiple.onchange = () => {
+        EST.multiple = multiple.checked;
+        /* al volver a una sola, se deja la última elegida */
+        if (!EST.multiple && EST.seleccion.size > 1) {
+            const ultima = [...EST.seleccion].pop();
+            EST.seleccion.clear();
+            EST.seleccion.add(ultima);
+            recalcularAfectadas();
+            marcarSucio();
+            pintarHoja();
+        }
+    };
     $('btnLinea').onclick = () => abrirLinea(oculto('linBar'));
     $('btnVista').onclick = () => {
         EST.vista = EST.vista === 'real' ? 'esquema' : 'real';

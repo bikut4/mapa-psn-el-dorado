@@ -56,6 +56,21 @@ button{font:inherit;color:inherit}
 .estado{font-size:12px;color:var(--suave);margin:0}
 .barra .estado{display:none}
 
+.menuChk{display:flex;align-items:center;gap:9px;padding:8px 2px;font-size:14.5px;cursor:pointer}
+.menuChk input{width:19px;height:19px;accent-color:var(--acento)}
+
+/* ---------- aviso flotante ---------- */
+.aviso{
+  position:fixed;z-index:7;top:calc(var(--barra) + var(--arriba) + 10px);left:12px;right:12px;
+  width:max-content;max-width:min(520px,calc(100% - 24px));margin:0 auto;
+  padding:11px 15px;border-radius:13px;
+  background:var(--tinta);color:#fff;font-size:14.5px;line-height:1.35;box-shadow:var(--sombra);
+  text-align:center;pointer-events:none;opacity:0;transition:opacity .18s ease
+}
+.aviso.ver{opacity:1}
+/* en computador baja para no tapar la leyenda de colores */
+@media (min-width:860px){.aviso{top:calc(var(--barra) + var(--arriba) + 72px)}}
+
 /* ---------- leyenda de colores (solo en computador) ---------- */
 .leyendaColores{display:none}
 @media (min-width:860px){
@@ -246,7 +261,7 @@ body.conLinea .hoja{display:none}
   <span class="lc" data-c="contacto">Contacto</span>
   <span class="lc" data-c="remota">Remota</span>
   <span class="lc" data-c="elegida">Elegida</span>
-  <span class="lc" data-c="cerrada">Cerrada</span>
+  <span class="lc" data-c="cerrada">No se puede usar</span>
   <span class="lc" data-c="limitada">Limitada</span>
   <span class="lc" data-c="ocupada">Ocupada (línea del tiempo)</span>
 </div>
@@ -255,6 +270,7 @@ body.conLinea .hoja{display:none}
   <div class="menuCaja">
     <button class="menuItem" id="miPeriodo">📈 Ocupación del periodo</button>
     <button class="menuItem" id="miLinea">⏱ Línea del tiempo</button>
+    <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
@@ -284,6 +300,8 @@ body.conLinea .hoja{display:none}
   </div>
   <div id="lineaHora" class="linHora"></div>
 </section>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <section id="hoja" class="hoja" hidden>
   <div class="hojaCabeza">

@@ -150,9 +150,50 @@ async function arrancar(p: Paquete, fuenteHilo: string | null): Promise<void> {
 
 /* ---------- selección y hoja inferior ---------- */
 
+let relojAviso = 0;
+
+/** Mensaje corto y flotante; se va solo. */
+function avisar(m: string): void {
+  const e = $('aviso');
+  e.textContent = m;
+  e.hidden = false;
+  requestAnimationFrame(() => e.classList.add('ver'));
+  clearTimeout(relojAviso);
+  relojAviso = window.setTimeout(() => {
+    e.classList.remove('ver');
+    setTimeout(() => { if (!e.classList.contains('ver')) e.hidden = true; }, 220);
+  }, 4000);
+}
+
+/**
+ * Si la posición que se va a sumar ya está restringida por las elegidas, devuelve el
+ * motivo para avisarlo; si se puede usar igual, devuelve null.
+ */
+function motivoBloqueo(psn: number): string | null {
+  const a = AFECTADAS.get(psn);
+  if (!a) return null;
+  const yo = RED.ids[psn], otra = RED.ids[a.origen];
+  if (esCierre(a.efecto)) return 'La ' + yo + ' está restringida: no se puede usar mientras la ' + otra + ' esté en uso.';
+  if (a.efecto === Efecto.Movimiento) return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso no se puede sacar ni meter el avión.';
+  const cat = EST.modelo ? RED.catDeModelo.get(EST.modelo) ?? null : (EST.cat >= 0 ? EST.cat : null);
+  if (a.efecto === Efecto.Limitada && a.maxCat < 4 && cat !== null && cat > a.maxCat)
+    return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso solo admite hasta tamaño ' + CATS[a.maxCat] +
+      ', y ' + (EST.modelo ? 'el ' + EST.modelo + ' es' : 'buscas') + ' tamaño ' + CATS[cat] + '.';
+  return null;
+}
+
 function tocarPosicion(psn: number): void {
   if (EST.seleccion.has(psn)) EST.seleccion.delete(psn);
-  else EST.seleccion.add(psn);
+  else {
+    /* de a una, salvo que el usuario haya pedido varias en el menú */
+    if (!EST.multiple) EST.seleccion.clear();
+    else {
+      /* sumando a lo ya elegido: no se deja elegir una que quedó restringida */
+      const motivo = motivoBloqueo(psn);
+      if (motivo) { avisar(motivo); return; }
+    }
+    EST.seleccion.add(psn);
+  }
   recalcularAfectadas();
   marcarSucio();
   pintarHoja();
@@ -261,6 +302,21 @@ function conectarPaneles(): void {
   $('miPeriodo').onclick = () => { abrirMenu(false); abrirPanel(true); };
   $('miLinea').onclick = () => { abrirMenu(false); abrirLinea(oculto('linBar')); };
   $('miLimpiar').onclick = () => { abrirMenu(false); limpiarSeleccion(); };
+
+  const multiple = $('chkMultiple') as HTMLInputElement;
+  multiple.checked = EST.multiple;
+  multiple.onchange = () => {
+    EST.multiple = multiple.checked;
+    /* al volver a una sola, se deja la última elegida */
+    if (!EST.multiple && EST.seleccion.size > 1) {
+      const ultima = [...EST.seleccion].pop()!;
+      EST.seleccion.clear();
+      EST.seleccion.add(ultima);
+      recalcularAfectadas();
+      marcarSucio();
+      pintarHoja();
+    }
+  };
   $('btnLinea').onclick = () => abrirLinea(oculto('linBar'));
 
   $('btnVista').onclick = () => {

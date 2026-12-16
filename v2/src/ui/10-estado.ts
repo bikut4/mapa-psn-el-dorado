@@ -26,6 +26,8 @@ interface FlotaDatos {
 const EST = {
   /** Posiciones elegidas, por índice. */
   seleccion: new Set<number>(),
+  /** Si está apagado se elige de a una; el usuario lo prende en el menú. */
+  multiple: false,
   /** Avión elegido, si lo hay. */
   modelo: null as string | null,
   /** Categoría elegida, si no hay modelo. */
