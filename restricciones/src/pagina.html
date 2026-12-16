@@ -34,14 +34,15 @@
   <span class="lc" data-c="contacto">Contacto</span>
   <span class="lc" data-c="remota">Remota</span>
   <span class="lc" data-c="elegida">Elegida</span>
-  <span class="lc" data-c="cerrada">Se cierra</span>
-  <span class="lc" data-c="limitada">Queda limitada</span>
+  <span class="lc" data-c="cerrada">No se puede usar</span>
+  <span class="lc" data-c="limitada">Limitada</span>
   <span class="lc" data-c="cabe">Cabe el avión elegido</span>
 </div>
 
 <nav id="menu" class="menu" hidden>
   <div class="menuCaja">
     <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
+    <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
@@ -79,6 +80,8 @@
     <div id="avionLista" class="avionLista"></div>
   </div>
 </section>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <section id="hoja" class="hoja" hidden>
   <div class="hojaCabeza">

@@ -158,13 +158,31 @@ function tocarPosicion(psn: number): void {
   pintarHoja();
 }
 
-const NOMBRE_EFECTO: Record<number, string> = {
-  [Efecto.Cerrada]: 'queda cerrada',
-  [Efecto.CerradaCondicional]: 'se cierra según el avión',
-  [Efecto.Limitada]: 'queda limitada',
-  [Efecto.SinModelos]: 'queda restringida',
-  [Efecto.Movimiento]: 'restricción de movimiento',
-};
+/** «con cualquier avión», «con un avión tamaño D», «con un avión del grupo C5 o C6». */
+function fraseCondicion(k: number): string {
+  if (RED.rAny[k]) return 'con cualquier avión';
+  const letras: string[] = [];
+  for (let c = 0; c < 5; c++) if (RED.rCatCond[k] & (1 << c)) letras.push(CATS[c]);
+  const grupos: string[] = [];
+  for (let i = 0; i < GRUPOS.length; i++) if (RED.rGrpCond[k] & (1 << i)) grupos.push(GRUPOS[i]);
+  const partes: string[] = [];
+  if (letras.length) partes.push('un avión tamaño ' + letras.join(' o '));
+  if (grupos.length) partes.push('un avión del grupo ' + grupos.join(' o '));
+  return partes.length ? 'con ' + partes.join(', o ') : 'con cualquier avión';
+}
+/** Qué le pasa a la posición afectada, dicho de frente. */
+function fraseEfecto(efecto: Efecto, maxCat: number, k: number): string {
+  switch (efecto) {
+    case Efecto.Cerrada: return 'no se puede usar';
+    case Efecto.CerradaCondicional: return 'puede quedar sin uso, depende del modelo exacto';
+    case Efecto.SinModelos: return 'no admite ciertos modelos';
+    case Efecto.Movimiento: return 'no se puede sacar o meter el avión';
+    default:
+      return maxCat < 4 ? 'solo admite hasta tamaño ' + CATS[maxCat]
+        : 'queda con una condición: ' + RED.rEfeTxt[k];
+  }
+}
+const esCierre = (e: Efecto): boolean => e === Efecto.Cerrada || e === Efecto.CerradaCondicional;
 
 function pintarHoja(): void {
   const hoja = $('hoja');
@@ -172,10 +190,14 @@ function pintarHoja(): void {
   hoja.hidden = false;
   const elegidas = [...EST.seleccion].map((p) => RED.ids[p]).join(', ');
   let cerradas = 0, limitadas = 0;
-  for (const [, a] of AFECTADAS) (a.efecto === Efecto.Cerrada || a.efecto === Efecto.CerradaCondicional) ? cerradas++ : limitadas++;
+  for (const [, a] of AFECTADAS) esCierre(a.efecto) ? cerradas++ : limitadas++;
   txt('hojaTitulo', (EST.seleccion.size === 1 ? 'Posición ' : 'Posiciones ') + elegidas);
-  txt('hojaResumen', cerradas + (cerradas === 1 ? ' posición se cierra' : ' posiciones se cierran') +
-    (limitadas ? ' · ' + limitadas + ' con límite' : ''));
+  txt('hojaResumen', cerradas || limitadas
+    ? 'Si ocupas ' + (EST.seleccion.size === 1 ? 'la ' + elegidas : 'estas ' + EST.seleccion.size) + ': ' +
+      (cerradas ? cerradas + (cerradas === 1 ? ' posición no se puede usar' : ' posiciones no se pueden usar') : '') +
+      (cerradas && limitadas ? ' y ' : '') +
+      (limitadas ? limitadas + (limitadas === 1 ? ' queda limitada' : ' quedan limitadas') : '')
+    : 'No afecta a ninguna otra posición.');
   const lista = $('hojaLista');
   lista.replaceChildren();
   const filas = [...AFECTADAS.entries()].sort((a, b) => a[1].efecto === b[1].efecto
@@ -183,10 +205,13 @@ function pintarHoja(): void {
     : (a[1].efecto === Efecto.Cerrada ? -1 : 1));
   for (const [psn, a] of filas) {
     const b = document.createElement('button');
-    b.className = 'fila ' + (a.efecto === Efecto.Cerrada ? 'cerrada' : 'limitada');
-    const detalle = a.efecto === Efecto.Limitada && a.maxCat < 4 ? ' · hasta tamaño ' + CATS[a.maxCat] : '';
-    b.innerHTML = `<b>${RED.ids[psn]}</b><span>${NOMBRE_EFECTO[a.efecto] || ''}${detalle}</span>` +
-      `<small>${RED.rEfeTxt[a.regla].startsWith('MOVE:') ? RED.rEfeTxt[a.regla].slice(5) : 'por ' + RED.ids[a.origen] + ' (' + RED.rCondTxt[a.regla] + ')'}</small>`;
+    b.className = 'fila ' + (esCierre(a.efecto) ? 'cerrada' : 'limitada');
+    const efe = RED.rEfeTxt[a.regla];
+    const mov = efe.toUpperCase().startsWith('MOVE:');
+    const dice = mov ? 'restricción de movimiento' : fraseEfecto(a.efecto, a.maxCat, a.regla);
+    const porque = mov ? efe.slice(5).trim()
+      : 'mientras la ' + RED.ids[a.origen] + ' esté ocupada ' + fraseCondicion(a.regla);
+    b.innerHTML = `<b>${RED.ids[psn]}</b><span>${dice}</span><small>${porque}</small>`;
     b.onclick = () => irA(PX[psn], PY[psn], Math.max(CAM.k, 1), 420);
     lista.append(b);
   }

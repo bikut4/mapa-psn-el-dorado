@@ -97,6 +97,18 @@ button{font:inherit;color:inherit}
 .segmento button{flex:1;border:1.5px solid var(--linea);background:var(--papel);border-radius:11px;padding:10px;cursor:pointer}
 .segmento button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
 
+/* ---------- aviso flotante ---------- */
+.aviso{
+  position:fixed;z-index:7;top:calc(var(--barra) + var(--arriba) + 10px);left:12px;right:12px;
+  width:max-content;max-width:min(520px,calc(100% - 24px));margin:0 auto;
+  padding:11px 15px;border-radius:13px;
+  background:var(--tinta);color:#fff;font-size:14.5px;line-height:1.35;box-shadow:var(--sombra);
+  text-align:center;pointer-events:none;opacity:0;transition:opacity .18s ease
+}
+.aviso.ver{opacity:1}
+/* en computador baja para no tapar la leyenda de colores */
+@media (min-width:860px){.aviso{top:calc(var(--barra) + var(--arriba) + 72px)}}
+
 /* ---------- hoja de la posición elegida ---------- */
 .hoja{
   position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:44vh;overflow:auto;
@@ -253,14 +265,15 @@ button{font:inherit;color:inherit}
   <span class="lc" data-c="contacto">Contacto</span>
   <span class="lc" data-c="remota">Remota</span>
   <span class="lc" data-c="elegida">Elegida</span>
-  <span class="lc" data-c="cerrada">Se cierra</span>
-  <span class="lc" data-c="limitada">Queda limitada</span>
+  <span class="lc" data-c="cerrada">No se puede usar</span>
+  <span class="lc" data-c="limitada">Limitada</span>
   <span class="lc" data-c="cabe">Cabe el avión elegido</span>
 </div>
 
 <nav id="menu" class="menu" hidden>
   <div class="menuCaja">
     <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
+    <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
@@ -298,6 +311,8 @@ button{font:inherit;color:inherit}
     <div id="avionLista" class="avionLista"></div>
   </div>
 </section>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <section id="hoja" class="hoja" hidden>
   <div class="hojaCabeza">
@@ -638,6 +653,8 @@ const EST = {
     capas: { plataformas: true, pistas: true, calles: true, edificios: true, rotulos: true, fondo: false },
     /** Atenuar las posiciones donde el avión elegido no cabe. */
     atenuarNoCaben: true,
+    /** De a una por defecto; con esto encendido se pueden elegir varias a la vez. */
+    multiple: false,
     moviendo: false,
 };
 /** Resultado del motor para la selección actual, recalculado solo cuando cambia. */
@@ -1657,11 +1674,55 @@ async function arrancar(p) {
     setTimeout(() => { capa.hidden = true; }, 400);
 }
 /* ---------- selección ---------- */
+let relojAviso = 0;
+/** Mensaje corto y flotante; se va solo. */
+function avisar(m) {
+    const e = $('aviso');
+    e.textContent = m;
+    e.hidden = false;
+    requestAnimationFrame(() => e.classList.add('ver'));
+    clearTimeout(relojAviso);
+    relojAviso = window.setTimeout(() => {
+        e.classList.remove('ver');
+        setTimeout(() => { if (!e.classList.contains('ver'))
+            e.hidden = true; }, 220);
+    }, 4000);
+}
+/**
+ * Si la posición que se va a sumar ya está restringida por las elegidas, devuelve el
+ * motivo para avisarlo; si se puede usar igual, devuelve null.
+ */
+function motivoBloqueo(psn) {
+    const a = AFECTADAS.get(psn);
+    if (!a)
+        return null;
+    const yo = RED.ids[psn], otra = RED.ids[a.origen];
+    if (esCierre(a.efecto))
+        return 'La ' + yo + ' está restringida: no se puede usar mientras la ' + otra + ' esté en uso.';
+    if (a.efecto === 4 /* Efecto.Movimiento */)
+        return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso no se puede sacar ni meter el avión.';
+    if (a.efecto === 2 /* Efecto.Limitada */ && a.maxCat < 4 && hayAvion() && EST.cat > a.maxCat)
+        return 'La ' + yo + ' está restringida: con la ' + otra + ' en uso solo admite hasta tamaño ' + CATS[a.maxCat] +
+            ', y ' + (EST.modelo ? 'el ' + EST.modelo + ' es' : 'buscas') + ' tamaño ' + CATS[EST.cat] + '.';
+    return null;
+}
 function tocarPosicion(psn) {
     if (EST.seleccion.has(psn))
         EST.seleccion.delete(psn);
-    else
+    else {
+        /* de a una, salvo que el usuario haya pedido varias en el menú */
+        if (!EST.multiple)
+            EST.seleccion.clear();
+        else {
+            /* sumando a lo ya elegido: no se deja elegir una que quedó restringida */
+            const motivo = motivoBloqueo(psn);
+            if (motivo) {
+                avisar(motivo);
+                return;
+            }
+        }
         EST.seleccion.add(psn);
+    }
     tras();
 }
 function tras() {
@@ -1673,21 +1734,39 @@ function limpiarSeleccion() {
     EST.seleccion.clear();
     tras();
 }
-const NOMBRE_EFECTO = {
-    [1 /* Efecto.Cerrada */]: 'queda cerrada',
-    [5 /* Efecto.CerradaCondicional */]: 'se cierra según el avión',
-    [2 /* Efecto.Limitada */]: 'queda limitada',
-    [3 /* Efecto.SinModelos */]: 'queda restringida',
-    [4 /* Efecto.Movimiento */]: 'restricción de movimiento',
-};
-const TIPO_PUESTO = ['con puente', 'remota', 'de carga', 'de mantenimiento', 'recinto'];
-function explicaRegla(k, origen) {
-    const e = RED.rEfeTxt[k];
-    if (e.toUpperCase().startsWith('MOVE:'))
-        return e.slice(5).trim();
-    const c = RED.rCondTxt[k];
-    return 'por ' + RED.ids[origen] + (c && c.toUpperCase() !== 'ANY' ? ' con ' + c : ' con cualquier avión');
+const TIPO_PUESTO = ['Puesto con puente', 'Puesto remoto', 'Puesto de carga', 'Puesto de mantenimiento', 'Recinto'];
+/** «con cualquier avión», «con un avión tamaño D», «con un avión del grupo C5 o C6». */
+function fraseCondicion(k) {
+    if (RED.rAny[k])
+        return 'con cualquier avión';
+    const letras = [];
+    for (let c = 0; c < 5; c++)
+        if (RED.rCatCond[k] & (1 << c))
+            letras.push(CATS[c]);
+    const grupos = [];
+    for (let i = 0; i < GRUPOS.length; i++)
+        if (RED.rGrpCond[k] & (1 << i))
+            grupos.push(GRUPOS[i]);
+    const partes = [];
+    if (letras.length)
+        partes.push('un avión tamaño ' + letras.join(' o '));
+    if (grupos.length)
+        partes.push('un avión del grupo ' + grupos.join(' o '));
+    return partes.length ? 'con ' + partes.join(', o ') : 'con cualquier avión';
 }
+/** Qué le pasa a la posición afectada, dicho de frente. */
+function fraseEfecto(efecto, maxCat, k) {
+    switch (efecto) {
+        case 1 /* Efecto.Cerrada */: return 'no se puede usar';
+        case 5 /* Efecto.CerradaCondicional */: return 'puede quedar sin uso, depende del modelo exacto';
+        case 3 /* Efecto.SinModelos */: return 'no admite ciertos modelos';
+        case 4 /* Efecto.Movimiento */: return 'no se puede sacar o meter el avión';
+        default:
+            return maxCat < 4 ? 'solo admite hasta tamaño ' + CATS[maxCat]
+                : 'queda con una condición: ' + RED.rEfeTxt[k];
+    }
+}
+const esCierre = (e) => e === 1 /* Efecto.Cerrada */ || e === 5 /* Efecto.CerradaCondicional */;
 function pintarHoja() {
     const hoja = $('hoja');
     if (!EST.seleccion.size) {
@@ -1701,14 +1780,14 @@ function pintarHoja() {
     const ficha = $('hojaFicha');
     if (elegidas.length === 1) {
         const p = elegidas[0];
-        const rango = RED.min[p] === RED.max[p] ? 'solo categoría ' + CATS[RED.max[p]]
-            : 'de ' + CATS[RED.min[p]] + ' a ' + CATS[RED.max[p]];
+        const rango = RED.min[p] === RED.max[p] ? 'solo aviones tamaño ' + CATS[RED.max[p]]
+            : 'aviones de tamaño ' + CATS[RED.min[p]] + ' a ' + CATS[RED.max[p]];
         const partes = [TIPO_PUESTO[RED.tipo[p]], 'admite ' + rango];
         if (RED.puerta[p] && RED.tipo[p] === 0)
             partes.push('puerta ' + RED.puerta[p]);
         if (hayAvion()) {
-            const nom = EST.modelo || 'categoría ' + CATS[EST.cat];
-            partes.push(CABEN.has(p) ? '✓ el ' + nom + ' cabe aquí' : '✕ el ' + nom + ' no cabe aquí');
+            const nom = EST.modelo ? 'el ' + EST.modelo : 'un avión tamaño ' + CATS[EST.cat];
+            partes.push(CABEN.has(p) ? '✓ ' + nom + ' cabe aquí' : '✕ ' + nom + ' no cabe aquí');
         }
         ficha.textContent = partes.join(' · ');
         ficha.hidden = false;
@@ -1718,45 +1797,65 @@ function pintarHoja() {
     }
     let cerradas = 0, limitadas = 0;
     for (const [, a] of AFECTADAS)
-        (a.efecto === 1 /* Efecto.Cerrada */ || a.efecto === 5 /* Efecto.CerradaCondicional */) ? cerradas++ : limitadas++;
-    txt('hojaResumen', cerradas
-        ? 'Al ocuparla' + (elegidas.length > 1 ? 's' : '') + ': ' + cerradas + (cerradas === 1 ? ' posición se cierra' : ' posiciones se cierran') + (limitadas ? ' y ' + limitadas + ' quedan limitadas' : '')
-        : limitadas ? 'Al ocuparla: ' + limitadas + ' quedan limitadas, ninguna se cierra'
-            : 'Al ocuparla no se cierra ninguna otra posición');
+        esCierre(a.efecto) ? cerradas++ : limitadas++;
+    const cual = elegidas.length === 1 ? 'la ' + RED.ids[elegidas[0]] : 'estas ' + elegidas.length;
+    const conAvion = hayAvion() ? ' con ' + (EST.modelo ? 'el ' + EST.modelo : 'un avión tamaño ' + CATS[EST.cat]) : '';
+    txt('hojaResumen', cerradas || limitadas
+        ? 'Si ocupas ' + cual + conAvion + ': ' +
+            (cerradas ? cerradas + (cerradas === 1 ? ' posición no se puede usar' : ' posiciones no se pueden usar') : '') +
+            (cerradas && limitadas ? ' y ' : '') +
+            (limitadas ? limitadas + (limitadas === 1 ? ' queda limitada' : ' quedan limitadas') : '')
+        : 'Ocupar ' + cual + conAvion + ' no afecta a ninguna otra posición.');
     const lista = $('hojaLista');
     lista.replaceChildren();
     const filas = [...AFECTADAS.entries()].sort((a, b) => (a[1].efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) - (b[1].efecto === 1 /* Efecto.Cerrada */ ? 0 : 1) ||
         RED.rank[a[0]] - RED.rank[b[0]]);
     for (const [psn, a] of filas)
-        lista.append(fila(psn, a.efecto, a.maxCat, explicaRegla(a.regla, a.origen)));
+        lista.append(fila(a.origen, psn, a.efecto, a.maxCat, a.regla, false));
     /* la pregunta al revés */
     const inv = $('hojaInverso');
     inv.replaceChildren();
     if (elegidas.length === 1) {
+        const yo = RED.ids[elegidas[0]];
         const quien = quienAfectaA(elegidas[0]);
-        const cierran = quien.filter((q) => q.efecto === 1 /* Efecto.Cerrada */ || q.efecto === 5 /* Efecto.CerradaCondicional */).length;
         txt('hojaInversoTitulo', quien.length
-            ? 'Se queda sin uso cuando ocupan ' + (cierran || quien.length) + (((cierran || quien.length) === 1) ? ' posición' : ' posiciones')
-            : 'Ninguna otra posición la afecta');
+            ? 'Y al revés: la ' + yo + ' se ve afectada si ocupan ' + quien.length +
+                (quien.length === 1 ? ' posición' : ' posiciones')
+            : 'Al revés: ninguna otra posición afecta a la ' + yo);
         for (const q of quien)
-            inv.append(fila(q.origen, q.efecto, q.maxCat, explicaRegla(q.regla, q.origen), true));
+            inv.append(fila(q.origen, elegidas[0], q.efecto, q.maxCat, q.regla, true));
     }
     else
         txt('hojaInversoTitulo', '');
 }
-function fila(psn, efecto, maxCat, detalle, inverso = false) {
+/**
+ * Una fila de la lista.  `desde` es la posición que causa la restricción y `hacia` la
+ * que la sufre; la frase se arma mirando desde donde está parado el usuario.
+ */
+function fila(desde, hacia, efecto, maxCat, regla, inverso) {
     const b = document.createElement('button');
-    const cerrada = efecto === 1 /* Efecto.Cerrada */ || efecto === 5 /* Efecto.CerradaCondicional */;
-    b.className = 'fila ' + (cerrada ? 'cerrada' : 'limitada');
-    const extra = efecto === 2 /* Efecto.Limitada */ && maxCat < 4 ? ' · hasta tamaño ' + CATS[maxCat] : '';
-    /* mirando desde la posición elegida: lo que le pasa a ella */
-    const dice = inverso
-        ? (efecto === 1 /* Efecto.Cerrada */ ? 'la cierra'
-            : efecto === 5 /* Efecto.CerradaCondicional */ ? 'la cierra según el avión'
-                : efecto === 4 /* Efecto.Movimiento */ ? 'le restringe el movimiento' : 'la limita')
-        : NOMBRE_EFECTO[efecto] || '';
-    b.innerHTML = `<b>${esc(RED.ids[psn])}</b><span>${dice}${extra}</span><small>${esc(detalle)}</small>`;
-    b.onclick = () => { irA(PX[psn], PY[psn], Math.max(CAM.k, 1), 420); };
+    b.className = 'fila ' + (esCierre(efecto) ? 'cerrada' : 'limitada');
+    const otra = inverso ? desde : hacia; /* la que se muestra en negrilla */
+    const efe = RED.rEfeTxt[regla];
+    let dice, porque;
+    if (efe.toUpperCase().startsWith('MOVE:')) {
+        dice = 'restricción de movimiento';
+        porque = efe.slice(5).trim();
+    }
+    else if (inverso) {
+        /* parado en la posición afectada: qué le hace la otra */
+        dice = esCierre(efecto) ? 'deja sin uso la ' + RED.ids[hacia]
+            : efecto === 2 /* Efecto.Limitada */ && maxCat < 4 ? 'limita la ' + RED.ids[hacia] + ' a tamaño ' + CATS[maxCat]
+                : 'afecta la ' + RED.ids[hacia];
+        porque = 'cuando la ' + RED.ids[desde] + ' se ocupa ' + fraseCondicion(regla);
+    }
+    else {
+        /* parado en la que se va a ocupar: qué le hace a la otra */
+        dice = fraseEfecto(efecto, maxCat, regla);
+        porque = 'mientras la ' + RED.ids[desde] + ' esté ocupada ' + fraseCondicion(regla);
+    }
+    b.innerHTML = `<b>${esc(RED.ids[otra])}</b><span>${esc(dice)}</span><small>${esc(porque)}</small>`;
+    b.onclick = () => { irA(PX[otra], PY[otra], Math.max(CAM.k, 1), 420); };
     return b;
 }
 /* ---------- avión elegido ---------- */
@@ -1855,6 +1954,18 @@ function conectarInterfaz() {
         };
     const atenuar = $('chkAtenuar');
     atenuar.onchange = () => { EST.atenuarNoCaben = atenuar.checked; marcarSucio(); };
+    const multiple = $('chkMultiple');
+    multiple.checked = EST.multiple;
+    multiple.onchange = () => {
+        EST.multiple = multiple.checked;
+        /* al volver a una sola, se deja la última elegida */
+        if (!EST.multiple && EST.seleccion.size > 1) {
+            const ultima = [...EST.seleccion].pop();
+            EST.seleccion.clear();
+            EST.seleccion.add(ultima);
+            tras();
+        }
+    };
     for (const b of Array.from(document.querySelectorAll('#catChips button')))
         b.onclick = () => {
             const c = CATS.indexOf(b.dataset.cat);

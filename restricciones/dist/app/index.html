@@ -97,6 +97,18 @@ button{font:inherit;color:inherit}
 .segmento button{flex:1;border:1.5px solid var(--linea);background:var(--papel);border-radius:11px;padding:10px;cursor:pointer}
 .segmento button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
 
+/* ---------- aviso flotante ---------- */
+.aviso{
+  position:fixed;z-index:7;top:calc(var(--barra) + var(--arriba) + 10px);left:12px;right:12px;
+  width:max-content;max-width:min(520px,calc(100% - 24px));margin:0 auto;
+  padding:11px 15px;border-radius:13px;
+  background:var(--tinta);color:#fff;font-size:14.5px;line-height:1.35;box-shadow:var(--sombra);
+  text-align:center;pointer-events:none;opacity:0;transition:opacity .18s ease
+}
+.aviso.ver{opacity:1}
+/* en computador baja para no tapar la leyenda de colores */
+@media (min-width:860px){.aviso{top:calc(var(--barra) + var(--arriba) + 72px)}}
+
 /* ---------- hoja de la posición elegida ---------- */
 .hoja{
   position:fixed;z-index:4;left:0;right:0;bottom:0;max-height:44vh;overflow:auto;
@@ -253,14 +265,15 @@ button{font:inherit;color:inherit}
   <span class="lc" data-c="contacto">Contacto</span>
   <span class="lc" data-c="remota">Remota</span>
   <span class="lc" data-c="elegida">Elegida</span>
-  <span class="lc" data-c="cerrada">Se cierra</span>
-  <span class="lc" data-c="limitada">Queda limitada</span>
+  <span class="lc" data-c="cerrada">No se puede usar</span>
+  <span class="lc" data-c="limitada">Limitada</span>
   <span class="lc" data-c="cabe">Cabe el avión elegido</span>
 </div>
 
 <nav id="menu" class="menu" hidden>
   <div class="menuCaja">
     <button class="menuItem" id="miAvion">✈ Elegir avión y ver dónde cabe</button>
+    <label class="menuChk"><input type="checkbox" id="chkMultiple"> Elegir varias posiciones a la vez</label>
     <button class="menuItem" id="miLimpiar">✕ Quitar la selección</button>
     <div class="menuTitulo">Qué mostrar</div>
     <div class="capas">
@@ -298,6 +311,8 @@ button{font:inherit;color:inherit}
     <div id="avionLista" class="avionLista"></div>
   </div>
 </section>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite" hidden></div>
 
 <section id="hoja" class="hoja" hidden>
   <div class="hojaCabeza">
