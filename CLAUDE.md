@@ -14,9 +14,16 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 - **Idioma:** todo en español, de Colombia, sin tecnicismos innecesarios. El usuario trabaja en la
   operación del aeropuerto, no programa.
 
+## La raíz es solo el menú
+
+- `index.html` de la raíz es el **menú de aplicaciones** (escrito a mano, pequeño): enlaza a las partes de
+  `bikut4/mapa-psn-el-dorado-ocupacion` (restricciones, ocupación, línea del tiempo, edición), a `swing-gate/`
+  y al estudio de restricciones.
+- La v1 completa se arma ahora en **`mapa/index.html`** (`tools/build.py` y las pruebas ya apuntan ahí).
+
 ## Hay dos versiones
 
-- **v1** (`src/`, `data/`, `index.html`): la que se usa en la operación. Todo lo de abajo es de ella.
+- **v1** (`src/`, `data/`, `mapa/index.html`): la que se usa en la operación. Todo lo de abajo es de ella.
 - **v2** (`v2/`): la reconstrucción en TypeScript, con el mapa en canvas y el cálculo en un hilo
   aparte. Núcleo terminado y con paridad verificada; faltan por portar los editores, la ocupación
   ADS-B y la importación de datos. Léela en `v2/LEEME.md`. **No mezcles las dos**: un cambio de
@@ -35,7 +42,7 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 
 ## Reglas de trabajo (así se ahorra)
 
-1. **No leas `index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo
+1. **No leas `mapa/index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo
    porque es lo que se publica y se descarga.
 2. **Edita en `src/`**, que está partido en piezas pequeñas (ver el mapa de abajo). Para encontrar
    algo: `grep -n "texto" src/js/*.js src/styles.css src/body.html`.

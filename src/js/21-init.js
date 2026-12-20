@@ -6,6 +6,7 @@ window.__v28Sync();
    así en teléfonos lentos la aplicación responde de una vez en vez de quedarse en blanco */
 render();applyCam();
 requestAnimationFrame(()=>{
-  try{setGeo(PR.geo,{instant:true});render();applyCam();}
+  /* siempre arranca en esquema, sin importar cómo se cerró */
+  try{setGeo(false,{instant:true});render();applyCam();}
   catch(e){try{setGeo(false,{instant:true});render();}catch(e2){}}
 });

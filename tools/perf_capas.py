@@ -3,7 +3,7 @@
 import os,sys,struct,zlib,random
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
-F='file://'+R+'index.html'
+F='file://'+R+'mapa/index.html'
 THR=float(sys.argv[1]) if len(sys.argv)>1 else 4.0
 def tile_png(n=256):
     random.seed(7);rows=b''
