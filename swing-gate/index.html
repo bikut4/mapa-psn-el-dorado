@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swing gate: flujo de pasajeros</title>
-<meta name="claude:search" content="Plano interactivo del nivel de desembarque de la punta de un muelle de aeropuerto, con sus pasillos, una sala swing y puertas de control. Se toca una posición, se elige si el vuelo llega o sale, nacional o internacional, y la hora de ingreso; el plano traza el recorrido de los pasajeros, dice qué puertas abrir y cerrar a cada hora y avisa cuando dos tipos de pasajero se mezclarían. Incluye línea de tiempo, lapsos sugeridos entre vuelos y fuentes.">
+<meta name="claude:search" content="Plano interactivo del nivel de desembarque de la punta de un muelle de aeropuerto, con sus pasillos, una sala swing y puertas de control. Se toca una posición, se elige si el vuelo embarca o desembarca, nacional o internacional, y la hora de ingreso; el plano traza el recorrido de los pasajeros, dice qué puertas abrir y cerrar a cada hora y avisa cuando dos tipos de pasajero se mezclarían. Incluye línea de tiempo, lapsos sugeridos entre vuelos y fuentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -39,14 +39,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
 .ley s{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-inline-end:6px;text-decoration:none}
 </style>
 <section class="top">
-  <h1 id="titulo">Nivel 4.70: por dónde sale cada vuelo y qué puertas abrir</h1>
+  <h1 id="titulo">Nivel 4.70: por dónde desembarca cada vuelo y qué puertas abrir</h1>
   <div class="reloj">
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
     <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia" style="grid-column:1/-1">? Ver la guía de uso</button></div></div></div>
   </div>
-  <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div></details>
+  <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: embarque o desembarque en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div></details>
 </section>
 
 <style>
@@ -104,14 +104,14 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
-    <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
+    <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. El desembarque de la 20 pasa por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
       <h3 id="popTit">PSN</h3>
       <small id="popSub"></small>
       <small id="popCat" style="display:block"></small>
-      <label>El vuelo</label>
-      <div class="seg" id="popAcc"><button type="button" data-v="des">Llegando</button><button type="button" data-v="emb">Saliendo</button></div>
+      <label>Operación</label>
+      <div class="seg" id="popAcc"><button type="button" data-v="des">Desembarque</button><button type="button" data-v="emb">Embarque</button></div>
       <label>Tipo de vuelo</label>
       <div class="seg" id="popTipo"><button type="button" data-v="nal">Nacional</button><button type="button" data-v="int">Internacional</button></div>
       <div class="par">
@@ -136,7 +136,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   <button type="button" class="btn suave" id="danTodo">Todas funcionan</button>
 </section>
 <section id="secSim">
-  <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir quién llega o sale. El simulador dice si cada flujo llega a su destino y si se mezclan.</p>
+  <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir si hay embarque o desembarque. El simulador dice si cada flujo alcanza su destino y si se mezclan.</p>
   <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
   <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
   <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
@@ -144,13 +144,13 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section id="secReco">
   <p class="mut" style="margin:0 0 8px">Elige uno o varios vuelos. Se calcula la configuración para que operen a la vez, o se avisa si no pueden.</p>
   <div id="recoLista" class="recoL"></div>
-  <div class="recoAdd"><select id="recoPsn" aria-label="Posición"></select><div class="seg" id="recoAcc"><button type="button" data-v="des" class="on">Llega</button><button type="button" data-v="emb">Sale</button></div><div class="seg" id="recoTipo"><button type="button" data-v="nal" class="on">Nacional</button><button type="button" data-v="int">Internacional</button></div><button type="button" class="btn suave" id="recoMas">+ Agregar vuelo supuesto</button></div>
+  <div class="recoAdd"><select id="recoPsn" aria-label="Posición"></select><div class="seg" id="recoAcc"><button type="button" data-v="des" class="on">Desembarque</button><button type="button" data-v="emb">Embarque</button></div><div class="seg" id="recoTipo"><button type="button" data-v="nal" class="on">Nacional</button><button type="button" data-v="int">Internacional</button></div><button type="button" class="btn suave" id="recoMas">+ Agregar vuelo supuesto</button></div>
   <div class="fila" style="margin:8px 0"><button type="button" class="btn" id="recoVer">Ver configuración recomendada</button><button type="button" class="btn suave" id="recoLimpia">Quitar todo</button></div>
   <div id="recoRes"></div>
 </section>
 <section id="secTab"><div class="resTab" id="resTab"></div><div class="tablero" id="tablero"></div></section>
 <section id="secPant">
-  <div class="pantCtl"><label>Mostrar<select id="pantPsn"><option value="">Todas las llegadas</option></select></label><button type="button" class="btn" id="pantFull">⛶ Pantalla completa</button><span class="mut" id="pantNota"></span></div>
+  <div class="pantCtl"><label>Mostrar<select id="pantPsn"><option value="">Todos los desembarques</option></select></label><button type="button" class="btn" id="pantFull">⛶ Pantalla completa</button><span class="mut" id="pantNota"></span></div>
   <div class="pantalla" id="pantalla" tabindex="-1"></div>
 </section>
 <section class="plan conj" id="secConj">
@@ -274,10 +274,10 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 
 <section class="carga">
   <h2>Cargar la operación del día</h2>
-  <p class="mut" style="margin:0 0 10px">Abre eldorado.aero, ve a Salidas o Llegadas, selecciona la tabla de vuelos, cópiala y pégala aquí. También sirve una tabla con hora, vuelo y puerta por línea. Solo se cargan los vuelos de las salas del swing gate: C5 a C9 y B3 a B8 (la 11, la 12 y la 13 siempre son nacionales y no entran).</p>
+  <p class="mut" style="margin:0 0 10px">Abre eldorado.aero, ve a Salidas (embarques) o a Llegadas (desembarques), selecciona la tabla de vuelos, cópiala y pégala aquí. También sirve una tabla con hora, vuelo y puerta por línea. Solo se cargan los vuelos de las salas del swing gate: C5 a C9 y B3 a B8 (la 11, la 12 y la 13 siempre son nacionales y no entran).</p>
   <textarea id="txt" placeholder="16:10&#10;LATAM&#10;B6&#10;LA 4906&#10;Terminal 1&#10;Abordando&#10;Lima" aria-label="Tablero de vuelos pegado"></textarea>
   <div class="fila2">
-    <div><span class="mut" style="font-size:13px">Lo que pegaste es</span><div class="seg" id="segTab"><button type="button" data-v="emb" class="on">Salidas</button><button type="button" data-v="des">Llegadas</button></div></div>
+    <div><span class="mut" style="font-size:13px">Lo que pegaste es</span><div class="seg" id="segTab"><button type="button" data-v="emb" class="on">Embarques</button><button type="button" data-v="des">Desembarques</button></div></div>
     <label>Embarque: la sala se usa desde (min antes)<input id="antes" type="number" min="10" max="180" step="5" value="40"></label>
     <label>Desembarque: minutos en el pasillo<input id="desMin" type="number" min="5" max="90" step="5" value="20"></label>
     <button class="btn" id="cargar" type="button">Cargar vuelos</button>
@@ -288,7 +288,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 
 <section class="sim">
   <h2 id="simTit">Cómo debieron estar las salas y puertas</h2>
-  <p class="mut" style="margin:0 0 10px">Cada fila es un tramo del día con la misma configuración. Sale de repetir, cada 5 minutos, la búsqueda de recorridos y puertas del plano.</p>
+  <p class="mut" style="margin:0 0 10px">Cada fila es un tramo del día con la misma configuración. Resulta de repetir, cada 5 minutos, la búsqueda de recorridos y puertas del plano.</p>
   <div class="scroll"><table><thead><tr><th>Desde</th><th>Hasta</th><th>Sala C7/B7</th><th>Puertas abiertas</th><th>Cambio</th></tr></thead><tbody id="simTab"></tbody></table></div>
 </section>
 
@@ -328,10 +328,10 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <h2>Lo que salió de tus planos</h2>
     <ul class="hall">
       <li><b>Nivel 4.70: desembarque y sala C7/B7</b><small>Cada cara del muelle tiene su pasillo de desembarque. El de la cara 19–11 lleva a llegadas nacionales y el de la cara 22–27 a migración. En la punta está la sala C7/B7, que atiende la 19 y la 20.</small></li>
-      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde llega el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala va al puente 20 por su puerta de la punta y al de la 19 por B7; quien llega a la 20 sale por B6. Los vuelos con bus al empezar llegan remotos y los que tienen bus al final salen remotos: no usan estos pasillos.</small></li>
-      <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su salida (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando el otro tipo de pasajero a la misma hora. Hay dos tipos: nacionales e internacionales; los nacionales que llegan y los que salen no se estorban, y los internacionales tampoco. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con la salida del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
-      <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 salen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
-      <li><b>Por confirmar</b><small>La ubicación de cada puerta sale de leer las fotos de los planos (±10 m). La puerta de la sala hacia el puente 20 no tiene número en el plano: el módulo la abre solo cuando la 20 embarca desde la sala. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
+      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde se une el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala va al puente 20 por su puerta de la punta y al de la 19 por B7; el desembarque de la 20 pasa por B6. Los vuelos con bus al empezar desembarcan en remoto y los que tienen bus al final embarcan en remoto: no usan estos pasillos.</small></li>
+      <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su destino (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando el otro tipo de pasajero a la misma hora. Hay dos tipos: nacionales e internacionales; los desembarques y embarques nacionales no se estorban, y los internacionales tampoco. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con el destino del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
+      <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 se hacen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
+      <li><b>Por confirmar</b><small>La ubicación de cada puerta se tomó de las fotos de los planos (±10 m). La puerta de la sala hacia el puente 20 no tiene número en el plano: el módulo la abre solo cuando la 20 embarca desde la sala. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
     </ul>
   </div>
   <div>
@@ -353,9 +353,9 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 .tabla3 small{color:var(--mut);font-size:14px}
 </style>
 <section class="fuentes">
-  <h2>Lapsos sugeridos y de dónde salen</h2>
+  <h2>Lapsos sugeridos y de dónde vienen</h2>
   <div class="tabla3">
-    <div><b>20 min</b><small>Mínimo entre que un avión deja la posición y llega el siguiente. Es el colchón que usa el control de puertas de Los Ángeles (LAX).</small></div>
+    <div><b>20 min</b><small>Mínimo entre que un avión deja la posición y entra el siguiente. Es el colchón que usa el control de puertas de Los Ángeles (LAX).</small></div>
     <div><b>30 min</b><small>Entre dos vuelos nacionales seguidos en la misma posición. Es el valor usado en la planeación de puertas de Oakland y el promedio del aeropuerto de Taipéi.</small></div>
     <div><b>45 min</b><small>Si alguno de los dos es internacional, incluido el cambio de sala. Es el valor de Oakland entre un vuelo internacional y uno nacional, o entre dos internacionales.</small></div>
   </div>
@@ -377,7 +377,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 <section class="pasos">
   <h2>Qué se hace en cada cambio de sala</h2>
   <ol>
-    <li>Termina la operación actual: sale o entra el último pasajero por la sala en uso.</li>
+    <li>Termina la operación actual: embarca o desembarca el último pasajero por la sala en uso.</li>
     <li>Se cierran las puertas del recorrido anterior.</li>
     <li>Se esteriliza el puente, la sala y los tramos de pasillo que cambian de tipo: sin personas ni objetos del vuelo anterior.</li>
     <li>Se abren las puertas del recorrido nuevo; el plano dice cuáles.</li>
@@ -400,8 +400,9 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <div class="guiaBot" style="margin-top:14px"><button type="button" class="btn suave" id="persoRes">Volver a lo normal</button><span></span><button type="button" class="btn" id="persoOk">Listo</button></div>
   </div>
 </div>
-<div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
-  <div class="guiaCaja">
+<div class="tour" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+  <div class="foco" id="guiaFoco"></div>
+  <div class="guiaCaja tourCaja" id="guiaCaja">
     <div class="guiaPaso" id="guiaPaso"></div>
     <div class="puntos" id="guiaPuntos"></div>
     <div class="guiaBot"><button type="button" class="btn suave" id="guiaSaltar">Saltar</button><span></span><button type="button" class="btn suave" id="guiaAtras">Atrás</button><button type="button" class="btn" id="guiaSig">Siguiente</button></div>
@@ -558,7 +559,7 @@ function diaAOps(d){
     let ini=h-ANTES;if(tieneLl&&!choca)ini=Math.max(ini,llg+DESMIN);if(h-ini<10)ini=h-10;
     if(!choca){
       ocup.push([desde,h]);libre[psn]=ocup;
-      if(tieneLl)out.push({psn,acc:'des',tipo:m[1],ini:llg,dur:Math.max(5,Math.min(DESMIN,h-llg-10)),v:v+' · llega',r,f});
+      if(tieneLl)out.push({psn,acc:'des',tipo:m[1],ini:llg,dur:Math.max(5,Math.min(DESMIN,h-llg-10)),v:v+' · desembarque',r,f});
       out.push({psn,acc:'emb',tipo:m[1],ini,dur:h-ini,v:v+' · '+dest+' · '+hhmm(h),r,f});
     }else out.push({psn,acc:'emb',tipo:m[1],ini,dur:h-ini,v:v+' · '+dest+' · '+hhmm(h),r,f,bus:1});
   }
@@ -619,9 +620,9 @@ function realAOps(L,f){
   L.forEach(([psn,e,s,av,vl,cl,vs,cs,rem=''],k)=>{const bl=rem.includes('bl'),bs=rem.includes('bs');
     const r=f+'-r'+k;let fd=-1;
     if(e>=0){const dur=s>=0?Math.max(5,Math.min(DESMIN,s-e-10)):DESMIN;fd=e+dur;
-      out.push({psn,acc:'des',tipo:cl,ini:e,dur,v:`${vl} · llega${bl?' remoto':''} · ${av}`,r,f:'tablero',...(bl?{bus:1}:{})})}
+      out.push({psn,acc:'des',tipo:cl,ini:e,dur,v:`${vl} · desembarque${bl?' remoto':''} · ${av}`,r,f:'tablero',...(bl?{bus:1}:{})})}
     if(s>=0&&PSN[psn][cs]){const ini=Math.max(0,fd,s-ANTES);
-      out.push({psn,acc:'emb',tipo:cs,ini:Math.min(ini,s-5),dur:Math.max(5,s-Math.min(ini,s-5)),v:`${vs} · sale ${hhmm(s)}${bs?' remoto':''} · ${av}`,r,f:'tablero',...(bs?{bus:1}:{})})}
+      out.push({psn,acc:'emb',tipo:cs,ini:Math.min(ini,s-5),dur:Math.max(5,s-Math.min(ini,s-5)),v:`${vs} · embarque ${hhmm(s)}${bs?' remoto':''} · ${av}`,r,f:'tablero',...(bs?{bus:1}:{})})}
   });
   return out.sort((a,b)=>a.ini-b.ini);
 }
@@ -639,7 +640,7 @@ const fin=a=>a.ini+a.dur;
 const solapan=(a,b)=>a.ini<fin(b)&&b.ini<fin(a);
 const activa=a=>st.t>=a.ini&&st.t<fin(a);
 const en470=a=>a.acc==='des'?!a.bus:SALA_PUNTA.includes(a.psn);
-const NOM={emb:'Saliendo',des:'Llegando',int:'internacional',nal:'nacional'};
+const NOM={emb:'Embarque',des:'Desembarque',int:'internacional',nal:'nacional'};
 /* (antes: tres clases; ahora dos, nacional e internacional) nacional, internacional que llega, internacional que sale */
 const clave=a=>a.tipo+(a.acc==='des'?'D':'E'),colA=a=>`var(--${clave(a)})`;
 /* dos tipos de pasajero que no se mezclan: nacionales e internacionales (lleguen o salgan) */
@@ -961,7 +962,7 @@ function plano(R,rev){
   h+=`<text class="rotx" x="700" y="178" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · pasillo de desembarque a migración</text>`;
   h+=`<text class="rotx" x="566" y="416" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · a llegadas nacionales</text>`;
   const sal=(x,y,t1,t2,c)=>`<g${RG(x,y)}><rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text class="rotx" x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text class="rotx" x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text></g>`;
-  h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
+  h+=sal(1100,211,'Migración','desembarque int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
   /* puentes y aviones */
   for(const p of ORDEN){
     const a=uso[p],sel=pop.psn===p,[x,y,r]=AV[p],[lx,ly]=LB[p];
@@ -1037,7 +1038,7 @@ function plano870(rev){
     }
   }
   /* embarques remotos: bus en el puente de la posición */
-  for(const k in salaBus){const a=salaBus[k];if(SALA_PUNTA.includes(a.psn)||!BR8[a.psn])continue;const [mx,my]=medio(BR8[a.psn]);h+=`<g><title>${esc(`Saliendo remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx,my,colA(a))}</g>`}
+  for(const k in salaBus){const a=salaBus[k];if(SALA_PUNTA.includes(a.psn)||!BR8[a.psn])continue;const [mx,my]=medio(BR8[a.psn]);h+=`<g><title>${esc(`Embarque remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx,my,colA(a))}</g>`}
   const al8=alertasPsn(RE,rev,'870');
   for(const p in al8){const [x,y]=AV8[p];h+=ALERTA(x+24,y-20,al8[p].join(' · '))}
   for(const e of ESC)if(RE.escMal.includes(e.id))h+=ALERTA(e.x+20,e.y-14,escTxt(e.id));
@@ -1155,7 +1156,7 @@ function simProblemas(){const S=simular2(),out=[];
     if(nal.length&&R3)out.push(`Los nacionales de ${q(nal)} quedan con paso hacia migración.`);
     if(int.length&&L3)out.push(`Los internacionales de ${q(int)} quedan con paso a llegadas nacionales sin pasar por migración.`);
     if(R3&&L3&&!(nal.length&&int.length))out.push('El pasillo de migración queda unido con el de llegadas nacionales.')}
-  for(const r of S.res)if(!r.c)out.push(`La ${r.f.psn} (${NOM[r.f.acc].toLowerCase()} ${NOM[r.f.tipo]}) no llega a su destino.`);
+  for(const r of S.res)if(!r.c)out.push(`La ${r.f.psn} (${NOM[r.f.acc].toLowerCase()} ${NOM[r.f.tipo]}) no alcanza su destino.`);
   return [...new Set(out)]}
 function renderSim(){
   const S=simular2(),{raiz,tipos}=S;
@@ -1165,22 +1166,22 @@ function renderSim(){
   h+=bloque(417,240,57,100,'servicios')+bloque(533,243,172,97,'núcleo · ascensores')+bloque(711,251,204,89,'hall · escaleras',.07)+bloque(942,232,118,100,'');
   const tH=tipos[raiz('H')];h+=`<rect x="194" y="243" width="223" height="121" rx="6" fill="var(--card)" stroke="${tH&&tH.size>1?'var(--bad)':'currentColor'}" stroke-opacity=".5"/><text x="305" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text>`;
   const sal=(x,y,t1,t2,c)=>`<g${RG(x,y)}><rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text class="rotx" x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text class="rotx" x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text></g>`;
-  h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
+  h+=sal(1100,211,'Migración','desembarque int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
   S.res.forEach(({f,c},k)=>{if(!c)return;const o=((k%5)-2)*4;const pts=rutaPts({a:f,nodos:c.nodos,pasos:c.pasos}).map(([x,y])=>[x,y+o]);
     h+=`<polyline class="flujo" points="${linea(pts)}" fill="none" stroke="var(--${clave(f)})" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="${f.acc==='des'?'9 5':'14 4'}" marker-end="url(#s${clave(f)})"/>`});
   for(const p of ORDEN){const v=SIM.fl[p]||'',[x,y,r]=AV[p],[lx,ly]=LB[p],f=v?{acc:v[0]==='d'?'des':'emb',tipo:v.slice(1)}:null;
     h+=`<polyline points="${linea(BR[p])}" fill="none" stroke="${f?`var(--${clave(f)})`:'currentColor'}" stroke-opacity="${f?.6:.16}" stroke-width="10" stroke-linejoin="round"/>`;
-    h+=`<g data-spsn="${p}" tabindex="0" role="button" aria-label="PSN ${p}: ${f?NOM[f.acc]+' '+NOM[f.tipo]:'sin vuelo'}"><circle cx="${x}" cy="${y}" r="24" fill="var(--card)" fill-opacity="0"/>${AVION(x,y,r,!!f)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text>${f?`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${clave(f)})">${f.acc==='des'?'llega':'sale'} ${f.tipo==='int'?'int.':'nal.'}</text>`:''}</g>`}
+    h+=`<g data-spsn="${p}" tabindex="0" role="button" aria-label="PSN ${p}: ${f?NOM[f.acc]+' '+NOM[f.tipo]:'sin vuelo'}"><circle cx="${x}" cy="${y}" r="24" fill="var(--card)" fill-opacity="0"/>${AVION(x,y,r,!!f)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text>${f?`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${clave(f)})">${f.acc==='des'?'desemb.':'emb.'} ${f.tipo==='int'?'int.':'nal.'}</text>`:''}</g>`}
   const dn=st.danos||{};
   for(const d of D){if(EMERG.has(d.id))continue;const ab=S.abre.has(d.id),x=dn[d.id];
     h+=`<g data-sdoor="${d.id}"${RG(d.x,d.y)} tabindex="0" role="button" aria-label="Puerta ${d.id} ${ab?'abierta':'cerrada'}${x?', dañada':''}"><rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${x?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="${x?2.4:1.6}"/><text class="rotx" x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':'currentColor'}">${d.id}</text>${x?`<circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
   ponSVG('planoSim',h,[0,20,1140,545]);
   const L=S.res.map(({f,c,falta})=>{const dest=f.acc==='des'?(f.tipo==='int'?'migración':'llegadas nacionales'):`el puente ${f.psn}`;
-    return c?`<li class="ok"><b>✓ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>Llega a ${dest} por ${c.pasos.filter(id=>PUERTA[id]&&!PUERTA[id].v).join(' → ')||'sin puertas'}</small></li>`
-     :`<li class="mal"><b>✗ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>No llega a ${dest}.${falta&&falta.length?` Abre ${falta.join(', ')}.`:' No hay camino con las puertas que sirven.'}</small></li>`});
+    return c?`<li class="ok"><b>✓ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>Alcanza ${dest} por ${c.pasos.filter(id=>PUERTA[id]&&!PUERTA[id].v).join(' → ')||'sin puertas'}</small></li>`
+     :`<li class="mal"><b>✗ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>No alcanza ${dest}.${falta&&falta.length?` Abre ${falta.join(', ')}.`:' No hay camino con las puertas que sirven.'}</small></li>`});
   for(const m of S.mez){const t=[...tipos[m.r]];const que=m.nodos.includes('R3')&&m.nodos.includes('L3')?'Migración y llegadas nacionales quedan unidas':`Se juntan ${t.map(x=>NOMC[x]).join(' e ')}`;L.push(`<li class="mal"><b>⚠ Mezcla</b><small>${que}. Cierra una de las puertas que unen esos tramos (en rojo en el plano).</small></li>`)}
-  $('simRes').innerHTML=L.join('')||'<li><small>Toca un avión para poner un vuelo que llega o sale.</small></li>';
-  const ok=S.res.filter(r=>r.c).length;$('simTitS').textContent=S.res.length?`${ok} de ${S.res.length} flujos llegan${S.mez.length?' · ⚠ hay mezcla':''}`:'';
+  $('simRes').innerHTML=L.join('')||'<li><small>Toca un avión para poner un embarque o desembarque.</small></li>';
+  const ok=S.res.filter(r=>r.c).length;$('simTitS').textContent=S.res.length?`${ok} de ${S.res.length} flujos alcanzan su destino${S.mez.length?' · ⚠ hay mezcla':''}`:'';
 }
 $('planoSim').addEventListener('click',e=>{const d=e.target.closest('[data-sdoor]');if(d){const id=d.dataset.sdoor,x=(st.danos||{})[id];if(x){alert(`La puerta ${id} está dañada (${x==='c'?'cerrada':'abierta'}).`);return}const antes=simProblemas(),abria=!SIM.ab.has(id);abria?SIM.ab.add(id):SIM.ab.delete(id);renderSim();
   const nuevo=simProblemas().filter(x=>!antes.includes(x));
@@ -1224,7 +1225,7 @@ function renderTablero(R,rev){
     if(!L.length)return `<div class="tj libre"><div class="cab"><b>${p}</b><small>${salasP}</small></div><div class="que">Libre</div></div>`;
     const a=L.find(x=>!x.bus)||L[0],col=`var(--${clave(a)})`;
     const partes=L.map(a=>{let niv,det;const x=ruta[a.i];
-      if(a.bus){niv=a.acc==='des'?'🚌 Llega remoto, en bus':'🚌 Sale remoto, en bus';det=a.acc==='des'?'No usa los pasillos del 4.70':`Desde la sala ${SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a)}`}
+      if(a.bus){niv=a.acc==='des'?'🚌 Desembarque remoto, en bus':'🚌 Embarque remoto, en bus';det=a.acc==='des'?'No usa los pasillos del 4.70':`Desde la sala ${SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a)}`}
       else if(a.acc==='des'){niv='4.70 · desembarque';det=x&&x.ok?`→ ${a.tipo==='int'?'Migración':'Llegadas nacionales'} por ${x.puertas.join(' · ')||'sin puertas'}`:'Sin camino libre'}
       else if(SALA_PUNTA.includes(a.psn)){niv='4.70 · sala C7/B7';det=a.psn==='19'?'A la 19 por B7':'Al puente 20 por la puerta de la punta'}
       else{const r=reglaEsc(a);niv=`8.70 · sala ${sala(a)}`;det=r.ab.length?`Esclusas ${r.ab.join(' + ')}`+(r.ce.length?` · cerrar ${r.ce.join(', ')}`:''):'Sin esclusa'+(r.ce.length?` · cerrar ${r.ce.join(', ')}`:'')}
@@ -1255,9 +1256,9 @@ function renderPantalla(R){
   if(sel.options.length<2)for(const p of ORDEN){const o=document.createElement('option');o.value=p;o.textContent='Solo la posición '+p;sel.appendChild(o)}
   const L=R.rutas.filter(x=>x.a.acc==='des'&&x.ok&&(!k||x.a.psn===k));
   const prox=st.acc.filter(a=>a.acc==='des'&&!a.bus&&a.ini>st.t&&a.ini<=st.t+30&&(!k||a.psn===k)).sort((a,b)=>a.ini-b.ini);
-  let h=`<div class="ph"><b>Llegadas · Arrivals${k?' · Puente '+k:''}</b><span>${hhmm(st.t)}</span></div>`;
+  let h=`<div class="ph"><b>Desembarques · Arrivals${k?' · Puente '+k:''}</b><span>${hhmm(st.t)}</span></div>`;
   h+=L.length?L.map(x=>{const a=x.a,[es,en]=DEST[a.tipo];return `<div class="pv"><div><div class="vu">${esc(vuelo(a)||'Vuelo')}</div><div class="ps">Puente ${a.psn} · Gate ${a.psn} · ${a.tipo==='int'?'Internacional · International':'Nacional · Domestic'}</div><div class="dest" style="color:${a.tipo==='int'?'#c4b5fd':'#67e8f9'}">Siga hacia ${es}<small>Follow signs to ${en}</small></div></div>${miniPlano(x)}</div>`}).join(''):`<div class="vacio">No hay desembarques en este momento.<br><small>No arrivals at this time.</small></div>`;
-  if(prox.length)h+=`<div class="prox">Próximas llegadas · Next arrivals: ${prox.map(a=>`${esc(vuelo(a)||'vuelo')} (puente ${a.psn}, ${hhmm(a.ini)})`).join(' · ')}</div>`;
+  if(prox.length)h+=`<div class="prox">Próximos desembarques · Next arrivals: ${prox.map(a=>`${esc(vuelo(a)||'vuelo')} (puente ${a.psn}, ${hhmm(a.ini)})`).join(' · ')}</div>`;
   $('pantalla').innerHTML=h;
   $('pantNota').textContent=R.rutas.some(x=>x.a.acc==='des'&&!x.ok&&(!k||x.a.psn===k))?'⚠ Hay un desembarque sin camino libre: no se muestra a los pasajeros.':'';
 }
@@ -1447,7 +1448,7 @@ function pintar(){
   const n=R.vis.length;
   $('titulo').textContent=n?`${n} ${n===1?'vuelo':'vuelos'} en 4.70 a las ${hhmm(st.t)} · ${R.abiertas.size} ${R.abiertas.size===1?'puerta abierta':'puertas abiertas'}`:`Sin vuelos en 4.70 a las ${hhmm(st.t)}`;
   const orden=st.acc.map((a,i)=>({...a,i})).sort((a,b)=>a.ini-b.ini);
-  $('lista').innerHTML=orden.length?orden.map(a=>`<li class="${activa(a)?'':'off'} ${rev.malas.has(a.i)?'mal':''}"><span class="c" style="background:${colA(a)}"></span><div><b>PSN ${esc(a.psn)} · ${NOM[a.acc]} ${NOM[a.tipo]}${a.v?' · '+esc(a.v):''}</b>${a.f?` <span class="mut" style="font-size:12px">(${esc(FUENTE[a.f]||a.f)})</span>`:''}<small>${a.bus&&a.acc==='des'?'Llega remoto en bus: no usa los pasillos del 4.70':a.bus?'Bus a remota desde la sala '+(SALA_PUNTA.includes(a.psn)?'C7/B7 (4.70)':esc(sala(a))+' (8.70)'):a.acc==='des'?'Desembarca en 4.70':SALA_PUNTA.includes(a.psn)?'Sala C7/B7 (4.70)':'Sala '+esc(sala(a))+' (8.70)'} · ingreso ${hhmm(a.ini)}, hasta ${hhmm(fin(a))}</small></div><button type="button" data-i="${a.i}" aria-label="Quitar">✕</button></li>`).join(''):'<li><span></span><div class="mut">Sin vuelos. Toca una posición en el plano para agregar uno.</div></li>';
+  $('lista').innerHTML=orden.length?orden.map(a=>`<li class="${activa(a)?'':'off'} ${rev.malas.has(a.i)?'mal':''}"><span class="c" style="background:${colA(a)}"></span><div><b>PSN ${esc(a.psn)} · ${NOM[a.acc]} ${NOM[a.tipo]}${a.v?' · '+esc(a.v):''}</b>${a.f?` <span class="mut" style="font-size:12px">(${esc(FUENTE[a.f]||a.f)})</span>`:''}<small>${a.bus&&a.acc==='des'?'Desembarque remoto en bus: no usa los pasillos del 4.70':a.bus?'Bus a remota desde la sala '+(SALA_PUNTA.includes(a.psn)?'C7/B7 (4.70)':esc(sala(a))+' (8.70)'):a.acc==='des'?'Desembarca en 4.70':SALA_PUNTA.includes(a.psn)?'Sala C7/B7 (4.70)':'Sala '+esc(sala(a))+' (8.70)'} · ingreso ${hhmm(a.ini)}, hasta ${hhmm(fin(a))}</small></div><button type="button" data-i="${a.i}" aria-label="Quitar">✕</button></li>`).join(''):'<li><span></span><div class="mut">Sin vuelos. Toca una posición en el plano para agregar uno.</div></li>';
   $('notaEj').textContent=st.ej?'Ejemplo de muestra para ver cómo funciona; no son vuelos reales. Se borra al agregar el primero tuyo.':'';
   const err=rev.out.filter(x=>x.n==='err').length,avi=rev.out.filter(x=>x.n==='avi').length;
   $('avTit').textContent=err||avi?`${err} ${err===1?'choque':'choques'} y ${avi} ${avi===1?'aviso':'avisos'}`:'Sin choques';
@@ -1505,12 +1506,12 @@ function resumirSemana(){
 function pintarSemana(){
   if(!st.semana){$('dias').innerHTML='';return}
   if(!resumen)resumen=resumirSemana();
-  $('dias').innerHTML=st.semana.map((d,k)=>{const r=resumen[k];return `<button type="button" class="dia ${k===st.dia&&!st.ej?'on':''}" data-k="${k}"><b>${esc(d.n)}</b><small>${r.sal} salidas · ${r.lle} llegadas</small><small>${r.err?`<span class="mal">${r.err} choques</span>`:'sin choques'} · ${r.tramos} config.</small></button>`}).join('');
+  $('dias').innerHTML=st.semana.map((d,k)=>{const r=resumen[k];return `<button type="button" class="dia ${k===st.dia&&!st.ej?'on':''}" data-k="${k}"><b>${esc(d.n)}</b><small>${r.sal} embarques · ${r.lle} desembarques</small><small>${r.err?`<span class="mal">${r.err} choques</span>`:'sin choques'} · ${r.tramos} config.</small></button>`}).join('');
   const d=st.semana[st.dia],cuenta={};for(const a of d.acc)if(a.acc==='emb')cuenta[a.f]=(cuenta[a.f]||0)+1;
   $('semTit').textContent=st.ej?'Ejemplo de muestra (no es la semana)':`Semana del 14 al 20 de diciembre · viendo el ${d.n}`;
   if(cuenta.tablero||d.acc.some(a=>a.f==='tablero')){const av=REAL19.length,ci=d.acc.filter(a=>a.f==='tablero'&&a.tipo==='int').length;
-    $('semNota').textContent=`Operación supuesta del sábado 19, como el resto de la semana: ${av} aviones en las posiciones 15 a 27, ${d.acc.filter(a=>a.acc==='emb').length} embarques y ${d.acc.filter(a=>a.acc==='des').length} desembarques (${ci} internacionales). El desembarque se toma al entrar y el embarque en los ${ANTES} minutos antes de salir. No incluye la 26 (sin sala) ni el bloqueo de la 22 de 08:00 a 09:50. ${d.acc.filter(a=>a.bus&&a.acc==='des').length} llegadas fueron remotas (bus al empezar la barra) y ${d.acc.filter(a=>a.bus&&a.acc==='emb').length} salidas remotas (bus al final): esas no usan los pasillos del 4.70. Es una simulación aproximada, no la operación real.`;}
-  else $('semNota').textContent=`Salidas del ${d.n}: ${cuenta.real||0} reales de ese día, ${(cuenta.real14||0)+(cuenta.real20||0)} vistas otro día de la semana con la misma puerta, ${cuenta.visto||0} vistas en tableros sin fecha y ${cuenta.banco||0} estimadas con el banco de pruebas de la app. Las llegadas se estiman con la rotación de cada avión: desembarca en la misma posición antes de su salida. Cuando la posición ya tiene avión, el vuelo embarca por bus a una remota desde la misma sala (${d.acc.filter(a=>a.bus).length} ese día). Es una simulación aproximada, no la operación real.`;
+    $('semNota').textContent=`Operación supuesta del sábado 19, como el resto de la semana: ${av} aviones en las posiciones 15 a 27, ${d.acc.filter(a=>a.acc==='emb').length} embarques y ${d.acc.filter(a=>a.acc==='des').length} desembarques (${ci} internacionales). El desembarque se toma al entrar y el embarque en los ${ANTES} minutos antes de salir. No incluye la 26 (sin sala) ni el bloqueo de la 22 de 08:00 a 09:50. ${d.acc.filter(a=>a.bus&&a.acc==='des').length} desembarques fueron remotos (bus al empezar la barra) y ${d.acc.filter(a=>a.bus&&a.acc==='emb').length} embarques remotos (bus al final): esas no usan los pasillos del 4.70. Es una simulación aproximada, no la operación real.`;}
+  else $('semNota').textContent=`Embarques del ${d.n}: ${cuenta.real||0} reales de ese día, ${(cuenta.real14||0)+(cuenta.real20||0)} vistas otro día de la semana con la misma puerta, ${cuenta.visto||0} vistas en tableros sin fecha y ${cuenta.banco||0} estimadas con el banco de pruebas de la app. Los desembarques se estiman con la rotación de cada avión: desembarca en la misma posición antes de su embarque. Cuando la posición ya tiene avión, el vuelo embarca por bus a una remota desde la misma sala (${d.acc.filter(a=>a.bus).length} ese día). Es una simulación aproximada, no la operación real.`;
 }
 document.querySelector('.semana').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)irDia(+b.dataset.k)});
 $('vaciar').onclick=()=>{st.acc.length=0;resumen=null;pintar();if(pop.psn)pintarPop()};
@@ -1545,24 +1546,38 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ns.onclick=e=>{const b=e.target.closest('button');if(b){pon(b.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}};pon(n);
   const ancho=matchMedia('(min-width:980px)').matches;for(const d of document.querySelectorAll('details.lado'))d.open=ancho;
   }
-/* ---------- guía de uso ---------- */
-{const P=[
-  ['🗺️','Lo principal: los dos planos','El 4.70 muestra por dónde desembarcan los pasajeros y la sala C7/B7. El 8.70, las salas de embarque y sus esclusas. «Tablero» resume las dos en tarjetas, una por posición.'],
-  ['⏱️','Mueve la hora','Desliza la barra de arriba o toca ▶ Reproducir. Los planos cambian con la hora: qué puertas abrir, qué salas habilitar.'],
-  ['🎨','Los colores','<div class="cols"><span><i style="background:var(--nalD)"></i>Llega nacional</span><span><i style="background:var(--nalE)"></i>Sale nacional</span><span><i style="background:var(--intD)"></i>Llega internacional</span><span><i style="background:var(--intE)"></i>Sale internacional</span><span>🟩 Puerta abierta</span><span>🚌 Remoto en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>'],
-  ['👆','Toca para cambiar','Toca un avión para agregar un vuelo y ver la hora sugerida. Toca una puerta para forzarla abierta o cerrada; tócala otra vez para dejarla en automático.'],
-  ['☰','Escoge qué ver','En ☰ Mostrar eliges qué secciones aparecen. Cada sección se abre o se cierra tocando su título. El botón ? vuelve a mostrar esta guía.']];
-  let k=0;const g=document.getElementById('guia'),q=id=>document.getElementById(id);
-  const pinta=()=>{const [i,t,d]=P[k];q('guiaPaso').innerHTML=`<div class="ico" aria-hidden="true">${i}</div><h3 id="guiaTit">${t}</h3>${d.startsWith('<')?d:`<p>${d}</p>`}`;
-    q('guiaPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');q('guiaAtras').hidden=!k;q('guiaSig').textContent=k===P.length-1?'Empezar':'Siguiente'};
-  const abre=()=>{k=0;pinta();g.hidden=false;q('guiaSig').focus()};
-  const cierra=()=>{g.hidden=true;try{localStorage.setItem('swingGuia','1')}catch(_){};q('guiaBtn').focus()};
-  q('guiaSig').onclick=()=>{if(k<P.length-1){k++;pinta()}else cierra()};
-  q('guiaAtras').onclick=()=>{if(k){k--;pinta()}};
-  q('guiaSaltar').onclick=cierra;q('guiaBtn').onclick=abre;
-  g.addEventListener('click',e=>{if(e.target===g)cierra()});
-  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
-  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(!visto)setTimeout(abre,300);}
+/* ---------- guía de uso: resalta cada parte y muestra el botón del que habla ---------- */
+{const B=(t,c='')=>`<span class="demo ${c}">${t}</span>`,COLS=`<div class="cols"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span></div>`;
+ const P=[
+  ['details.sec[data-k=p470] .lienzo','Lo principal: los planos',`Aquí está el 4.70: por dónde desembarcan los pasajeros y la sala C7/B7. Más abajo está el 8.70, con las salas de embarque y sus esclusas.`,'p470'],
+  ['.reloj','Elige la hora',`Desliza la barra para ver otra hora, o toca ${B('▶ Reproducir')} para recorrer el día. Los planos cambian con la hora.`],
+  ['#nivSel','Escoge qué ver',`${B('4.70','suave')} ${B('8.70','suave')} ${B('Tablero','suave')} ${B('Todo')} · El tablero resume los dos niveles en tarjetas, una por posición.`],
+  ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
+  ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = no puede operar normal. Toca un avión para agregar un embarque o desembarque.`,'p470'],
+  ['#leyD','Los colores',`Toca ${B('🎨 Colores','suave')} cuando quieras repasarlos.${COLS}`],
+  ['#menuBtn','El menú',`En ${B('☰ Mostrar','suave')} eliges qué secciones ver y encuentras las herramientas: simulador de rutas, configuración recomendada y estado de las puertas, además de ${B('⚙ Personalizar la vista','suave')}.`],
+  [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('?','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está dentro de ☰ Mostrar)':''}.`]];
+ let k=0,nivAntes=null;const g=document.getElementById('guia'),q=id=>document.getElementById(id),foco=q('guiaFoco'),caja=q('guiaCaja');
+ const objetivo=()=>{let sel=P[k][0];if(typeof sel==='function')sel=sel();return document.querySelector(sel)};
+ const ubica=()=>{const el=objetivo();if(!el||!el.offsetParent){foco.style.cssText='left:50%;top:50%;width:0;height:0';caja.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';return}
+   const r=el.getBoundingClientRect(),m=6,W=innerWidth,H=innerHeight;
+   const top=Math.max(4,r.top-m),bot=Math.min(H-4,r.bottom+m);
+   foco.style.cssText=`left:${Math.max(4,r.left-m)}px;top:${top}px;width:${Math.min(W-8,r.width+2*m)}px;height:${Math.max(0,bot-top)}px`;
+   const ch=caja.offsetHeight,cw=caja.offsetWidth;let y=bot+12;if(y+ch>H-8)y=top-ch-12;if(y<8)y=Math.max(8,H-ch-8);
+   const x=Math.min(Math.max(8,r.left),W-cw-8);caja.style.cssText=`left:${x}px;top:${y}px`};
+ const prepara=()=>{const s=P[k][3];if(s){const d=document.querySelector(`details.sec[data-k=${s}]`);if(d){if(getComputedStyle(d).display==='none'){nivAntes=nivAntes??document.body.dataset.nivel;document.body.dataset.nivel='todo'}d.hidden=false;d.open=true}}
+   const el=objetivo();if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)try{el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center'})}catch(_){}}};
+ const pinta=()=>{const [,t,d]=P[k];q('guiaPaso').innerHTML=`<h3 id="guiaTit">${t}</h3><p>${d}</p>`;
+   q('guiaPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');q('guiaAtras').hidden=!k;q('guiaSig').textContent=k===P.length-1?'Empezar':'Siguiente';
+   prepara();ubica();setTimeout(ubica,350)};
+ const abre=()=>{k=0;g.hidden=false;pinta();q('guiaSig').focus()};
+ const cierra=()=>{g.hidden=true;if(nivAntes!==null){document.body.dataset.nivel=nivAntes;nivAntes=null}try{localStorage.setItem('swingGuia','2')}catch(_){};window.scrollTo({top:0})};
+ q('guiaSig').onclick=()=>{if(k<P.length-1){k++;pinta()}else cierra()};
+ q('guiaAtras').onclick=()=>{if(k){k--;pinta()}};
+ q('guiaSaltar').onclick=cierra;q('guiaBtn').onclick=abre;
+ addEventListener('resize',()=>{if(!g.hidden)ubica()});addEventListener('scroll',()=>{if(!g.hidden)ubica()},{passive:true});
+ document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
+ let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(visto!=='2')setTimeout(abre,500);}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
 }
@@ -1669,6 +1684,13 @@ details.info p{margin:4px 0 6px;max-width:90ch}
 .guia{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.45);display:grid;place-items:center;padding:16px}
 .guia[hidden]{display:none}
 .guiaCaja{background:var(--card);border-radius:20px;max-width:440px;width:100%;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.tour{position:fixed;inset:0;z-index:20}
+.tour[hidden]{display:none}
+.foco{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,14,20,.58);outline:3px solid var(--emb);outline-offset:0;pointer-events:none}
+.tourCaja{position:fixed;max-width:400px;width:calc(100% - 16px)}
+.demo{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border-radius:9px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;margin:1px 1px;vertical-align:middle;white-space:nowrap}
+.demo.suave{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.demo.abierta{background:var(--ok);color:#fff}.demo.alerta{background:var(--bad);color:#fff}
 .guiaPaso .ico{font-size:34px;line-height:1}
 .guiaPaso h3{font-size:21px;margin:10px 0 6px}
 .guiaPaso p{margin:0;color:var(--mut);font-size:16px}
