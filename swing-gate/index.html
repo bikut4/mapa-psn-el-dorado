@@ -44,7 +44,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="guia" style="grid-column:1/-1">? Ver la guía de uso</button></div></div></div>
+    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia" style="grid-column:1/-1">? Ver la guía de uso</button></div></div></div>
   </div>
   <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div></details>
 </section>
@@ -126,6 +126,18 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   </details></aside>
 </section>
 
+<section id="secDan">
+  <p class="mut" style="margin:0 0 8px">Marca las puertas o esclusas que no sirven. Una dañada cerrada no se puede abrir; una dañada abierta no se puede cerrar. Los recorridos, las alertas y el simulador lo tienen en cuenta.</p>
+  <div class="danG"><b>4.70 · puertas de control</b><div id="dan470"></div></div>
+  <div class="danG"><b>8.70 · esclusas</b><div id="dan870"></div></div>
+  <button type="button" class="btn suave" id="danTodo">Todas funcionan</button>
+</section>
+<section id="secSim">
+  <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir quién llega o sale. El simulador dice si cada flujo llega a su destino y si se mezclan.</p>
+  <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
+  <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
+  <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
+</section>
 <section id="secTab"><div class="resTab" id="resTab"></div><div class="tablero" id="tablero"></div></section>
 <section id="secPant">
   <div class="pantCtl"><label>Mostrar<select id="pantPsn"><option value="">Todas las llegadas</option></select></label><button type="button" class="btn" id="pantFull">⛶ Pantalla completa</button><span class="mut" id="pantNota"></span></div>
@@ -252,7 +264,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 
 <section class="carga">
   <h2>Cargar la operación del día</h2>
-  <p class="mut" style="margin:0 0 10px">Abre eldorado.aero, ve a Salidas o Llegadas, selecciona la tabla de vuelos, cópiala y pégala aquí. También sirve una tabla con hora, vuelo y puerta por línea. Solo se cargan los vuelos de las salas de este muelle: C1 a C9 y B3 a B8.</p>
+  <p class="mut" style="margin:0 0 10px">Abre eldorado.aero, ve a Salidas o Llegadas, selecciona la tabla de vuelos, cópiala y pégala aquí. También sirve una tabla con hora, vuelo y puerta por línea. Solo se cargan los vuelos de las salas del swing gate: C5 a C9 y B3 a B8 (la 11, la 12 y la 13 siempre son nacionales y no entran).</p>
   <textarea id="txt" placeholder="16:10&#10;LATAM&#10;B6&#10;LA 4906&#10;Terminal 1&#10;Abordando&#10;Lima" aria-label="Tablero de vuelos pegado"></textarea>
   <div class="fila2">
     <div><span class="mut" style="font-size:13px">Lo que pegaste es</span><div class="seg" id="segTab"><button type="button" data-v="emb" class="on">Salidas</button><button type="button" data-v="des">Llegadas</button></div></div>
@@ -364,6 +376,16 @@ th{font-size:13px;color:var(--mut);font-weight:500}
   <p class="nota">Pasos genéricos. Valídalos contra el procedimiento vigente de OPAIN antes de usarlos en la operación.</p>
 </section>
 
+<div class="guia" id="perso" hidden role="dialog" aria-modal="true" aria-labelledby="persoTit">
+  <div class="guiaCaja"><h3 id="persoTit" style="margin:0 0 6px;font-size:20px">⚙ Personalizar la vista</h3>
+    <div class="pf"><span>Tema</span><div class="seg" data-p="tema"><button type="button" data-v="auto">Automático</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div></div>
+    <div class="pf"><span>Tamaño de letra</span><div class="seg" data-p="letra"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.12">Grande</button><button type="button" data-v="1.25">Muy grande</button></div></div>
+    <div class="pf"><span>Colores</span><div class="seg" data-p="pal"><button type="button" data-v="normal">Normales</button><button type="button" data-v="contraste">Alto contraste</button><button type="button" data-v="dalt">Daltonismo</button></div></div>
+    <div class="pf"><span>Recorridos animados</span><div class="seg" data-p="anim"><button type="button" data-v="no">No</button><button type="button" data-v="si">Sí</button></div></div>
+    <div class="pf"><span>Nombres de recintos en el plano</span><div class="seg" data-p="rec"><button type="button" data-v="si">Mostrar</button><button type="button" data-v="no">Ocultar</button></div></div>
+    <div class="guiaBot" style="margin-top:14px"><button type="button" class="btn suave" id="persoRes">Volver a lo normal</button><span></span><button type="button" class="btn" id="persoOk">Listo</button></div>
+  </div>
+</div>
 <div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
   <div class="guiaCaja">
     <div class="guiaPaso" id="guiaPaso"></div>
@@ -382,6 +404,8 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[2]],null,1],
     ['conj','Tablero de los dos niveles',[q('#secTab')],null,1],
     ['pant','Pantalla para pasajeros (desembarques)',[q('#secPant')]],
+    ['simu','Simulador de rutas',[q('#secSim')],'simTitS'],
+    ['danos','Estado de las puertas',[q('#secDan')],'danTit'],
     ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
     ['semana','Semana y día',[q('.semana')],'semTit'],
     ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
@@ -409,11 +433,11 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
   }
   /* lo de abajo de la página (al final, después de las secciones) */
   const lista=q('#menuLista');
-  const GR={p470:'Planos',pant:'Pasajeros',semana:'Operación',tl:'Análisis',lectura:'Referencia'};
+  const GR={p470:'Planos',pant:'Pasajeros',simu:'Herramientas',semana:'Operación',tl:'Análisis',lectura:'Referencia'};
   lista.innerHTML=S.map(([k,t])=>(GR[k]?`<b class="mg">${GR[k]}</b>`:'')+`<label><input type="checkbox" data-k="${k}" ${pref.vis[k]===false?'':'checked'}>${t}</label>`).join('');
   lista.onchange=e=>{const k=e.target.dataset.k;if(!k)return;pref.vis[k]=e.target.checked;secs[k].d.hidden=!e.target.checked;if(e.target.checked){secs[k].d.open=true}guarda()};
   const fija=()=>{for(const i of lista.querySelectorAll('input'))i.checked=!secs[i.dataset.k].d.hidden};
-  q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='guia'){cerrarMenu();q('#guiaBtn').click();return}
+  q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='guia'){cerrarMenu();q('#guiaBtn').click();return}if(m==='perso'){cerrarMenu();window.__perso();return}
     for(const k in secs){const d=secs[k].d;
       if(m==='planos'){d.hidden=!(k==='p470'||k==='p870'||k==='conj');if(!d.hidden)d.open=true}
       if(m==='todo')d.hidden=false;
@@ -437,7 +461,9 @@ const PSN={
 };
 const CAT={'11':'B–C','12':'B–C','13':'B–C','15':'B–D','17':'B–E','19':'B–E','20':'B–D','22':'B–E','24':'B–C','27':'B–E'};
 const SALA_PUNTA=['19','20'];             /* la sala C7/B7 de la punta, en 4.70 */
-const ORDEN=['22','24','27','20','19','17','15','13','12','11'];
+/* la 11, la 12 y la 13 son del muelle norte pero no del swing gate: siempre nacionales, no entran al módulo */
+const FUERA_SG=new Set(['11','12','13']),sg=L=>L.filter(a=>!FUERA_SG.has(a.psn));
+const ORDEN=['22','24','27','20','19','17','15'];
 
 /* ---------- estructura del nivel 4.70 leída del plano ---------- */
 /* Geometría leída de la foto del plano del 4.70, girada para que la punta quede a la izquierda.
@@ -584,8 +610,8 @@ function realAOps(L,f){
   });
   return out.sort((a,b)=>a.ini-b.ini);
 }
-const semanaNueva=()=>SEMANA.map(d=>d.f==='2026-12-19'?{f:d.f,n:d.n+' · real',acc:realAOps(REAL19,d.f)}:{f:d.f,n:d.n,acc:diaAOps(d)});
-let st={semana:null,dia:5,acc:[],t:275,lap:{min:20,nal:30,int:45},man:{},ej:false,hoy:true};
+const semanaNueva=()=>SEMANA.map(d=>d.f==='2026-12-19'?{f:d.f,n:d.n+' · real',acc:sg(realAOps(REAL19,d.f))}:{f:d.f,n:d.n,acc:sg(diaAOps(d))});
+let st={danos:{},semana:null,dia:5,acc:[],t:275,lap:{min:20,nal:30,int:45},man:{},ej:false,hoy:true};
 const pop={psn:null,acc:'des',tipo:'nal'};
 
 const $=i=>document.getElementById(i);
@@ -636,7 +662,7 @@ function cargar(sumar){
   const filas=leerTablero($('txt').value),nuevos=[],otras=new Set();
   for(const f of filas){
     const m=SALA2PSN[f.p];
-    if(!m){otras.add(f.p);continue}
+    if(!m||FUERA_SG.has(m.psn)){otras.add(f.p);continue}
     nuevos.push(acc==='emb'?{psn:m.psn,acc,tipo:m.tipo,ini:f.h-antes,dur:antes,v:f.v}:{psn:m.psn,acc,tipo:m.tipo,ini:f.h,dur:dm,v:f.v});
   }
   if(!filas.length){$('res').innerHTML='<b>No encontré vuelos.</b> Revisa que lo pegado tenga horas (16:10) y puertas (B6, C7A).';return}
@@ -680,7 +706,7 @@ function pintarSim(){
 /* ---------- recorridos y puertas a una hora ---------- */
 function rutear0(t,ya=new Set()){
   const vis=st.acc.map((a,i)=>({...a,i})).filter(a=>t>=a.ini&&t<fin(a)&&en470(a)).sort((a,b)=>a.ini-b.ini||a.i-b.i);
-  const cerradaMan=id=>st.man[id]==='c';
+  const cerradaMan=id=>st.man[id]==='c'||(st.danos||{})[id]==='c';
   /* cada clase prefiere su lado: entrar al pasillo del otro lado cuesta más */
   const castigo=(n,c)=>c==='nal'?(n[0]==='R'?3:0):(n[0]==='L'?3:0);
   function probar(orden){
@@ -742,9 +768,11 @@ function rutear0(t,ya=new Set()){
     for(const id of set){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of enl)par[raiz(x)]=raiz(y);
     const g={};for(const n in N){const o=dueno[n]||FIJO[n];if(!o)continue;const k=raiz(n);(g[k]=g[k]||new Set()).add(o)}
     return Object.values(g).every(x=>x.size<2)};
-  for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&st.man[id]!=='c'){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
-  for(const id in st.man)if(st.man[id]==='a'&&!EMERG.has(id))abiertas.add(id);
-  for(const id in st.man)if(st.man[id]==='c')abiertas.delete(id);
+  for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&!cerradaMan(id)){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
+  for(const id in st.man)if(st.man[id]==='a'&&!EMERG.has(id)&&(st.danos||{})[id]!=='c')abiertas.add(id);
+  /* una puerta dañada abierta no se puede cerrar */
+  for(const id in st.danos||{})if(st.danos[id]==='a'&&PUERTA[id])abiertas.add(id);
+  for(const id in st.man)if(st.man[id]==='c'&&(st.danos||{})[id]!=='a')abiertas.delete(id);
   /* ¿alguna puerta abierta junta tramos de distinta clase, o las dos salidas? */
   const mezcla=[];
   const par={};const raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
@@ -778,7 +806,11 @@ function esclusas(t,ya){
   for(const a of st.acc){if(a.acc!=='emb'||t<a.ini||t>=fin(a))continue;const r=reglaEsc(a);
     for(const id of r.ab){ab.add(id);escPor[id]=escPor[id]||colA(a)}for(const id of r.ce)ce.add(id)}
   for(const id of ab)if(ce.has(id))escMal.push(id);
-  const esc=new Set(ab);for(const id of ya)if(!ce.has(id))esc.add(id);
+  const dn=st.danos||{};
+  /* esclusa dañada: cerrada no deja abrir la sala; abierta no deja cerrarla */
+  for(const id in dn){if(dn[id]==='c'&&ab.has(id)){escMal.push(id);ab.delete(id)}if(dn[id]==='a'&&ce.has(id)&&!escMal.includes(id))escMal.push(id)}
+  const esc=new Set(ab);for(const id of ya)if(!ce.has(id)&&dn[id]!=='c')esc.add(id);
+  for(const id in dn)if(dn[id]==='a'&&ESC.some(e=>e.id===id))esc.add(id);
   return {esc,escPor,escMal};
 }
 /* salidas fijas: migración es de internacionales; llegadas nacionales, de nacionales */
@@ -786,7 +818,7 @@ const FIJO={R3:'int',L3:'nal'};
 /* el día se recorre cada 5 minutos llevando el estado de las puertas de un paso al siguiente */
 let _cad=null,_cadK='';
 function cadena(){
-  const k=st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')).join(';')+JSON.stringify(st.man);
+  const k=st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')).join(';')+JSON.stringify(st.man)+JSON.stringify(st.danos||{});
   if(_cad&&k===_cadK)return _cad;
   const m=new Map();let prev=new Set(),prevE=new Set(),t0=0,t1=0;
   if(st.acc.length){t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5;t1=Math.ceil(Math.max(...st.acc.map(fin))/5)*5;
@@ -831,7 +863,7 @@ function revisar(){
     const r=rutear(t);
     for(const x of r.rutas)if(!x.ok&&!yaRuta.has(x.a.i)){yaRuta.add(x.a.i);malas.add(x.a.i);
       out.push({n:'err',t:`PSN ${x.a.psn}: no hay camino sin cruzarse`,d:`${NOM[x.a.acc]} ${NOM[x.a.tipo]} a las ${hhmm(t)}: el recorrido tendría que pasar por un tramo que usan los ${NOMC[x.por]||'otros pasajeros'}. Mueve la hora o la posición.`})}
-    for(const e of r.escMal)if(!yaMez.has('E'+e)){yaMez.add('E'+e);out.push({n:'err',t:`Esclusa ${e} en conflicto`,d:`A las ${hhmm(t)} un embarque la necesita abierta y otro cerrada (nacional e internacional por la misma sala). Mueve uno de los dos.`})}
+    for(const e of r.escMal)if(!yaMez.has('E'+e)){yaMez.add('E'+e);if((st.danos||{})[e]){out.push({n:'err',t:`Esclusa ${e} dañada`,d:`A las ${hhmm(t)} un embarque la necesita ${st.danos[e]==='c'?'abierta y está dañada cerrada':'cerrada y está dañada abierta'}. Ese embarque no puede operar normal.`});continue}out.push({n:'err',t:`Esclusa ${e} en conflicto`,d:`A las ${hhmm(t)} un embarque la necesita abierta y otro cerrada (nacional e internacional por la misma sala). Mueve uno de los dos.`})}
     for(const m of r.mezcla)if(!yaMez.has(m)){yaMez.add(m);out.push({n:'err',t:'Mezcla de pasajeros',d:`${m} Pasa desde las ${hhmm(t)}; revisa las puertas forzadas a mano.`})}
   }
   return {out,malas};
@@ -876,7 +908,7 @@ function alertasPsn(R,rev,nivel){
 }
 function cajaAlertas(id,al,extra){const L=Object.entries(al).flatMap(([p,ts])=>ts.map(t=>`<li><b>PSN ${esc(p)}</b> · ${esc(t)}</li>`)).concat(extra.map(t=>`<li>${esc(t)}</li>`));
   $(id).innerHTML=L.length?`<b>⚠ No pueden operar normal a las ${hhmm(st.t)}</b><ul>${L.join('')}</ul>`:'';$(id).hidden=!L.length}
-const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
+const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="currentColor" opacity="${op}"/>`+(t?`<text class="rec" x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
 const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
   L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
@@ -915,7 +947,7 @@ function plano(R,rev){
     h+=`<g data-psn="${p}" tabindex="0" role="button" aria-label="PSN ${p}"><circle cx="${x}" cy="${y}" r="24" fill="${sel?'var(--emb)':'var(--card)'}" fill-opacity="${sel?.16:0}" stroke="${sel?'var(--emb)':'transparent'}" stroke-width="2"/>${AVION(x,y,r,a&&en470(a))}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text></g>`;
     if(a&&!en470(a))h+=`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".65">embarca por 8.70 · ${esc(sala(a))}</text>`;
   }
-  h+=`<text x="1022" y="557" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">13, 12 y 11: fuera de la foto</text>`;
+  h+=`<text x="1012" y="470" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">→ 13, 12 y 11</text><text x="1012" y="484" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">siempre nacionales</text>`;
   /* vuelos remotos: bus en el puente */
   const rem={};for(const a of st.acc)if(activa(a)&&a.bus&&(a.acc==='des'||SALA_PUNTA.includes(a.psn)))(rem[a.psn]=rem[a.psn]||[]).push(a);
   for(const p in rem)rem[p].forEach((a,k)=>{const [mx,my]=medio(BR[p]);h+=`<g><title>${esc(`${NOM[a.acc]} remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx+k*30,my,colA(a))}</g>`});
@@ -929,14 +961,14 @@ function plano(R,rev){
     const a=x.a,o=((k%5)-2)*4;
     const pts=rutaPts(x).map(([px,py])=>[px,py+o]);
     const mal=rev.malas.has(a.i);
-    h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3.2" stroke-linejoin="round" ${a.acc==='des'?'stroke-dasharray="9 5"':''} marker-end="url(#m${mal?'bad':clave(a)})"/>`;
+    h+=`<polyline class="flujo" points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3.2" stroke-linejoin="round" stroke-dasharray="${a.acc==='des'?'9 5':'14 4'}" marker-end="url(#m${mal?'bad':clave(a)})"/>`;
   });
   /* puertas */
   for(const d of D){
     const ab=R.abiertas.has(d.id),man=st.man[d.id],em=EMERG.has(d.id);
     h+=`<g data-door="${d.id}" tabindex="0" role="button" aria-label="Puerta ${d.id}, ${em?'de emergencia, no se usa en operación':ab?'abierta':'cerrada'}${man&&!em?' a mano':''}">`+
       `<rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${em?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="1.6" ${man||em?'stroke-dasharray="3 2"':''} opacity="${em&&!ab?.7:1}"/>`+
-      `<text x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text></g>`;
+      `<text x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text>`+((st.danos||{})[d.id]?`<g><title>Dañada ${st.danos[d.id]==='c'?'cerrada':'abierta'}</title><circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/></g>`:'')+`</g>`;
   }
   $('plano').innerHTML=h;
   $('plano').setAttribute('aria-label',R.vis.length?`A las ${hhmm(st.t)}: `+R.rutas.map(x=>`${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]} en la ${x.a.psn}`+(x.ok?`, puertas ${x.puertas.join(', ')||'ninguna'}`:', sin camino')).join('; '):`A las ${hhmm(st.t)} no hay vuelos en 4.70.`);
@@ -949,7 +981,7 @@ const BR8={'22':[[186,211],[100,80]],'24':[[427,211],[427,96]],'27':[[978,211],[
 const AV8={'22':[82,62,135],'24':[427,72,180],'27':[978,72,180],'20':[40,300,90],'19':[88,470,90],'17':[328,508,0],'15':[741,508,0],'13':[990,508,0],'12':[1022,508,0],'11':[1054,508,0]};
 const LB8={'22':[118,52],'24':[455,70],'27':[1006,70],'20':[40,338],'19':[88,502],'17':[328,542],'15':[741,542],'13':[990,542],'12':[1022,542],'11':[1054,542]};
 /* centro de las salas de cada posición junto a la fachada */
-const CEL8={'22':[280,'arriba'],'24':[520,'arriba'],'27':[800,'arriba'],'17':[415,'abajo'],'15':[730,'abajo'],'13':[960,'abajo'],'12':[995,'abajo'],'11':[1030,'abajo']};
+const CEL8={'22':[280,'arriba'],'24':[520,'arriba'],'27':[800,'arriba'],'17':[415,'abajo'],'15':[730,'abajo']};
 function plano870(rev){
   const RE=rutear(st.t);
   const act=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&a.acc==='emb');
@@ -983,11 +1015,11 @@ function plano870(rev){
   for(const k in salaBus){const a=salaBus[k];if(SALA_PUNTA.includes(a.psn)||!BR8[a.psn])continue;const [mx,my]=medio(BR8[a.psn]);h+=`<g><title>${esc(`Saliendo remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx,my,colA(a))}</g>`}
   const al8=alertasPsn(RE,rev,'870');
   for(const p in al8){const [x,y]=AV8[p];h+=ALERTA(x+24,y-20,al8[p].join(' · '))}
-  for(const e of ESC)if(RE.escMal.includes(e.id))h+=ALERTA(e.x+20,e.y-14,`Esclusa ${e.id}: un embarque la pide abierta y otro cerrada`);
-  cajaAlertas('al870',al8,RE.escMal.map(e=>`Esclusa ${e}: un embarque la pide abierta y otro cerrada`));
+  for(const e of ESC)if(RE.escMal.includes(e.id))h+=ALERTA(e.x+20,e.y-14,escTxt(e.id));
+  cajaAlertas('al870',al8,RE.escMal.map(e=>escTxt(e)));
   /* esclusas */
   for(const e of ESC){const ab=RE.esc.has(e.id),mal=RE.escMal.includes(e.id),col=mal?'var(--bad)':ab?(RE.escPor[e.id]||'var(--ok)'):'var(--card)';
-    h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"><rect x="${e.x-18}" y="${e.y-11}" width="36" height="22" rx="5" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text x="${e.x}" y="${e.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text></g>`}
+    h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"><rect x="${e.x-18}" y="${e.y-11}" width="36" height="22" rx="5" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text x="${e.x}" y="${e.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text>${(st.danos||{})[e.id]?`<circle cx="${e.x+17}" cy="${e.y-10}" r="8" fill="var(--bad)"/><path d="M${e.x+13.5} ${e.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
   $('plano870').innerHTML=h;
   const L=act.filter(a=>!SALA_PUNTA.includes(a.psn));
   $('s8Tit').textContent=`Detalle de salas a las ${hhmm(st.t)}`;
@@ -999,8 +1031,85 @@ function plano870(rev){
   $('plano870').setAttribute('aria-label',L.length?`A las ${hhmm(st.t)} en 8.70: `+L.map(a=>`sala ${sala(a)} ${NOM[a.tipo]} para la ${a.psn}`).join('; '):`A las ${hhmm(st.t)} no hay salas de 8.70 en uso.`);
 }
 
+/* ---------- estado de las puertas: cuáles sirven ---------- */
+const escTxt=e=>{const x=(st.danos||{})[e];return x?`Esclusa ${e} dañada ${x==='c'?'cerrada: el embarque que la necesita abierta no puede operar normal':'abierta: el embarque que la necesita cerrada no puede operar normal'}`:`Esclusa ${e}: un embarque la pide abierta y otro cerrada`};
+function renderDanos(){
+  const dn=st.danos||{},fila=id=>`<div class="dn"><b>${id}</b><div class="seg" data-dan="${id}"><button type="button" data-v="ok" class="${dn[id]?'':'on'}">Funciona</button><button type="button" data-v="c" class="${dn[id]==='c'?'on':''}">Dañada cerrada</button><button type="button" data-v="a" class="${dn[id]==='a'?'on':''}">Dañada abierta</button></div></div>`;
+  $('dan470').innerHTML=D.filter(d=>!EMERG.has(d.id)).map(d=>fila(d.id)).join('');
+  $('dan870').innerHTML=ESC.map(e=>fila(e.id)).join('');
+  const n=Object.keys(dn).length;$('danTit').textContent=n?`⚠ ${n} ${n===1?'dañada':'dañadas'}: ${Object.entries(dn).map(([k,v])=>k+(v==='c'?' (cerrada)':' (abierta)')).join(', ')}`:'Todas funcionan';
+}
+$('secDan').addEventListener('click',e=>{const b=e.target.closest('[data-dan] button');if(b){const id=b.parentElement.dataset.dan;st.danos=st.danos||{};if(b.dataset.v==='ok')delete st.danos[id];else{st.danos[id]=b.dataset.v;delete st.man[id]}resumen=null;pintar()}
+  if(e.target.id==='danTodo'){st.danos={};resumen=null;pintar()}});
+/* ---------- simulador de rutas: puertas a mano ---------- */
+const SIM={ab:new Set(),fl:{}};
+const SIMCIC=p=>SALA_PUNTA.includes(p)?['','dnal','dint','enal','eint']:['','dnal','dint'];
+function simular2(){
+  const dn=st.danos||{},abre=new Set([...SIM.ab].filter(id=>dn[id]!=='c'));for(const id in dn)if(dn[id]==='a'&&PUERTA[id]&&!ESC.some(e=>e.id===id))abre.add(id);
+  const fl=Object.entries(SIM.fl).filter(([,v])=>v).map(([psn,v])=>({psn,acc:v[0]==='d'?'des':'emb',tipo:v.slice(1)}));
+  /* pasos de la sala: solo si la sala embarca a ese puente; el de la punta siempre está */
+  const ed=D.filter(d=>!EMERG.has(d.id)&&abre.has(d.id)).map(d=>[d.a,d.b,d.id]);ed.push(['T','P','pt']);
+  if(fl.some(f=>f.acc==='emb'&&f.psn==='20'))ed.push(['H','T','s20']);if(fl.some(f=>f.acc==='emb'&&f.psn==='19'))ed.push(['H','P','s19']);
+  const par={},raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));for(const [a,b] of ed)par[raiz(a)]=raiz(b);
+  const tipos={};const pon=(n,t)=>{const r=raiz(n);(tipos[r]=tipos[r]||new Set()).add(t)};pon('R3','int');pon('L3','nal');
+  const res=fl.map(f=>{const ini=f.acc==='des'?ENTRA[f.psn]:'H',fin_=f.acc==='des'?SALIDA[f.tipo]:ENTRA[f.psn];pon(ini,f.tipo);
+    /* camino con menos puertas por lo abierto */
+    const camino=(usar)=>{const dist={[ini]:0},prev={[ini]:null},hecho=new Set();
+      for(;;){let n=null;for(const k in dist)if(!hecho.has(k)&&(n===null||dist[k]<dist[n]))n=k;if(n===null||n===fin_)break;hecho.add(n);
+        for(const [a,b,id,c] of usar){const m=a===n?b:b===n?a:null;if(!m||hecho.has(m))continue;const v=dist[n]+(c||0)+1;if(!(m in dist)||v<dist[m]){dist[m]=v;prev[m]={n,id}}}}
+      if(!(fin_ in prev))return null;const nodos=[fin_],pasos=[];let k=fin_;while(prev[k]){pasos.unshift(prev[k].id);k=prev[k].n;nodos.unshift(k)}return {nodos,pasos}};
+    let c=camino(ed.filter(e=>f.acc!=='emb'||!(e[2]==='s20'&&f.psn!=='20')&&!(e[2]==='s19'&&f.psn!=='19')));
+    let falta=null;
+    if(!c){/* qué abrir: todas las puertas que no estén dañadas cerradas, cuesta 5 cada cerrada */
+      const todas=D.filter(d=>!EMERG.has(d.id)&&dn[d.id]!=='c').map(d=>[d.a,d.b,d.id,abre.has(d.id)?0:5]);todas.push(['T','P','pt',0]);if(f.acc==='emb')todas.push(f.psn==='20'?['H','T','s20',0]:['H','P','s19',0]);
+      const c2=camino(todas);falta=c2?c2.pasos.filter(id=>PUERTA[id]&&!PUERTA[id].v&&!abre.has(id)):[]}
+    return {f,c,falta,ini}});
+  const mez=[];const vis=new Set();
+  for(const n in N){const r=raiz(n);if(vis.has(r))continue;vis.add(r);const t=tipos[r];if(t&&t.size>1){const nodos=Object.keys(N).filter(x=>raiz(x)===r);mez.push({r,nodos})}}
+  return {abre,ed,raiz,tipos,res,mez};
+}
+function renderSim(){
+  const S=simular2(),{raiz,tipos}=S;
+  let h=`<defs>${['nalD','nalE','intD','intE'].map(k=>`<marker id="s${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
+  h+=`<rect x="150" y="186" width="910" height="212" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>`;
+  for(const n in TR){const t=tipos[raiz(n)],c=!t?'':t.size>1?'var(--bad)':t.has('int')?'var(--intD)':'var(--nalD)';for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c||'currentColor'}" opacity="${c?.22:.035}"/>`}
+  h+=bloque(417,240,57,100,'servicios')+bloque(533,243,172,97,'núcleo · ascensores')+bloque(711,251,204,89,'hall · escaleras',.07)+bloque(942,232,118,100,'');
+  const tH=tipos[raiz('H')];h+=`<rect x="194" y="243" width="223" height="121" rx="6" fill="var(--card)" stroke="${tH&&tH.size>1?'var(--bad)':'currentColor'}" stroke-opacity=".5"/><text x="305" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text>`;
+  const sal=(x,y,t1,t2,c)=>`<rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text>`;
+  h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
+  S.res.forEach(({f,c},k)=>{if(!c)return;const o=((k%5)-2)*4;const pts=rutaPts({a:f,nodos:c.nodos,pasos:c.pasos}).map(([x,y])=>[x,y+o]);
+    h+=`<polyline class="flujo" points="${linea(pts)}" fill="none" stroke="var(--${clave(f)})" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="${f.acc==='des'?'9 5':'14 4'}" marker-end="url(#s${clave(f)})"/>`});
+  for(const p of ORDEN){const v=SIM.fl[p]||'',[x,y,r]=AV[p],[lx,ly]=LB[p],f=v?{acc:v[0]==='d'?'des':'emb',tipo:v.slice(1)}:null;
+    h+=`<polyline points="${linea(BR[p])}" fill="none" stroke="${f?`var(--${clave(f)})`:'currentColor'}" stroke-opacity="${f?.6:.16}" stroke-width="10" stroke-linejoin="round"/>`;
+    h+=`<g data-spsn="${p}" tabindex="0" role="button" aria-label="PSN ${p}: ${f?NOM[f.acc]+' '+NOM[f.tipo]:'sin vuelo'}"><circle cx="${x}" cy="${y}" r="24" fill="var(--card)" fill-opacity="0"/>${AVION(x,y,r,!!f)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text>${f?`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${clave(f)})">${f.acc==='des'?'llega':'sale'} ${f.tipo==='int'?'int.':'nal.'}</text>`:''}</g>`}
+  const dn=st.danos||{};
+  for(const d of D){if(EMERG.has(d.id))continue;const ab=S.abre.has(d.id),x=dn[d.id];
+    h+=`<g data-sdoor="${d.id}" tabindex="0" role="button" aria-label="Puerta ${d.id} ${ab?'abierta':'cerrada'}${x?', dañada':''}"><rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${x?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="${x?2.4:1.6}"/><text x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':'currentColor'}">${d.id}</text>${x?`<circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
+  $('planoSim').innerHTML=h;
+  const L=S.res.map(({f,c,falta})=>{const dest=f.acc==='des'?(f.tipo==='int'?'migración':'llegadas nacionales'):`el puente ${f.psn}`;
+    return c?`<li class="ok"><b>✓ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>Llega a ${dest} por ${c.pasos.filter(id=>PUERTA[id]&&!PUERTA[id].v).join(' → ')||'sin puertas'}</small></li>`
+     :`<li class="mal"><b>✗ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>No llega a ${dest}.${falta&&falta.length?` Abre ${falta.join(', ')}.`:' No hay camino con las puertas que sirven.'}</small></li>`});
+  for(const m of S.mez){const t=[...tipos[m.r]];const que=m.nodos.includes('R3')&&m.nodos.includes('L3')?'Migración y llegadas nacionales quedan unidas':`Se juntan ${t.map(x=>NOMC[x]).join(' e ')}`;L.push(`<li class="mal"><b>⚠ Mezcla</b><small>${que}. Cierra una de las puertas que unen esos tramos (en rojo en el plano).</small></li>`)}
+  $('simRes').innerHTML=L.join('')||'<li><small>Toca un avión para poner un vuelo que llega o sale.</small></li>';
+  const ok=S.res.filter(r=>r.c).length;$('simTitS').textContent=S.res.length?`${ok} de ${S.res.length} flujos llegan${S.mez.length?' · ⚠ hay mezcla':''}`:'';
+}
+$('planoSim').addEventListener('click',e=>{const d=e.target.closest('[data-sdoor]');if(d){const id=d.dataset.sdoor,x=(st.danos||{})[id];if(x){alert(`La puerta ${id} está dañada (${x==='c'?'cerrada':'abierta'}).`);return}SIM.ab.has(id)?SIM.ab.delete(id):SIM.ab.add(id);renderSim();return}
+  const g=e.target.closest('[data-spsn]');if(g){const p=g.dataset.spsn,c=SIMCIC(p),i=c.indexOf(SIM.fl[p]||'');SIM.fl[p]=c[(i+1)%c.length];renderSim()}});
+$('planoSim').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-sdoor],[data-spsn]');if(t){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
+$('simCopia').onclick=()=>{SIM.ab=new Set(rutear(st.t).abiertas);renderSim()};
+$('simCerrar').onclick=()=>{SIM.ab=new Set();renderSim()};
+$('simCopiaF').onclick=()=>{SIM.fl={};for(const a of st.acc)if(activa(a)&&!a.bus&&en470(a))SIM.fl[a.psn]=(a.acc==='des'?'d':'e')+a.tipo;renderSim()};
+$('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
+/* ---------- personalizar la vista (ventana aparte) ---------- */
+{const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
+  const rt=document.documentElement,w=document.getElementById('perso');
+  const aplica=()=>{if(P.tema==='auto')delete rt.dataset.theme;else rt.dataset.theme=P.tema;rt.style.setProperty('--zoomUI',P.letra);rt.dataset.pal=P.pal;rt.dataset.anim=P.anim;rt.dataset.rec=P.rec;
+    for(const g of w.querySelectorAll('[data-p]'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===P[g.dataset.p]);try{localStorage.setItem('swingPerso',JSON.stringify(P))}catch(_){}};
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-p] button');if(b){P[b.parentElement.dataset.p]=b.dataset.v;aplica()}if(e.target===w||e.target.id==='persoOk')w.hidden=true;if(e.target.id==='persoRes'){P={...DEF};aplica()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)w.hidden=true});
+  window.__perso=()=>{w.hidden=false;w.querySelector('button').focus()};aplica();}
 /* ---------- tablero por posición: los dos niveles en tarjetas ---------- */
-const CARA=[['Cara 22–27 · hacia migración',['22','24','27']],['Punta · sala C7/B7',['20','19']],['Cara 19–11 · hacia llegadas nacionales',['17','15','13','12','11']]];
+const CARA=[['Cara 22–27 · hacia migración',['22','24','27']],['Punta · sala C7/B7',['20','19']],['Cara 19–15 · hacia llegadas nacionales',['17','15']]];
 const vuelo=a=>a&&a.v?a.v.split(' · ')[0]:'';
 function renderTablero(R,rev){
   const act=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a));
@@ -1112,7 +1221,7 @@ function planoConj(R,rev){
   const al=alertasPsn(R,rev,'470'),al8=alertasPsn(R,rev,'870');
   for(const p of new Set([...Object.keys(al),...Object.keys(al8)])){const [x,y]=PLC[p];h+=ALERTA(x-22,y-18,[...(al[p]||[]),...(al8[p]||[])].join(' · '))}
   const todas={};for(const p in al)todas[p]=[...al[p]];for(const p in al8)todas[p]=[...(todas[p]||[]),...al8[p]];
-  cajaAlertas('alC',todas,[...R.mezcla,...R.escMal.map(e=>`Esclusa ${e}: un embarque la pide abierta y otro cerrada`)]);
+  cajaAlertas('alC',todas,[...R.mezcla,...R.escMal.map(e=>escTxt(e))]);
   $('planoC').innerHTML=h;
 }
 
@@ -1165,12 +1274,12 @@ $('vel').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x
 /* ---------- panel de puertas ---------- */
 function panelPuertas(R){
   $('ptTit').textContent=`Recorridos a las ${hhmm(st.t)} (${R.rutas.length})`;
-  const chip=d=>`<button type="button" class="chip ${R.abiertas.has(d.id)?'ab':''} ${st.man[d.id]?'man':''}" data-door="${d.id}" title="${st.man[d.id]?'Fijada a mano':'Automática'}">${d.id}</button>`;
+  const chip=d=>`<button type="button" class="chip ${R.abiertas.has(d.id)?'ab':''} ${st.man[d.id]?'man':''} ${(st.danos||{})[d.id]?'dan':''}" data-door="${d.id}" title="${st.man[d.id]?'Fijada a mano':'Automática'}">${d.id}</button>`;
   $('ptAb').innerHTML=D.filter(d=>R.abiertas.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
   $('ptCe').innerHTML=D.filter(d=>!R.abiertas.has(d.id)&&!EMERG.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
   $('rutas').innerHTML=R.rutas.map(x=>`<li class="${x.ok?'':'mal'}"><b>${x.bus?'Sala C7/B7 · bus':'PSN '+esc(x.a.psn)} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.ok&&x.bus?'Embarque por bus a una remota desde la sala; no usa los pasillos':x.ok?(x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'}`:'Desde la sala C7/B7')+` · puertas ${x.puertas.join(' → ')||'ninguna'}`:`Sin camino: lo cruza un tramo de ${NOMC[x.por]||'otro tipo de pasajero'}`}</small></li>`).join('')+R.mezcla.map(m=>`<li class="mal"><b>Mezcla</b><small>${esc(m)}</small></li>`).join('');
 }
-function ciclar(id){if(EMERG.has(id))return;const m=st.man[id];if(!m)st.man[id]=rutear(st.t).abiertas.has(id)?'c':'a';else delete st.man[id];pintar()}
+function ciclar(id){if(EMERG.has(id))return;if((st.danos||{})[id]){alert(`La puerta ${id} está marcada como dañada (${st.danos[id]==='c'?'cerrada':'abierta'}). Cámbiala en «Estado de las puertas».`);return}const m=st.man[id];if(!m)st.man[id]=rutear(st.t).abiertas.has(id)?'c':'a';else delete st.man[id];pintar()}
 
 /* ---------- ventana sobre la posición ---------- */
 function abrirPop(p,ev){
@@ -1220,7 +1329,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)ce
 /* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
 function pintar(){
   const rev=revisar(),R=rutear(st.t);
-  plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);pintarSemana();
+  plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
   $('hora').textContent=hhmm(st.t);
   const n=R.vis.length;
@@ -1306,6 +1415,8 @@ function arrancar(d){
   else if(!st.ej)st.acc=st.semana[st.dia].acc;
   if(!st.lap)st.lap={min:20,nal:30,int:45};
   if(!st.man||typeof st.man!=='object')st.man={};
+  if(!st.danos||typeof st.danos!=='object')st.danos={};
+  st.acc=sg(st.acc);for(const d of st.semana)d.acc=sg(d.acc);
   $('lapMin').value=st.lap.min;$('lapNal').value=st.lap.nal;$('lapInt').value=st.lap.int;
   pintar();
 }
@@ -1344,6 +1455,24 @@ window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.clau
 }
 </script>
 <style>
+/* ===== puertas dañadas, simulador, personalización ===== */
+.danG{margin:6px 0 12px}.danG>b{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-bottom:6px}
+.danG>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.dn{display:flex;align-items:center;gap:8px}.dn b{min-width:42px;font-size:15px}
+.dn .seg{flex:1;margin:0}.dn .seg button{min-height:38px;font-size:13px;padding:0 4px}
+.dn .seg button.on[data-v=ok]{background:var(--ok);color:#fff}.dn .seg button.on[data-v=c],.dn .seg button.on[data-v=a]{background:var(--bad);color:#fff}
+.chip.dan{outline:2px solid var(--bad);outline-offset:1px;text-decoration:line-through}
+#planoSim{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#planoSim [data-sdoor],#planoSim [data-spsn]{cursor:pointer}
+#simRes li.ok b{color:var(--ok)}
+.pf{display:grid;gap:4px;margin-top:10px}.pf>span{font-size:14px;color:var(--mut)}
+.pf .seg button.on{background:var(--ink);color:var(--bg)}
+:root[data-rec=no] .rec{display:none}
+@keyframes avanza{to{stroke-dashoffset:-46}}
+:root[data-anim=si] .flujo{animation:avanza 1.2s linear infinite}
+main{zoom:var(--zoomUI,1)}
+:root[data-pal=contraste]{--nalD:light-dark(#075985,#38bdf8);--nalE:light-dark(#92400e,#fcd34d);--intD:light-dark(#4c1d95,#c4b5fd);--intE:light-dark(#9d174d,#f9a8d4);--ok:light-dark(#166534,#86efac);--ink:light-dark(#000,#fff);--mut:light-dark(#374151,#d1d5db)}
+:root[data-pal=dalt]{--nalD:light-dark(#0072b2,#56b4e9);--nalE:light-dark(#009e73,#2fd3a5);--intD:light-dark(#d55e00,#ff8c42);--intE:light-dark(#cc79a7,#f0a3cc);--ok:light-dark(#0f766e,#5eead4);--bad:light-dark(#000,#fff)}
 /* ===== tablero por posición ===== */
 .resTab{display:flex;flex-wrap:wrap;gap:8px 22px;background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);margin-bottom:12px}
 .resTab .fila3>b{min-width:0}
