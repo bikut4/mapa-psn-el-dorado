@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
     <div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
   </div>
-  <div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span></div>
+  <div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>
 </section>
 
 <style>
@@ -58,6 +58,9 @@ figure{margin:0;background:var(--card);border:1px solid var(--line);border-radiu
 #plano,#plano870{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 .lienzo{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .lienzo[data-z=fit] svg{min-width:0!important}.lienzo[data-z=big] svg{min-width:1300px!important}
+.alertas{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);font-size:14px}
+.alertas b:first-child{color:var(--bad)}.alertas ul{margin:4px 0 0;padding-left:18px}.alertas li{margin:2px 0}
+.alertas[hidden]{display:none}
 .zoom{display:none;gap:4px;margin:0 0 6px;background:var(--bg);border-radius:10px;padding:3px;width:max-content}
 .zoom button{min-height:38px;border:0;border-radius:8px;background:transparent;padding:0 12px;cursor:pointer;font-size:14px}
 .zoom button.on{background:var(--ink);color:var(--bg)}
@@ -97,7 +100,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <h2 class="nivel">Nivel 4.70 · desembarque y sala C7/B7</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
     <figcaption>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
@@ -130,7 +133,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <h2 class="nivel">Nivel 8.70 · salas de embarque</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
     <figcaption>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</figcaption>
   </figure>
   <aside class="puertas">
@@ -631,20 +634,20 @@ function rutear0(t,ya=new Set()){
       const libre=n=>{const o=dueno[n]||FIJO[n];return !o||o===c};
       if(!libre(ini)){rutas.push({a,ok:false,por:dueno[ini]});malas.add(a.i);continue}
       /* camino de menor costo: una puerta = 1, más el castigo por pasar al otro lado */
-      const dist={[ini]:0},prev={[ini]:null},hecho=new Set();
+      const dist={[ini]:0},prev={[ini]:null},hecho=new Set(),bloq=[];
       for(;;){
         let n=null;for(const k in dist)if(!hecho.has(k)&&(n===null||dist[k]<dist[n]))n=k;
         if(n===null||n===fin_)break;hecho.add(n);
         for(const d of DD){
           if(cerradaMan(d.id)||FUERA.has(d.id))continue;
           const m=d.a===n?d.b:d.b===n?d.a:null;
-          if(!m||hecho.has(m)||!libre(m))continue;
+          if(!m||hecho.has(m))continue;if(!libre(m)){bloq.push(dueno[m]||FIJO[m]);continue}
           const v=dist[n]+(d.v?.1:ya.has(d.id)?.3:1)+castigo(m,c);
           if(!(m in dist)||v<dist[m]){dist[m]=v;prev[m]={n,d:d.id}}
         }
       }
       if(!(fin_ in prev)){
-        const por=Object.values(dueno).find(x=>x!==c)||null;
+        const por=bloq.reverse().find(x=>x&&x!==c)||Object.values(dueno).find(x=>x!==c)||null;
         rutas.push({a,ok:false,por});malas.add(a.i);continue;
       }
       const nodos=[fin_],puertas=[];let k=fin_;
@@ -791,6 +794,19 @@ function sugerir(n){
 /* ---------- plano ---------- */
 const AVION=(x,y,r,on,s=.5)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${on?1:.4}"><path d="M0 -30 L5 -22 L5 -6 L30 6 L30 12 L5 6 L5 22 L12 28 L12 32 L0 29 L-12 32 L-12 28 L-5 22 L-5 6 L-30 12 L-30 6 L-5 -6 L-5 -22 Z" fill="currentColor"/></g>`;
 const linea=pts=>pts.map(p=>p.join(',')).join(' ');
+const BUS=(x,y,c)=>`<g transform="translate(${x-13} ${y-9})"><rect width="26" height="16" rx="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><rect x="3" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="10.5" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="18" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><circle cx="7" cy="16" r="2.6" fill="currentColor"/><circle cx="19" cy="16" r="2.6" fill="currentColor"/></g>`;
+const ALERTA=(x,y,t)=>`<g><title>${esc(t)}</title><path d="M${x} ${y-12} L${x+12} ${y+9} L${x-12} ${y+9} Z" fill="var(--bad)" stroke="var(--card)" stroke-width="1.5" stroke-linejoin="round"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">!</text></g>`;
+const medio=pts=>[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];
+/* alertas de una posición a la hora vista: sin camino, choque o lapso que no alcanza */
+function alertasPsn(R,rev,nivel){
+  const out={};const pon=(p,t)=>{(out[p]=out[p]||[]).push(t)};
+  if(nivel==='470'){for(const x of R.rutas)if(!x.ok)pon(x.a.psn,`${NOM[x.a.acc]} ${NOM[x.a.tipo]}: no hay camino sin cruzarse con ${NOMC[x.por]||'otro tipo de pasajero'}`)}
+  st.acc.forEach((a,i)=>{if(!activa(a)||!rev.malas.has(i))return;if(nivel==='470'?!(en470(a)||a.bus&&a.acc==='des'):en470(a)||a.acc!=='emb')return;
+    if(R.rutas.some(x=>!x.ok&&x.a.i===i))return;pon(a.psn,`${NOM[a.acc]} ${NOM[a.tipo]}: choque o lapso que no alcanza (ver avisos)`)});
+  return out;
+}
+function cajaAlertas(id,al,extra){const L=Object.entries(al).flatMap(([p,ts])=>ts.map(t=>`<li><b>PSN ${esc(p)}</b> · ${esc(t)}</li>`)).concat(extra.map(t=>`<li>${esc(t)}</li>`));
+  $(id).innerHTML=L.length?`<b>⚠ No pueden operar normal a las ${hhmm(st.t)}</b><ul>${L.join('')}</ul>`:'';$(id).hidden=!L.length}
 const bloque=(x,y,w,hh,t,op=.11)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
 const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
@@ -826,6 +842,13 @@ function plano(R,rev){
     if(a&&!en470(a))h+=`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="10.5" fill="var(--emb)">8.70 · ${esc(sala(a))}</text>`;
   }
   h+=`<text x="1022" y="557" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">13, 12 y 11: fuera de la foto</text>`;
+  /* vuelos remotos: bus en el puente */
+  const rem={};for(const a of st.acc)if(activa(a)&&a.bus&&(a.acc==='des'||SALA_PUNTA.includes(a.psn)))(rem[a.psn]=rem[a.psn]||[]).push(a);
+  for(const p in rem)rem[p].forEach((a,k)=>{const [mx,my]=medio(BR[p]);h+=`<g><title>${esc(`${NOM[a.acc]} remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx+k*30,my,colA(a))}</g>`});
+  /* alertas */
+  const al=alertasPsn(R,rev,'470');
+  for(const p in al){const [x,y]=AV[p];h+=ALERTA(x+24,y-20,al[p].join(' · '))}
+  cajaAlertas('al470',al,R.mezcla);
   /* recorridos */
   R.rutas.forEach((x,k)=>{
     if(!x.ok||x.bus)return;
@@ -884,6 +907,12 @@ function plano870(rev){
       h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3" stroke-linejoin="round" marker-end="url(#n${mal?'bad':clave(a)})"/>`;
     }
   }
+  /* embarques remotos: bus en el puente de la posición */
+  for(const k in salaBus){const a=salaBus[k];if(SALA_PUNTA.includes(a.psn)||!BR8[a.psn])continue;const [mx,my]=medio(BR8[a.psn]);h+=`<g><title>${esc(`Saliendo remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx,my,colA(a))}</g>`}
+  const al8=alertasPsn(RE,rev,'870');
+  for(const p in al8){const [x,y]=AV8[p];h+=ALERTA(x+24,y-20,al8[p].join(' · '))}
+  for(const e of ESC)if(RE.escMal.includes(e.id))h+=ALERTA(e.x+20,e.y-14,`Esclusa ${e.id}: un embarque la pide abierta y otro cerrada`);
+  cajaAlertas('al870',al8,RE.escMal.map(e=>`Esclusa ${e}: un embarque la pide abierta y otro cerrada`));
   /* esclusas */
   for(const e of ESC){const ab=RE.esc.has(e.id),mal=RE.escMal.includes(e.id),col=mal?'var(--bad)':ab?(RE.escPor[e.id]||'var(--ok)'):'var(--card)';
     h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"><rect x="${e.x-15}" y="${e.y-9}" width="30" height="18" rx="4" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text x="${e.x}" y="${e.y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text></g>`}
