@@ -55,9 +55,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
 @media(max-width:980px){.plan{grid-template-columns:minmax(0,1fr)}}
 figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px 6px;position:relative}
 .lienzo{overflow-x:auto}
-#plano,#plano870,#planoC{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#plano,#plano870,#planoC{display:block;width:100%;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 .lienzo{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.lienzo[data-z=fit] svg{min-width:0!important}.lienzo[data-z=big] svg{min-width:1300px!important}
+.lienzo[data-z=big] svg{width:190%!important;max-width:none}
+svg.girado{max-height:none}
+svg.girado text{font-size:15px}svg.girado .sec2{display:none}svg.girado text.rotx{font-size:13.5px}svg.girado text.rec{font-size:12px}
+@media(min-width:1101px){.zoom{display:none!important}}
 .alertas{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);font-size:14px}
 .alertas b:first-child{color:var(--bad)}.alertas ul{margin:4px 0 0;padding-left:18px}.alertas li{margin:2px 0}
 .alertas[hidden]{display:none}
@@ -100,7 +103,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <h2 class="nivel">Nivel 4.70 · desembarque y sala C7/B7</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
     <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
@@ -135,7 +138,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section id="secSim">
   <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir quién llega o sale. El simulador dice si cada flujo llega a su destino y si se mezclan.</p>
   <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
-  <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
+  <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
   <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
 </section>
 <section id="secTab"><div class="resTab" id="resTab"></div><div class="tablero" id="tablero"></div></section>
@@ -145,14 +148,14 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 </section>
 <section class="plan conj" id="secConj">
   <figure>
-    <div class="alertas" id="alC" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del diagrama conjunto"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoC" viewBox="0 10 1140 600" role="img" aria-label="Diagrama conjunto de los niveles 4.70 y 8.70"></svg></div>
+    <div class="alertas" id="alC" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del diagrama conjunto"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoC" viewBox="0 10 1140 600" role="img" aria-label="Diagrama conjunto de los niveles 4.70 y 8.70"></svg></div>
     <figcaption>Cada avión se une al nivel que usa: línea punteada si desembarca (baja al 4.70), continua si embarca (sube a su sala del 8.70, o a la sala C7/B7 si es la 19 o la 20).</figcaption>
   </figure>
 </section>
 <h2 class="nivel">Nivel 8.70 · salas de embarque</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est870"><div class="fila3"><b>Salas</b><div class="chips" id="s8Salas"></div></div><div class="fila3"><b>Esclusas</b><div class="chips" id="s8Esc"></div></div></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est870"><div class="fila3"><b>Salas</b><div class="chips" id="s8Salas"></div></div><div class="fila3"><b>Esclusas</b><div class="chips" id="s8Esc"></div></div></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
     <figcaption>Aquí embarcan todas las posiciones menos la 19 y la 20. No usan los pasillos del 4.70: dependen de qué sala y qué esclusas estén habilitadas.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</p></details></figcaption>
   </figure>
   <aside class="puertas"><details class="lado"><summary><h3 id="s8Tit">Detalle de salas</h3></summary>
@@ -381,6 +384,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <div class="pf"><span>Tema</span><div class="seg" data-p="tema"><button type="button" data-v="auto">Automático</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div></div>
     <div class="pf"><span>Tamaño de letra</span><div class="seg" data-p="letra"><button type="button" data-v="1">Normal</button><button type="button" data-v="1.12">Grande</button><button type="button" data-v="1.25">Muy grande</button></div></div>
     <div class="pf"><span>Colores</span><div class="seg" data-p="pal"><button type="button" data-v="normal">Normales</button><button type="button" data-v="contraste">Alto contraste</button><button type="button" data-v="dalt">Daltonismo</button></div></div>
+    <div class="pf"><span>Orientación del plano</span><div class="seg" data-p="ori"><button type="button" data-v="auto">Automática</button><button type="button" data-v="h">Horizontal</button><button type="button" data-v="v">Vertical</button></div></div>
     <div class="pf"><span>Recorridos animados</span><div class="seg" data-p="anim"><button type="button" data-v="no">No</button><button type="button" data-v="si">Sí</button></div></div>
     <div class="pf"><span>Nombres de recintos en el plano</span><div class="seg" data-p="rec"><button type="button" data-v="si">Mostrar</button><button type="button" data-v="no">Ocultar</button></div></div>
     <div class="guiaBot" style="margin-top:14px"><button type="button" class="btn suave" id="persoRes">Volver a lo normal</button><span></span><button type="button" class="btn" id="persoOk">Listo</button></div>
@@ -895,8 +899,16 @@ function sugerir(n){
 /* ---------- plano ---------- */
 const AVION=(x,y,r,on,s=.5)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${on?1:.4}"><path d="M0 -30 L5 -22 L5 -6 L30 6 L30 12 L5 6 L5 22 L12 28 L12 32 L0 29 L-12 32 L-12 28 L-5 22 L-5 6 L-30 12 L-30 6 L-5 -6 L-5 -22 Z" fill="currentColor"/></g>`;
 const linea=pts=>pts.map(p=>p.join(',')).join(' ');
-const BUS=(x,y,c)=>`<g transform="translate(${x-13} ${y-9})"><rect width="26" height="16" rx="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><rect x="3" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="10.5" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="18" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><circle cx="7" cy="16" r="2.6" fill="currentColor"/><circle cx="19" cy="16" r="2.6" fill="currentColor"/></g>`;
-const ALERTA=(x,y,t)=>`<g><title>${esc(t)}</title><path d="M${x} ${y-12} L${x+12} ${y+9} L${x-12} ${y+9} Z" fill="var(--bad)" stroke="var(--card)" stroke-width="1.5" stroke-linejoin="round"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">!</text></g>`;
+/* plano vertical en teléfono: se gira todo el dibujo y cada texto o etiqueta vuelve a quedar derecho */
+let GIRA=false;
+const RG=(x,y)=>GIRA?` transform="rotate(90 ${x} ${y})"`:'';
+function ponSVG(id,h,vb){const el=$(id),[x0,y0,w,hh]=vb;
+  if(!GIRA){el.setAttribute('viewBox',vb.join(' '));el.classList.remove('girado');el.innerHTML=h;return}
+  const t=h.replace(/<text\b([^>]*?)\bx="([-\d.]+)"([^>]*?)\by="([-\d.]+)"([^>]*)>/g,(m,a,x,b,y,c)=>/rotx/.test(a+b+c)?m:`<text${a}x="${x}"${b}y="${y}"${c} transform="rotate(90 ${x} ${y})">`);
+  el.setAttribute('viewBox',`${y0} 0 ${hh} ${w}`);el.classList.add('girado');
+  el.innerHTML=`<g transform="translate(0 ${x0+w}) rotate(-90)">${t}</g>`}
+const BUS=(x,y,c)=>`<g${RG(x,y)}><g transform="translate(${x-13} ${y-9})"><rect width="26" height="16" rx="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"/><rect x="3" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="10.5" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><rect x="18" y="3" width="5" height="5" rx="1" fill="#fff" opacity=".9"/><circle cx="7" cy="16" r="2.6" fill="currentColor"/><circle cx="19" cy="16" r="2.6" fill="currentColor"/></g></g>`;
+const ALERTA=(x,y,t)=>`<g${RG(x,y)}><title>${esc(t)}</title><path d="M${x} ${y-12} L${x+12} ${y+9} L${x-12} ${y+9} Z" fill="var(--bad)" stroke="var(--card)" stroke-width="1.5" stroke-linejoin="round"/><text class="rotx" x="${x}" y="${y+6}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">!</text></g>`;
 const medio=pts=>[(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2];
 /* alertas de una posición a la hora vista: sin camino, choque o lapso que no alcanza */
 function alertasPsn(R,rev,nivel){
@@ -908,7 +920,7 @@ function alertasPsn(R,rev,nivel){
 }
 function cajaAlertas(id,al,extra){const L=Object.entries(al).flatMap(([p,ts])=>ts.map(t=>`<li><b>PSN ${esc(p)}</b> · ${esc(t)}</li>`)).concat(extra.map(t=>`<li>${esc(t)}</li>`));
   $(id).innerHTML=L.length?`<b>⚠ No pueden operar normal a las ${hhmm(st.t)}</b><ul>${L.join('')}</ul>`:'';$(id).hidden=!L.length}
-const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="currentColor" opacity="${op}"/>`+(t?`<text class="rec" x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
+const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="currentColor" opacity="${op}"/>`+(t?`<text class="rec rotx" x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
 const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
   L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
@@ -927,15 +939,15 @@ function plano(R,rev){
   h+=`<line x1="150" y1="213" x2="1060" y2="213" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/><line x1="150" y1="369" x2="1060" y2="369" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/>`;
   /* recintos interiores, según la foto */
   h+=bloque(417,240,57,100,'servicios')+bloque(533,243,172,97,'núcleo · ascensores')+bloque(711,251,204,89,'hall · escaleras',.07)+bloque(942,232,118,100,'');
-  h+=`<text x="488" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text><text x="928" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text>`;
+  h+=`<text class="rotx" x="488" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text><text class="rotx" x="928" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text>`;
   /* sala C7/B7 */
   const cH=R.dueno.H;
   h+=`<rect x="194" y="243" width="223" height="121" rx="6" fill="var(--card)" stroke="${cH?R.color.H:'currentColor'}" stroke-width="${cH?2.6:1.2}" ${cH?'':'stroke-opacity=".45"'}/>`;
-  h+=`<text x="305" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text><text x="305" y="316" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">${cH?(cH==='nal'?'nacional (C7A · C7B)':'internacional (B7A · B7B)'):'19 y 20'}</text>`;
+  h+=`<text x="305" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text><text class="sec2" x="305" y="316" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">${cH?(cH==='nal'?'nacional (C7A · C7B)':'internacional (B7A · B7B)'):'19 y 20'}</text>`;
   /* rótulos */
-  h+=`<text x="700" y="178" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · pasillo de desembarque a migración</text>`;
-  h+=`<text x="566" y="416" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · a llegadas nacionales</text>`;
-  const sal=(x,y,t1,t2,c)=>`<rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text>`;
+  h+=`<text class="rotx" x="700" y="178" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · pasillo de desembarque a migración</text>`;
+  h+=`<text class="rotx" x="566" y="416" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · a llegadas nacionales</text>`;
+  const sal=(x,y,t1,t2,c)=>`<g${RG(x,y)}><rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text class="rotx" x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text class="rotx" x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text></g>`;
   h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
   /* puentes y aviones */
   for(const p of ORDEN){
@@ -945,9 +957,9 @@ function plano(R,rev){
     /* un embarque por el 8.70 no usa este nivel: el puente queda gris */
     if(a&&en470(a))h+=`<polyline points="${linea(BR[p])}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="4 4" stroke-linejoin="round"/>`;
     h+=`<g data-psn="${p}" tabindex="0" role="button" aria-label="PSN ${p}"><circle cx="${x}" cy="${y}" r="24" fill="${sel?'var(--emb)':'var(--card)'}" fill-opacity="${sel?.16:0}" stroke="${sel?'var(--emb)':'transparent'}" stroke-width="2"/>${AVION(x,y,r,a&&en470(a))}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text></g>`;
-    if(a&&!en470(a))h+=`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".65">embarca por 8.70 · ${esc(sala(a))}</text>`;
+    if(a&&!en470(a))h+=`<text class="sec2" x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".65">embarca por 8.70 · ${esc(sala(a))}</text>`;
   }
-  h+=`<text x="1012" y="470" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">→ 13, 12 y 11</text><text x="1012" y="484" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">siempre nacionales</text>`;
+  h+=`<text class="rotx" x="1012" y="470" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">→ 13, 12 y 11</text><text class="rotx" x="1012" y="484" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".5">siempre nacionales</text>`;
   /* vuelos remotos: bus en el puente */
   const rem={};for(const a of st.acc)if(activa(a)&&a.bus&&(a.acc==='des'||SALA_PUNTA.includes(a.psn)))(rem[a.psn]=rem[a.psn]||[]).push(a);
   for(const p in rem)rem[p].forEach((a,k)=>{const [mx,my]=medio(BR[p]);h+=`<g><title>${esc(`${NOM[a.acc]} remoto ${NOM[a.tipo]}${a.v?' · '+a.v:''}`)}</title>${BUS(mx+k*30,my,colA(a))}</g>`});
@@ -966,11 +978,11 @@ function plano(R,rev){
   /* puertas */
   for(const d of D){
     const ab=R.abiertas.has(d.id),man=st.man[d.id],em=EMERG.has(d.id);
-    h+=`<g data-door="${d.id}" tabindex="0" role="button" aria-label="Puerta ${d.id}, ${em?'de emergencia, no se usa en operación':ab?'abierta':'cerrada'}${man&&!em?' a mano':''}">`+
+    h+=`<g data-door="${d.id}"${RG(d.x,d.y)} tabindex="0" role="button" aria-label="Puerta ${d.id}, ${em?'de emergencia, no se usa en operación':ab?'abierta':'cerrada'}${man&&!em?' a mano':''}">`+
       `<rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${em?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="1.6" ${man||em?'stroke-dasharray="3 2"':''} opacity="${em&&!ab?.7:1}"/>`+
-      `<text x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text>`+((st.danos||{})[d.id]?`<g><title>Dañada ${st.danos[d.id]==='c'?'cerrada':'abierta'}</title><circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/></g>`:'')+`</g>`;
+      `<text class="rotx" x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text>`+((st.danos||{})[d.id]?`<g><title>Dañada ${st.danos[d.id]==='c'?'cerrada':'abierta'}</title><circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/></g>`:'')+`</g>`;
   }
-  $('plano').innerHTML=h;
+  ponSVG('plano',h,[0,20,1140,545]);
   $('plano').setAttribute('aria-label',R.vis.length?`A las ${hhmm(st.t)}: `+R.rutas.map(x=>`${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]} en la ${x.a.psn}`+(x.ok?`, puertas ${x.puertas.join(', ')||'ninguna'}`:', sin camino')).join('; '):`A las ${hhmm(st.t)} no hay vuelos en 4.70.`);
 }
 
@@ -991,11 +1003,11 @@ function plano870(rev){
   /* pasillos vidriados de la fachada */
   for(const [x,y,w,hh] of [[177,181,207,30],[436,181,186,30],[784,181,181,30],[318,386,208,26],[754,386,178,26]])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" opacity=".07"/>`;
   h+=bloque(364,262,350,71,'núcleo · escaleras y ascensores',.09)+bloque(754,292,178,88,'comercio',.09);
-  h+=`<text x="700" y="174" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · salas</text><text x="560" y="430" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · salas</text>`;
+  h+=`<text class="rotx" x="700" y="174" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · salas</text><text class="rotx" x="560" y="430" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · salas</text>`;
   /* la punta: vacío sobre la sala C7/B7; la 19 y la 20 salen por el 4.70 */
   const p20=uso['20']||uso['19'];
-  h+=`<rect x="152" y="290" width="137" height="94" rx="6" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text x="220" y="322" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">Vacío sobre</text><text x="220" y="337" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">la sala C7/B7</text>`;
-  if(p20)h+=`<text x="220" y="360" text-anchor="middle" font-size="11" fill="var(--emb)">${[uso['19'],uso['20']].filter(Boolean).map(a=>a.psn).join(' y ')} embarca${uso['19']&&uso['20']?'n':''} en 4.70</text>`;
+  h+=`<rect x="152" y="290" width="137" height="94" rx="6" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text class="rotx" x="220" y="322" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">Vacío sobre</text><text class="rotx" x="220" y="337" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">la sala C7/B7</text>`;
+  if(p20)h+=`<text class="rotx" x="220" y="360" text-anchor="middle" font-size="11" fill="var(--emb)">${[uso['19'],uso['20']].filter(Boolean).map(a=>a.psn).join(' y ')} embarca${uso['19']&&uso['20']?'n':''} en 4.70</text>`;
   for(const p of ORDEN){
     const [x,y,r]=AV8[p],[lx,ly]=LB8[p],c8=CEL8[p];
     const a=uso[p],sel=pop.psn===p,mal=a&&rev.malas.has(a.i);
@@ -1019,8 +1031,8 @@ function plano870(rev){
   cajaAlertas('al870',al8,RE.escMal.map(e=>escTxt(e)));
   /* esclusas */
   for(const e of ESC){const ab=RE.esc.has(e.id),mal=RE.escMal.includes(e.id),col=mal?'var(--bad)':ab?(RE.escPor[e.id]||'var(--ok)'):'var(--card)';
-    h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"><rect x="${e.x-18}" y="${e.y-11}" width="36" height="22" rx="5" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text x="${e.x}" y="${e.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text>${(st.danos||{})[e.id]?`<circle cx="${e.x+17}" cy="${e.y-10}" r="8" fill="var(--bad)"/><path d="M${e.x+13.5} ${e.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
-  $('plano870').innerHTML=h;
+    h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"${RG(e.x,e.y)}><rect x="${e.x-18}" y="${e.y-11}" width="36" height="22" rx="5" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text class="rotx" x="${e.x}" y="${e.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text>${(st.danos||{})[e.id]?`<circle cx="${e.x+17}" cy="${e.y-10}" r="8" fill="var(--bad)"/><path d="M${e.x+13.5} ${e.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
+  ponSVG('plano870',h,[0,20,1140,545]);
   const L=act.filter(a=>!SALA_PUNTA.includes(a.psn));
   $('s8Tit').textContent=`Detalle de salas a las ${hhmm(st.t)}`;
   const salasOn=act.map(a=>({s:SALA_PUNTA.includes(a.psn)?(a.tipo==='nal'?'C7':'B7'):sala(a),a})).filter((x,i,A)=>A.findIndex(y=>y.s===x.s)===i);
@@ -1075,7 +1087,7 @@ function renderSim(){
   for(const n in TR){const t=tipos[raiz(n)],c=!t?'':t.size>1?'var(--bad)':t.has('int')?'var(--intD)':'var(--nalD)';for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c||'currentColor'}" opacity="${c?.22:.035}"/>`}
   h+=bloque(417,240,57,100,'servicios')+bloque(533,243,172,97,'núcleo · ascensores')+bloque(711,251,204,89,'hall · escaleras',.07)+bloque(942,232,118,100,'');
   const tH=tipos[raiz('H')];h+=`<rect x="194" y="243" width="223" height="121" rx="6" fill="var(--card)" stroke="${tH&&tH.size>1?'var(--bad)':'currentColor'}" stroke-opacity=".5"/><text x="305" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text>`;
-  const sal=(x,y,t1,t2,c)=>`<rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text>`;
+  const sal=(x,y,t1,t2,c)=>`<g${RG(x,y)}><rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text class="rotx" x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text class="rotx" x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text></g>`;
   h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
   S.res.forEach(({f,c},k)=>{if(!c)return;const o=((k%5)-2)*4;const pts=rutaPts({a:f,nodos:c.nodos,pasos:c.pasos}).map(([x,y])=>[x,y+o]);
     h+=`<polyline class="flujo" points="${linea(pts)}" fill="none" stroke="var(--${clave(f)})" stroke-width="3.4" stroke-linejoin="round" stroke-dasharray="${f.acc==='des'?'9 5':'14 4'}" marker-end="url(#s${clave(f)})"/>`});
@@ -1084,8 +1096,8 @@ function renderSim(){
     h+=`<g data-spsn="${p}" tabindex="0" role="button" aria-label="PSN ${p}: ${f?NOM[f.acc]+' '+NOM[f.tipo]:'sin vuelo'}"><circle cx="${x}" cy="${y}" r="24" fill="var(--card)" fill-opacity="0"/>${AVION(x,y,r,!!f)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text>${f?`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--${clave(f)})">${f.acc==='des'?'llega':'sale'} ${f.tipo==='int'?'int.':'nal.'}</text>`:''}</g>`}
   const dn=st.danos||{};
   for(const d of D){if(EMERG.has(d.id))continue;const ab=S.abre.has(d.id),x=dn[d.id];
-    h+=`<g data-sdoor="${d.id}" tabindex="0" role="button" aria-label="Puerta ${d.id} ${ab?'abierta':'cerrada'}${x?', dañada':''}"><rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${x?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="${x?2.4:1.6}"/><text x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':'currentColor'}">${d.id}</text>${x?`<circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
-  $('planoSim').innerHTML=h;
+    h+=`<g data-sdoor="${d.id}"${RG(d.x,d.y)} tabindex="0" role="button" aria-label="Puerta ${d.id} ${ab?'abierta':'cerrada'}${x?', dañada':''}"><rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${x?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="${x?2.4:1.6}"/><text class="rotx" x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':'currentColor'}">${d.id}</text>${x?`<circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/>`:''}</g>`}
+  ponSVG('planoSim',h,[0,20,1140,545]);
   const L=S.res.map(({f,c,falta})=>{const dest=f.acc==='des'?(f.tipo==='int'?'migración':'llegadas nacionales'):`el puente ${f.psn}`;
     return c?`<li class="ok"><b>✓ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>Llega a ${dest} por ${c.pasos.filter(id=>PUERTA[id]&&!PUERTA[id].v).join(' → ')||'sin puertas'}</small></li>`
      :`<li class="mal"><b>✗ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>No llega a ${dest}.${falta&&falta.length?` Abre ${falta.join(', ')}.`:' No hay camino con las puertas que sirven.'}</small></li>`});
@@ -1101,13 +1113,18 @@ $('simCerrar').onclick=()=>{SIM.ab=new Set();renderSim()};
 $('simCopiaF').onclick=()=>{SIM.fl={};for(const a of st.acc)if(activa(a)&&!a.bus&&en470(a))SIM.fl[a.psn]=(a.acc==='des'?'d':'e')+a.tipo;renderSim()};
 $('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
 /* ---------- personalizar la vista (ventana aparte) ---------- */
-{const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
+{const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si',ori:'auto'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
   const rt=document.documentElement,w=document.getElementById('perso');
   const aplica=()=>{if(P.tema==='auto')delete rt.dataset.theme;else rt.dataset.theme=P.tema;rt.style.setProperty('--zoomUI',P.letra);rt.dataset.pal=P.pal;rt.dataset.anim=P.anim;rt.dataset.rec=P.rec;
     for(const g of w.querySelectorAll('[data-p]'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===P[g.dataset.p]);try{localStorage.setItem('swingPerso',JSON.stringify(P))}catch(_){}};
-  w.addEventListener('click',e=>{const b=e.target.closest('[data-p] button');if(b){P[b.parentElement.dataset.p]=b.dataset.v;aplica()}if(e.target===w||e.target.id==='persoOk')w.hidden=true;if(e.target.id==='persoRes'){P={...DEF};aplica()}});
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-p] button');if(b){P[b.parentElement.dataset.p]=b.dataset.v;aplica();if(b.parentElement.dataset.p==='ori')pintar()}if(e.target===w||e.target.id==='persoOk')w.hidden=true;if(e.target.id==='persoRes'){P={...DEF};aplica()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)w.hidden=true});
-  window.__perso=()=>{w.hidden=false;w.querySelector('button').focus()};aplica();}
+  window.__perso=()=>{w.hidden=false;w.querySelector('button').focus()};aplica();
+  /* vertical: automático en teléfono parado; el usuario lo puede fijar */
+  const mq=matchMedia('(max-width:760px) and (orientation:portrait)');
+  window.__gira=()=>P.ori==='v'||(P.ori==='auto'&&mq.matches);
+  let ult=window.__gira();const re=()=>{const g=window.__gira();if(g!==ult){ult=g;pintar()}};
+  mq.addEventListener?mq.addEventListener('change',re):mq.addListener(re);window.addEventListener('orientationchange',()=>setTimeout(re,250));}
 /* ---------- tablero por posición: los dos niveles en tarjetas ---------- */
 const CARA=[['Cara 22–27 · hacia migración',['22','24','27']],['Punta · sala C7/B7',['20','19']],['Cara 19–15 · hacia llegadas nacionales',['17','15']]];
 const vuelo=a=>a&&a.v?a.v.split(' · ')[0]:'';
@@ -1328,6 +1345,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)ce
 
 /* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
 function pintar(){
+  GIRA=window.__gira?window.__gira():false;
   const rev=revisar(),R=rutear(st.t);
   plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
@@ -1463,7 +1481,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.clau
 .dn .seg{flex:1;margin:0}.dn .seg button{min-height:38px;font-size:13px;padding:0 4px}
 .dn .seg button.on[data-v=ok]{background:var(--ok);color:#fff}.dn .seg button.on[data-v=c],.dn .seg button.on[data-v=a]{background:var(--bad);color:#fff}
 .chip.dan{outline:2px solid var(--bad);outline-offset:1px;text-decoration:line-through}
-#planoSim{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#planoSim{display:block;width:100%;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 #planoSim [data-sdoor],#planoSim [data-spsn]{cursor:pointer}
 #simRes li.ok b{color:var(--ok)}
 .pf{display:grid;gap:4px;margin-top:10px}.pf>span{font-size:14px;color:var(--mut)}
