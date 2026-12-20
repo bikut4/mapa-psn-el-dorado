@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
+    <div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button></div></div></div><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
   </div>
   <div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>
 </section>
@@ -190,7 +190,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 </style>
 <section class="dos">
   <div>
-    <details id="detVuelos"><summary><h2 style="display:inline" id="vueTit">Vuelos</h2></summary>
+    <details id="detVuelos" open><summary><h2 style="display:inline" id="vueTit">Vuelos</h2></summary>
     <ul class="acc" id="lista"></ul>
     </details>
     <div class="fila"><button class="btn suave" id="hoyBtn" type="button">Volver a la semana</button><button class="btn suave" id="ejemplo" type="button">Cargar ejemplo</button><button class="btn suave" id="vaciar" type="button">Vaciar</button><button class="btn suave" id="auto" type="button">Puertas en automático</button></div>
@@ -361,6 +361,57 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 </main>
 <script>
 {
+/* ---------- secciones desplegables y menú de qué mostrar ---------- */
+const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelectorAll('h2.nivel'),pl=document.querySelectorAll('section.plan');
+  /* [clave, título, elementos, id del título que se copia al resumen, sin caja] */
+  const S=[
+    ['p470','Plano 4.70 · desembarque y sala C7/B7',[niv[0],pl[0]],null,1],
+    ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[1]],null,1],
+    ['semana','Semana y día',[q('.semana')],'semTit'],
+    ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
+    ['tl','Línea de tiempo de salas y puertas',[q('section.tl')]],
+    ['gantt','Línea de tiempo por posición',[q('section.gantt')]],
+    ['sim','Cómo debieron estar las salas y puertas',[q('section.sim')],'simTit'],
+    ['carga','Cargar la operación del día',[q('section.carga')]],
+    ['lectura','Lo que salió de los planos',[q('section.lectura')]],
+    ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]],
+    ['pasos','Qué se hace en cada cambio de sala',[q('section.pasos')]]];
+  let pref={vis:{},open:{p470:true,p870:true}};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}
+  const guarda=()=>{try{localStorage.setItem('swingVista',JSON.stringify(pref))}catch(_){}};
+  const main=q('main'),secs={};
+  for(const [k,t,els,sub,sin] of S){
+    const d=document.createElement('details');d.className='sec'+(sin?' sinCaja':'');d.dataset.k=k;
+    d.innerHTML=`<summary><span><span class="st">${t}</span><br><span class="sub"></span></span></summary><div class="cuerpo"></div>`;
+    const c=d.querySelector('.cuerpo');
+    for(const e of els){if(!e)continue;if(e.matches('h2.nivel'))e.remove();else c.appendChild(e)}
+    /* el primer título de la sección ya está en el resumen */
+    const h=c.firstElementChild&&c.firstElementChild.querySelector(':scope>h2');if(h&&k!=='avisos'&&k!=='lectura')h.classList.add('oculto');
+    if(!sub)d.querySelector('.sub').remove();
+    main.appendChild(d);secs[k]={d,sub};
+    d.open=!!pref.open[k];d.hidden=pref.vis[k]===false;
+    d.addEventListener('toggle',()=>{pref.open[k]=d.open;guarda()});
+  }
+  /* lo de abajo de la página (al final, después de las secciones) */
+  const lista=q('#menuLista');
+  lista.innerHTML=S.map(([k,t])=>`<label><input type="checkbox" data-k="${k}" ${pref.vis[k]===false?'':'checked'}>${t}</label>`).join('');
+  lista.onchange=e=>{const k=e.target.dataset.k;if(!k)return;pref.vis[k]=e.target.checked;secs[k].d.hidden=!e.target.checked;if(e.target.checked){secs[k].d.open=true}guarda()};
+  const fija=()=>{for(const i of lista.querySelectorAll('input'))i.checked=!secs[i.dataset.k].d.hidden};
+  q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;
+    for(const k in secs){const d=secs[k].d;
+      if(m==='planos'){d.hidden=!(k==='p470'||k==='p870');if(!d.hidden)d.open=true}
+      if(m==='todo')d.hidden=false;
+      if(m==='abrir'&&!d.hidden)d.open=true;
+      if(m==='cerrar')d.open=false;
+      pref.vis[k]=!d.hidden;pref.open[k]=d.open}
+    fija();guarda();cerrarMenu()};
+  const btn=q('#menuBtn'),menu=q('#menu');
+  const cerrarMenu=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false')};
+  btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden))};
+  document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.menuW'))cerrarMenu()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){cerrarMenu();btn.focus()}});
+  /* el resumen de algunas secciones repite su título vivo (día elegido, choques…) */
+  return {resumen(){for(const k in secs){const {d,sub}=secs[k];if(!sub)continue;const el=document.getElementById(sub);if(el)d.querySelector('.sub').textContent=el.textContent}}};
+})();
 /* ---------- posiciones: tabla oficial sala–PSN y categorías de las reglas de la app ---------- */
 const PSN={
   '22':{nal:'C8',int:'B6'},'24':{nal:'C9',int:'B5'},'27':{int:'B3'},
@@ -1047,6 +1098,7 @@ function pintar(){
   $('t').value=st.t;
   if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;
   try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
+  VISTA.resumen();
 }
 function gantt(rev){
   if(!st.acc.length){$('gantt').innerHTML='<p class="mut">Sin vuelos.</p>';$('eje').innerHTML='';$('t').min=0;$('t').max=1440;return}
@@ -1125,9 +1177,36 @@ window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.clau
 }
 </script>
 <style>
+/* secciones desplegables y menú */
+details.sec{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+details.sec.sinCaja{background:transparent;border:0}
+details.sec[hidden]{display:none}
+details.sec>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;-webkit-tap-highlight-color:transparent}
+details.sec.sinCaja>summary{padding:8px 4px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .st{font-size:19px;font-weight:700;line-height:1.2}
+details.sec>summary .sub{font-size:14px;color:var(--mut);font-weight:400}
+details.sec>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(-135deg) translate(-3px,0)}
+details.sec>summary:focus-visible{outline:3px solid var(--emb);outline-offset:2px}
+details.sec>.cuerpo{padding:0 12px 14px}
+details.sec.sinCaja>.cuerpo{padding:0}
+details.sec .cuerpo>section{margin-top:0}
+details.sec .cuerpo>.semana,details.sec .cuerpo>.tl,details.sec .cuerpo>.carga,details.sec .cuerpo>.gantt{border:0;background:none;padding:0}
+details.sec .cuerpo h2.oculto{display:none}
+.menuW{position:relative}
+#menuBtn{min-height:44px;white-space:nowrap}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:12px}
+.menu[hidden]{display:none}
+.menu>b{display:block;font-size:15px;margin-bottom:4px}
+.menu label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px;cursor:pointer;border-top:1px solid var(--line)}
+.menu input{width:20px;height:20px;accent-color:var(--emb);flex:none}
+.menuAcc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.menuAcc button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;font-size:14px}
+@media(max-width:700px){.menuW{order:2}.menu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:80vh;overflow:auto}details.sec>summary .st{font-size:17px}}
 /* barra del reloj fija arriba, para mover la hora sin volver al principio */
 .top{display:contents}
-.reloj{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 0;margin-inline:-4px;padding-inline:4px}
+.reloj{position:sticky;top:0;z-index:4;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.25);padding:8px 0;margin-inline:-4px;padding-inline:4px}
 @media(min-width:1500px){main{max-width:1440px}.plan{grid-template-columns:minmax(0,1fr) 340px}}
 @media(max-width:980px){.plan .puertas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}.plan .puertas h3,.plan .puertas>small,.plan .puertas .rutas{grid-column:1/-1}}
 @media(max-width:700px){
