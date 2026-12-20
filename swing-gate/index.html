@@ -302,7 +302,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <ul class="hall">
       <li><b>Nivel 4.70: desembarque y sala C7/B7</b><small>Cada cara del muelle tiene su pasillo de desembarque. El de la cara 19–11 lleva a llegadas nacionales y el de la cara 22–27 a migración. En la punta está la sala C7/B7, que atiende la 19 y la 20.</small></li>
       <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde llega el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala va al puente 20 por su puerta de la punta y al de la 19 por B7; quien llega a la 20 sale por B6. Los vuelos con bus al empezar llegan remotos y los que tienen bus al final salen remotos: no usan estos pasillos.</small></li>
-      <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su salida (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando otro tipo de pasajero a la misma hora: nacionales, internacionales que llegan (todavía sin migración) e internacionales que salen. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con la salida del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
+      <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su salida (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando el otro tipo de pasajero a la misma hora. Hay dos tipos: nacionales e internacionales; los nacionales que llegan y los que salen no se estorban, y los internacionales tampoco. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con la salida del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
       <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 salen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
       <li><b>Por confirmar</b><small>La ubicación de cada puerta sale de leer las fotos de los planos (±10 m). La puerta de la sala hacia el puente 20 no tiene número en el plano: el módulo la abre solo cuando la 20 embarca desde la sala. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
     </ul>
@@ -592,10 +592,11 @@ const solapan=(a,b)=>a.ini<fin(b)&&b.ini<fin(a);
 const activa=a=>st.t>=a.ini&&st.t<fin(a);
 const en470=a=>a.acc==='des'?!a.bus:SALA_PUNTA.includes(a.psn);
 const NOM={emb:'Saliendo',des:'Llegando',int:'internacional',nal:'nacional'};
-/* tres clases de pasajero que no se pueden cruzar: nacional, internacional que llega, internacional que sale */
+/* (antes: tres clases; ahora dos, nacional e internacional) nacional, internacional que llega, internacional que sale */
 const clave=a=>a.tipo+(a.acc==='des'?'D':'E'),colA=a=>`var(--${clave(a)})`;
-const clase=a=>a.tipo==='nal'?'nal':a.acc==='des'?'intL':'intS';
-const NOMC={nal:'nacionales',intL:'internacionales que llegan',intS:'internacionales que salen'};
+/* dos tipos de pasajero que no se mezclan: nacionales e internacionales (lleguen o salgan) */
+const clase=a=>a.tipo;
+const NOMC={nal:'nacionales',int:'internacionales'};
 const lapso=(a,b)=>Math.max(st.lap.min,a.tipo==='nal'&&b.tipo==='nal'?st.lap.nal:st.lap.int);
 
 /* ---------- lectura del tablero pegado ---------- */
@@ -773,8 +774,8 @@ function esclusas(t,ya){
   const esc=new Set(ab);for(const id of ya)if(!ce.has(id))esc.add(id);
   return {esc,escPor,escMal};
 }
-/* salidas fijas: migración es de internacionales que llegan; llegadas nacionales, de nacionales */
-const FIJO={R3:'intL',L3:'nal'};
+/* salidas fijas: migración es de internacionales; llegadas nacionales, de nacionales */
+const FIJO={R3:'int',L3:'nal'};
 /* el día se recorre cada 5 minutos llevando el estado de las puertas de un paso al siguiente */
 let _cad=null,_cadK='';
 function cadena(){
