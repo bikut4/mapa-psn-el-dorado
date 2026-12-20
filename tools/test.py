@@ -5,7 +5,7 @@ de JavaScript y que lo esencial responda."""
 import os,sys
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
-F='file://'+R+'index.html'
+F='file://'+R+'mapa/index.html'
 VPS=[('telefono',{'width':390,'height':800},True),
      ('horizontal',{'width':880,'height':420},True),
      ('computador',{'width':1440,'height':900},False)]
