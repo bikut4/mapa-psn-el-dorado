@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swing gate: flujo de pasajeros</title>
+<meta name="claude:search" content="Plano interactivo del nivel de desembarque de la punta de un muelle de aeropuerto, con sus pasillos, una sala swing y puertas de control. Se toca una posición, se elige si el vuelo llega o sale, nacional o internacional, y la hora de ingreso; el plano traza el recorrido de los pasajeros, dice qué puertas abrir y cerrar a cada hora y avisa cuando dos tipos de pasajero se mezclarían. Incluye línea de tiempo, lapsos sugeridos entre vuelos y fuentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#0b0c0d,#eceef0);--mut:light-dark(#5b6068,#9aa0a8);--line:light-dark(#c9ccd1,#33363b);--emb:#ff4f00;--des:#8b5cf6;--int:light-dark(#1d4ed8,#7aa2ff);--nal:light-dark(#0f766e,#4fd1c5);--bad:light-dark(#c81e1e,#ff6b6b);--edif:light-dark(#f3f4f6,#24272b);--ok:light-dark(#15803d,#4ade80);--nalD:light-dark(#0e7490,#22d3ee);--nalE:light-dark(#b45309,#fbbf24);--intD:light-dark(#6d28d9,#a78bfa);--intE:light-dark(#be185d,#f472b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:700;margin:6px 0 8px}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+p{max-width:70ch}.mut{color:var(--mut)}
+button,input{font:inherit;font-size:16px;color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top p{margin:0 0 6px}
+.reloj{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0 8px}
+.reloj b{font-size:26px;font-variant-numeric:tabular-nums}
+.reloj input[type=range]{flex:1;min-width:200px;accent-color:var(--emb);height:44px}
+.reloj .vel{width:auto;margin:0}
+.reloj .vel button{flex:none;padding:0 12px}
+.reloj .vel button.on{background:var(--ink);color:var(--bg)}
+#play{min-width:132px}
+.nivel{font-size:18px;margin:22px 0 8px}
+.ley{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}
+.ley i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-inline-end:6px}
+.ley s{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:middle;margin-inline-end:6px;text-decoration:none}
+</style>
+<section class="top">
+  <h1 id="titulo">Nivel 4.70: por dónde sale cada vuelo y qué puertas abrir</h1>
+  <p class="mut">Toca una posición, elige si el vuelo llega o sale, nacional o internacional, y la hora de ingreso. El plano traza el recorrido por los pasillos, abre las puertas que hacen falta, cierra las demás y avisa si dos tipos de pasajero se cruzarían.</p>
+  <div class="reloj">
+    <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
+    <span>Ver a las <b id="hora">10:00</b></span>
+    <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
+    <div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
+  </div>
+  <div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span></div>
+</section>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px;align-items:start}
+@media(max-width:980px){.plan{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px 6px;position:relative}
+.lienzo{overflow-x:auto}
+#plano,#plano870{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.lienzo{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.lienzo[data-z=fit] svg{min-width:0!important}.lienzo[data-z=big] svg{min-width:1300px!important}
+.zoom{display:none;gap:4px;margin:0 0 6px;background:var(--bg);border-radius:10px;padding:3px;width:max-content}
+.zoom button{min-height:38px;border:0;border-radius:8px;background:transparent;padding:0 12px;cursor:pointer;font-size:14px}
+.zoom button.on{background:var(--ink);color:var(--bg)}
+@media(max-width:1100px){.zoom{display:flex}}
+#plano [data-psn],#plano [data-door]{cursor:pointer}
+#plano [data-psn]:focus-visible,#plano [data-door]:focus-visible{outline:none}
+#plano [data-psn]:focus-visible circle,#plano [data-door]:focus-visible rect{stroke:var(--emb);stroke-width:3}
+figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
+.puertas{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.puertas h3{margin:0 0 4px;font-size:17px}
+.puertas .grupo{margin:10px 0 0}
+.puertas .grupo b{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;min-width:46px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;padding:0 8px}
+.chip.ab{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.man{outline:2px dashed var(--emb);outline-offset:1px}
+.rutas{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.rutas li{border-top:1px solid var(--line);padding:7px 0}
+.rutas li.mal{color:var(--bad)}
+.rutas small{display:block;color:var(--mut)}
+</style>
+<style>
+.semana{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.dias{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dia{min-height:58px;min-width:96px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;padding:6px 10px;display:grid;gap:1px}
+.dia b{font-size:15px}.dia small{font-size:12px;color:var(--mut)}
+.dia.on{border-color:var(--emb);box-shadow:inset 0 0 0 1.5px var(--emb)}
+.dia .mal{color:var(--bad);font-weight:700}
+.fuentesSem{font-size:13px;color:var(--mut);margin:10px 0 0;max-width:90ch}
+</style>
+<section class="semana">
+  <h2 id="semTit" style="margin:0">Semana del 14 al 20 de diciembre</h2>
+  <div class="dias" id="dias"></div>
+  <p class="fuentesSem" id="semNota"></p>
+</section>
+
+<h2 class="nivel">Nivel 4.70 · desembarque y sala C7/B7</h2>
+<section class="plan">
+  <figure>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
+    <figcaption>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 abre a la punta: de ahí va al puente 20, o por B7 al de la 19. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</figcaption>
+    <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
+      <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
+      <h3 id="popTit">PSN</h3>
+      <small id="popSub"></small>
+      <small id="popCat" style="display:block"></small>
+      <label>El vuelo</label>
+      <div class="seg" id="popAcc"><button type="button" data-v="des">Llegando</button><button type="button" data-v="emb">Saliendo</button></div>
+      <label>Tipo de vuelo</label>
+      <div class="seg" id="popTipo"><button type="button" data-v="nal">Nacional</button><button type="button" data-v="int">Internacional</button></div>
+      <div class="par">
+        <label>Hora de ingreso<input id="popIni" type="time" value="10:00" step="300"></label>
+        <label>Minutos<input id="popDur" type="number" min="5" max="240" step="5" value="40"></label>
+      </div>
+      <small id="popNivel" style="display:block;margin-top:8px"></small>
+      <p class="sug" id="popSug"></p>
+      <button class="btn" id="popAdd" type="button">Agregar</button>
+      <ul id="popLista"></ul>
+    </div>
+  </figure>
+  <aside class="puertas">
+    <h3 id="ptTit">Puertas a las 10:00</h3>
+    <small class="mut">Automático: se abren solo las del recorrido de cada vuelo y se cierran las demás.</small>
+    <div class="grupo"><b>Abrir</b><div class="chips" id="ptAb"></div></div>
+    <div class="grupo"><b>Cerrar</b><div class="chips" id="ptCe"></div></div>
+    <ul class="rutas" id="rutas"></ul>
+  </aside>
+</section>
+
+<h2 class="nivel">Nivel 8.70 · salas de embarque</h2>
+<section class="plan">
+  <figure>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
+    <figcaption>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</figcaption>
+  </figure>
+  <aside class="puertas">
+    <h3 id="s8Tit">Salas habilitadas</h3>
+    <ul class="rutas" id="s8Lista"></ul>
+  </aside>
+</section>
+
+<style>
+.pop{position:absolute;z-index:5;width:300px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:14px}
+.pop[hidden]{display:none}
+.pop h3{margin:0 34px 2px 0;font-size:18px}
+.pop .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:transparent;font-size:18px;cursor:pointer;border-radius:10px}
+.pop small{color:var(--mut);font-size:13px}
+.pop label{display:block;font-size:13px;color:var(--mut);margin-top:10px}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:11px;padding:3px;margin-top:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:8px;background:transparent;cursor:pointer}
+.seg button[data-v=int].on{background:var(--int);color:#fff}.seg button[data-v=nal].on{background:var(--nal);color:#fff}
+.seg button[data-v=emb].on{background:var(--emb);color:#fff}.seg button[data-v=des].on{background:var(--des);color:#fff}
+.seg button:disabled{opacity:.35;cursor:not-allowed}
+.par{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.par input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;margin-top:4px}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 16px;cursor:pointer}
+.btn.suave{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.pop .btn{width:100%;margin-top:12px}
+.pop ul{list-style:none;margin:10px 0 0;padding:0;font-size:14px}
+.pop ul li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.pop ul button{min-width:40px;min-height:40px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer}
+.sug{margin:10px 0 0;font-size:14px;background:var(--bg);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sug:empty{display:none}
+.sug button{min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 10px;cursor:pointer}
+@media(max-width:700px){.pop{position:fixed;left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:80vh;overflow:auto}}
+</style>
+
+<style>
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media(max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}}
+.acc{list-style:none;margin:0;padding:0}
+.acc li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.acc li .c{align-self:stretch;border-radius:4px}
+.acc li.off{opacity:.5}.acc li.mal b{color:var(--bad)}
+.acc small{display:block;color:var(--mut);font-size:14px}
+.acc button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer}
+.fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.av{list-style:none;margin:0;padding:0}
+.av li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.av li::before{content:"";width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--mut)}
+.av li.err::before{background:var(--bad)}.av li.avi::before{background:#f59e0b}.av li.ok::before{background:var(--nal)}
+.av small{display:block;color:var(--mut);font-size:14px}
+.lap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lap label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.lap input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;width:100%}
+.nota{font-size:13px;color:var(--mut);margin-top:10px}
+</style>
+<section class="dos">
+  <div>
+    <details id="detVuelos"><summary><h2 style="display:inline" id="vueTit">Vuelos</h2></summary>
+    <ul class="acc" id="lista"></ul>
+    </details>
+    <div class="fila"><button class="btn suave" id="hoyBtn" type="button">Volver a la semana</button><button class="btn suave" id="ejemplo" type="button">Cargar ejemplo</button><button class="btn suave" id="vaciar" type="button">Vaciar</button><button class="btn suave" id="auto" type="button">Puertas en automático</button></div>
+    <p class="nota" id="notaEj"></p>
+  </div>
+  <div>
+    <h2 id="avTit">Choques y avisos</h2>
+    <div class="lap">
+      <label>Mínimo entre vuelos<input id="lapMin" type="number" min="0" max="120" step="5" value="20"></label>
+      <label>Sugerido entre nacionales<input id="lapNal" type="number" min="0" max="180" step="5" value="30"></label>
+      <label>Sugerido si hay internacional<input id="lapInt" type="number" min="0" max="180" step="5" value="45"></label>
+    </div>
+    <p class="nota">Minutos libres entre un vuelo y el siguiente en la misma posición o sala. «Si hay internacional» incluye el cambio de la sala C7/B7 o de una swing gate, con su esterilización.</p>
+    <ul class="av" id="avisos"></ul>
+  </div>
+</section>
+
+<style>
+.carga{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.carga textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:14px/1.45 ui-monospace,Menlo,monospace;padding:10px;resize:vertical}
+.carga .fila2{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:10px}
+.carga .fila2 label{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+.carga .fila2 input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:110px}
+.carga .seg{width:auto;min-width:240px}
+.res{font-size:14px;margin-top:10px}
+.res b{font-weight:700}
+.sim{margin-top:30px}
+.sim .scroll{overflow-x:auto}
+.sim table td:nth-child(4),.sim table td:nth-child(5){font-size:13px}
+.sim tr.prob td{color:var(--bad)}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.tag.nal{background:color-mix(in srgb,var(--nal) 22%,transparent)}.tag.int{background:color-mix(in srgb,var(--int) 22%,transparent)}.tag.lib{background:var(--bg);color:var(--mut)}
+</style>
+<style>
+.tl{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tl .gr{grid-template-columns:110px minmax(0,1fr)}
+.tl .gr b{font-weight:600}
+.tl .gr.off{opacity:.45}
+.tl .pista{cursor:pointer;height:22px}
+.tl .seccion{font-size:13px;color:var(--mut);margin:12px 0 4px}
+.tl .bar{line-height:16px;font-size:11px}
+.tl .eje{margin-left:120px}
+.bar.ab{background:var(--ok)}.bar.ab0,.tlLey i.ab0{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mut) 45%,transparent) 0 4px,transparent 4px 8px);border:1px solid color-mix(in srgb,var(--mut) 60%,transparent)}.tlLey{margin:0 0 10px}
+.bar.snal{background:var(--nalE)}.bar.sint{background:var(--intE)}
+</style>
+<section class="tl">
+  <h2>Línea de tiempo de salas y puertas</h2>
+  <p class="mut" style="margin:0 0 6px">Cuándo debe estar habilitada cada sala y abierta cada puerta en el día simulado. Cada tramo tiene el color de la operación que lo usa: las salas, por su embarque; las puertas, por los pasajeros que pasan por ellas. Toca la línea para ir a esa hora; el botón Reproducir la recorre con los dos planos.</p>
+  <div id="tlSalas"></div>
+  <div id="tlPuertas"></div>
+  <div class="eje" id="tlEje"></div>
+</section>
+
+<section class="carga">
+  <h2>Cargar la operación del día</h2>
+  <p class="mut" style="margin:0 0 10px">Abre eldorado.aero, ve a Salidas o Llegadas, selecciona la tabla de vuelos, cópiala y pégala aquí. También sirve una tabla con hora, vuelo y puerta por línea. Solo se cargan los vuelos de las salas de este muelle: C1 a C9 y B3 a B8.</p>
+  <textarea id="txt" placeholder="16:10&#10;LATAM&#10;B6&#10;LA 4906&#10;Terminal 1&#10;Abordando&#10;Lima" aria-label="Tablero de vuelos pegado"></textarea>
+  <div class="fila2">
+    <div><span class="mut" style="font-size:13px">Lo que pegaste es</span><div class="seg" id="segTab"><button type="button" data-v="emb" class="on">Salidas</button><button type="button" data-v="des">Llegadas</button></div></div>
+    <label>Embarque: la sala se usa desde (min antes)<input id="antes" type="number" min="10" max="180" step="5" value="40"></label>
+    <label>Desembarque: minutos en el pasillo<input id="desMin" type="number" min="5" max="90" step="5" value="20"></label>
+    <button class="btn" id="cargar" type="button">Cargar vuelos</button>
+    <button class="btn suave" id="sumar" type="button">Sumar a los que hay</button>
+  </div>
+  <p class="res" id="res"></p>
+</section>
+
+<section class="sim">
+  <h2 id="simTit">Cómo debieron estar las salas y puertas</h2>
+  <p class="mut" style="margin:0 0 10px">Cada fila es un tramo del día con la misma configuración. Sale de repetir, cada 5 minutos, la búsqueda de recorridos y puertas del plano.</p>
+  <div class="scroll"><table><thead><tr><th>Desde</th><th>Hasta</th><th>Sala C7/B7</th><th>Puertas abiertas</th><th>Cambio</th></tr></thead><tbody id="simTab"></tbody></table></div>
+</section>
+
+<style>
+.gantt{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.gr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;min-height:34px}
+.gr b{font-size:14px}
+.pista{position:relative;height:26px;background:var(--bg);border-radius:6px}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:4px;color:#fff;font-size:12px;line-height:20px;padding:0 6px;overflow:hidden;white-space:nowrap}
+.bar.int{box-shadow:inset 0 -4px 0 var(--int)}.bar.nal{box-shadow:inset 0 -4px 0 var(--nal)}
+.bar.mal{outline:2px solid var(--bad);outline-offset:1px}
+.est{position:absolute;top:3px;bottom:3px;border-radius:4px;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--line) 4px 8px)}
+.est.corto{background:repeating-linear-gradient(45deg,transparent 0 4px,color-mix(in srgb,var(--bad) 55%,transparent) 4px 8px)}
+.ahora{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.eje{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-left:106px}
+</style>
+<section class="gantt">
+  <h2>Línea de tiempo por posición</h2>
+  <div id="gantt"></div>
+  <div class="eje" id="eje"></div>
+  <p class="nota">La franja rayada después de cada vuelo es el lapso sugerido antes del siguiente; en rojo si el siguiente entra antes. La 19 y la 20 se ven juntas en la fila de la sala C7/B7.</p>
+</section>
+
+<style>
+.lectura{margin-top:30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:860px){.lectura{grid-template-columns:minmax(0,1fr)}}
+.hall{list-style:none;margin:0;padding:0}
+.hall li{padding:9px 0;border-top:1px solid var(--line)}
+.hall b{display:block}
+.hall small{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:500}
+</style>
+<section class="lectura">
+  <div>
+    <h2>Lo que salió de tus planos</h2>
+    <ul class="hall">
+      <li><b>Nivel 4.70: desembarque y sala C7/B7</b><small>Cada cara del muelle tiene su pasillo de desembarque. El de la cara 19–11 lleva a llegadas nacionales y el de la cara 22–27 a migración. En la punta está la sala C7/B7, que atiende la 19 y la 20.</small></li>
+      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde llega el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala abre a la punta: al puente 20 directo y al de la 19 por B7. Los vuelos con bus al empezar llegan remotos y los que tienen bus al final salen remotos: no usan estos pasillos.</small></li>
+      <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su salida (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando otro tipo de pasajero a la misma hora: nacionales, internacionales que llegan (todavía sin migración) e internacionales que salen. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con la salida del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
+      <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 salen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
+      <li><b>Por confirmar</b><small>La ubicación de cada puerta sale de leer las fotos de los planos (±10 m). Que la sala C7/B7 llegue al puente 20 sin pasar por una puerta de control es una lectura del plano. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
+    </ul>
+  </div>
+  <div>
+    <h2>Embarques por el nivel 8.70</h2>
+    <table class="stack"><thead><tr><th>Posición</th><th>Sala</th><th>Horario</th></tr></thead><tbody id="tab870"></tbody></table>
+    <p class="nota">Las salas de 8.70 son de la tabla oficial sala–PSN. Los lapsos y choques de estos vuelos sí se revisan; su recorrido dentro de 8.70, no.</p>
+  </div>
+</section>
+
+<style>
+.fuentes{margin-top:30px}
+.fuentes ul{margin:0;padding-left:20px;max-width:80ch}
+.fuentes li{margin:6px 0}
+.fuentes a{color:inherit}
+.tabla3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media(max-width:600px){.tabla3{grid-template-columns:minmax(0,1fr)}}
+.tabla3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tabla3 b{display:block;font-size:30px;line-height:1.1}
+.tabla3 small{color:var(--mut);font-size:14px}
+</style>
+<section class="fuentes">
+  <h2>Lapsos sugeridos y de dónde salen</h2>
+  <div class="tabla3">
+    <div><b>20 min</b><small>Mínimo entre que un avión deja la posición y llega el siguiente. Es el colchón que usa el control de puertas de Los Ángeles (LAX).</small></div>
+    <div><b>30 min</b><small>Entre dos vuelos nacionales seguidos en la misma posición. Es el valor usado en la planeación de puertas de Oakland y el promedio del aeropuerto de Taipéi.</small></div>
+    <div><b>45 min</b><small>Si alguno de los dos es internacional, incluido el cambio de sala. Es el valor de Oakland entre un vuelo internacional y uno nacional, o entre dos internacionales.</small></div>
+  </div>
+  <p class="nota" style="margin-top:0">Son referencias de otros aeropuertos, no normas de El Dorado: cámbialos arriba con los tiempos de OPAIN. Las posiciones y categorías coinciden con la declaración de capacidad de la Aerocivil (muelle norte 11 a 15, muelle internacional desde la 17, la 24 categoría C), y los nombres de las salas con la señalización de El Dorado.</p>
+  <ul class="nota">
+    <li><a href="https://www.aerocivil.gov.co/servicios-a-la-navegacion/Coordinacion_de_Slot_y_ATFCM/Coordinacion_de_Slot/Publicaciones/DECLARACI%C3%93N%20DE%20CAPACIDAD%20W24%20020524%20Def.pdf">Aerocivil · Declaración de capacidad El Dorado W24</a></li>
+    <li><a href="https://aviacionline.com/el-aeropuerto-el-dorado-renueva-su-senalizacion">Aviacionline · El Dorado renueva su señalización</a></li>
+    <li><a href="https://www.iflyoak.com/wp-content/uploads/2024/10/Appendix-D_No-Action.pdf">Aeropuerto de Oakland · Apéndice D, supuestos de asignación de puertas</a></li>
+    <li><a href="https://www.lawa.org/media/28494?la=en&amp;hash=7093F747B2F63E0F632135E95B13D53BACAFC92C">LAWA · Operaciones de puertas de LAX</a></li>
+    <li><a href="https://public.websites.umich.edu/~murty/Taipeiairport8.pdf">Asignación de puertas en el aeropuerto internacional de Taipéi (estudio)</a></li>
+  </ul>
+</section>
+
+<style>
+.pasos{margin-top:30px}
+.pasos ol{margin:0;padding-left:22px;max-width:70ch}
+.pasos li{margin:6px 0}
+</style>
+<section class="pasos">
+  <h2>Qué se hace en cada cambio de sala</h2>
+  <ol>
+    <li>Termina la operación actual: sale o entra el último pasajero por la sala en uso.</li>
+    <li>Se cierran las puertas del recorrido anterior.</li>
+    <li>Se esteriliza el puente, la sala y los tramos de pasillo que cambian de tipo: sin personas ni objetos del vuelo anterior.</li>
+    <li>Se abren las puertas del recorrido nuevo; el plano dice cuáles.</li>
+    <li>Empieza la nueva operación.</li>
+  </ol>
+  <p class="nota">Pasos genéricos. Valídalos contra el procedimiento vigente de OPAIN antes de usarlos en la operación.</p>
+</section>
+
+</main>
+<script>
+{
+/* ---------- posiciones: tabla oficial sala–PSN y categorías de las reglas de la app ---------- */
+const PSN={
+  '22':{nal:'C8',int:'B6'},'24':{nal:'C9',int:'B5'},'27':{int:'B3'},
+  '20':{nal:'C7B',int:'B7B'},'19':{nal:'C7A',int:'B7A'},
+  '17':{nal:'C6',int:'B8'},'15':{nal:'C5'},'13':{nal:'C3'},'12':{nal:'C2'},'11':{nal:'C1'}
+};
+const CAT={'11':'B–C','12':'B–C','13':'B–C','15':'B–D','17':'B–E','19':'B–E','20':'B–D','22':'B–E','24':'B–C','27':'B–E'};
+const SALA_PUNTA=['19','20'];             /* la sala C7/B7 de la punta, en 4.70 */
+const ORDEN=['22','24','27','20','19','17','15','13','12','11'];
+
+/* ---------- estructura del nivel 4.70 leída del plano ---------- */
+/* Geometría leída de la foto del plano del 4.70, girada para que la punta quede a la izquierda.
+   Arriba la cara 22–27 (pasillo a migración), abajo la cara 19–11 (pasillo a llegadas nacionales).
+   B4 y B2 están en los pasos transversales entre las dos caras: abiertas, unen un pasillo con el otro. */
+const N={
+  T:{x:172,y:296,t:'Punta · puente 20'},
+  R0:{x:300,y:211,t:'Pasillo a migración · punta'},R1:{x:488,y:211},R2:{x:928,y:211},R3:{x:1040,y:211},
+  L0:{x:250,y:382,t:'Pasillo nacional · punta'},L1:{x:488,y:382},L2:{x:928,y:382},L3:{x:1040,y:382},
+  H:{x:300,y:300,t:'Sala C7/B7'}
+};
+/* puertas de control: une a con b */
+const D=[
+  {id:'B6',a:'T',b:'R0',x:172,y:236},{id:'B7',a:'T',b:'L0',x:172,y:356},
+  {id:'B5',a:'R0',b:'R1',x:421,y:211},{id:'B3',a:'R1',b:'R2',x:527,y:211},{id:'B1',a:'R2',b:'R3',x:1019,y:211},
+  {id:'B8',a:'L0',b:'L1',x:326,y:382},{id:'B9',a:'L1',b:'L2',x:527,y:382},{id:'B10',a:'L2',b:'L3',x:961,y:382},
+  {id:'A21',a:'H',b:'R0',x:398,y:243},{id:'A18',a:'H',b:'L1',x:398,y:364},
+  {id:'B4',a:'R1',b:'L1',x:488,y:290},{id:'B2',a:'R2',b:'L2',x:928,y:290}
+];
+/* la sala C7/B7 abre a la punta (T) sin puerta de control: de ahí al puente 20, o por B7 al de la 19 */
+const ENLACE=[['H','T']];
+/* A18 y A21 son de emergencia */
+const EMERG=new Set(['A18','A21']),FUERA=new Set(['A18','A21']);
+const PUERTA=Object.fromEntries(D.map(d=>[d.id,d]));
+/* dónde se une cada puente al pasillo */
+const ENTRA={'22':'R0','24':'R1','27':'R2','20':'T','19':'L0','17':'L1','15':'L2','13':'L3','12':'L3','11':'L3'};
+/* puentes del 4.70: del pasillo al avión */
+const BR={'22':[[249,186],[238,130],[62,62]],'24':[[452,186],[452,96]],'27':[[969,186],[969,96]],'20':[[150,296],[62,296]],
+  '19':[[249,398],[249,470],[150,470]],'17':[[381,398],[381,484]],'15':[[750,398],[750,484]],'13':[[990,398],[990,484]],'12':[[1022,398],[1022,484]],'11':[[1054,398],[1054,484]]};
+const PTO=Object.fromEntries(Object.entries(BR).map(([k,v])=>[k,v[0]]));
+const AV={'22':[42,44,135],'24':[452,72,180],'27':[969,72,180],'20':[40,296,90],'19':[128,470,90],'17':[381,508,0],'15':[750,508,0],'13':[990,508,0],'12':[1022,508,0],'11':[1054,508,0]};
+const LB={'22':[76,40],'24':[480,70],'27':[997,70],'20':[40,334],'19':[128,502],'17':[381,542],'15':[750,542],'13':[990,542],'12':[1022,542],'11':[1054,542]};
+const SALIDA={nal:'L3',int:'R3'},EXIT={R3:[1062,211],L3:[1062,382]};
+
+const EJEMPLO=[
+  {psn:'24',acc:'des',tipo:'int',ini:590,dur:40},
+  {psn:'17',acc:'des',tipo:'nal',ini:600,dur:30},
+  {psn:'22',acc:'des',tipo:'int',ini:605,dur:35},
+  {psn:'20',acc:'emb',tipo:'nal',ini:600,dur:45},
+  {psn:'15',acc:'des',tipo:'nal',ini:610,dur:30},
+  {psn:'19',acc:'emb',tipo:'int',ini:620,dur:40},
+  {psn:'27',acc:'emb',tipo:'int',ini:600,dur:40}
+];
+/* salidas del domingo 20 de diciembre con puerta de este muelle, publicadas en aeropuertos.net
+   (leídas a la 01:14; la página solo mostraba hasta las 05:05). La sala se usa desde 40 min antes. */
+const HOY=[
+  {psn:'27',acc:'emb',tipo:'int',ini:250-40,dur:40,v:'LA 4404 · Caracas · 04:10'},
+  {psn:'20',acc:'emb',tipo:'nal',ini:300-40,dur:40,v:'LA 4142 · Barranquilla · 05:00'},
+  {psn:'13',acc:'emb',tipo:'nal',ini:300-40,dur:40,v:'LA 4170 · Santa Marta · 05:00'},
+  {psn:'22',acc:'emb',tipo:'nal',ini:300-40,dur:40,v:'LA 4051 · Leticia · 05:00'},
+  {psn:'24',acc:'emb',tipo:'nal',ini:300-40,dur:40,v:'LA 4212 · Bucaramanga · 05:00'},
+  {psn:'17',acc:'emb',tipo:'nal',ini:305-40,dur:40,v:'LA 4000 · Medellín · 05:05'}
+];
+/* semana del 14 al 20 de diciembre en las salas de este muelle, por día:
+   [hora de salida, vuelo, destino, puerta, hora de llegada del avión (-1 si durmió en la posición), fuente]
+   fuente: real = tablero público ese día · real14/real20 = visto ese día y se asume que repite ·
+   visto = visto en tablero público sin fecha, se asume diario · banco = banco de pruebas de la app */
+const SEMANA=[{"f":"2026-12-14","n":"lun 14","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real"],[1095,"LA 4138","Cartagena","C6",-1,"real"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-15","n":"mar 15","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-16","n":"mié 16","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-17","n":"jue 17","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-18","n":"vie 18","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-19","n":"sáb 19","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real20"],[300,"LA 4212","Bucaramanga","C9",-1,"real20"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real20"],[300,"LA 4170","Santa Marta","C3",-1,"real20"],[300,"LA 4051","Leticia","C8",-1,"real20"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real20"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]},{"f":"2026-12-20","n":"dom 20","s":[[24,"JA 9008","Pereira","C3",-1,"banco"],[45,"JA 9011","Valledupar","C7A",-1,"banco"],[189,"LA 9004","Barranquilla","C2",-1,"banco"],[232,"LA 9008","Riohacha","C7A",-1,"banco"],[250,"LA 4404","Caracas","B3",-1,"real"],[300,"LA 4212","Bucaramanga","C9",-1,"real"],[300,"4C 4142","Barranquilla","C5",-1,"banco"],[300,"LA 4142","Barranquilla","C7B",-1,"real"],[300,"LA 4170","Santa Marta","C3",-1,"real"],[300,"LA 4051","Leticia","C8",-1,"real"],[301,"LA 9010","Cali","C2",-1,"banco"],[305,"LA 4069","Armenia","C7A",-1,"visto"],[305,"LA 4000","Medellín","C6",-1,"real"],[306,"4C 9004","Barranquilla","C7A",-1,"banco"],[316,"LA 9014","Valledupar","C1",-1,"banco"],[332,"LA 9015","Medellín","C7B",267,"banco"],[341,"JA 9020","Villavicencio","C6",261,"banco"],[343,"LA 9019","Villavicencio","C9",-1,"banco"],[359,"JA 9022","San Andrés","C5",294,"banco"],[363,"LA 9022","Santa Marta","C2",318,"banco"],[371,"LA 9029","Medellín","C7A",321,"banco"],[388,"JA 9026","Riohacha","C2",323,"banco"],[395,"LA 9033","Bucaramanga","C5",340,"banco"],[409,"LA 9040","Medellín","C6",329,"banco"],[420,"JA 9031","Pereira","C8",120,"banco"],[422,"JA 9029","Pereira","C7B",242,"banco"],[441,"LA 9045","Valledupar","C5",391,"banco"],[443,"LA 9048","Riohacha","C8",143,"banco"],[468,"LA 9051","San Andrés","C8",423,"banco"],[474,"JA 9042","Cúcuta","C7A",424,"banco"],[475,"LA 9054","Yopal","C6",295,"banco"],[484,"JA 9046","Valledupar","C9",429,"banco"],[488,"LA 9065","Valledupar","C9",443,"banco"],[489,"JA 9050","Santa Marta","C3",424,"banco"],[505,"JA 9051","Santa Marta","C7B",455,"banco"],[511,"JA 9056","Yopal","C5",431,"banco"],[518,"LA 9066","Barranquilla","C7B",473,"banco"],[522,"LA 9071","Armenia","C7A",162,"banco"],[530,"LA 9073","Riohacha","C7A",485,"banco"],[530,"LA 9076","Riohacha","C3",450,"banco"],[537,"JA 9059","Cartagena","C5",482,"banco"],[540,"LA 9079","Barranquilla","C6",180,"banco"],[550,"JA 9060","Santa Marta","C8",370,"banco"],[567,"LA 9081","Valledupar","C7B",267,"banco"],[571,"JA 9063","Armenia","C1",521,"banco"],[574,"JA 9068","Leticia","C9",494,"banco"],[577,"LA 9087","Neiva","C8",527,"banco"],[579,"LA 9091","Pereira","C5",534,"banco"],[586,"LA 9095","Villavicencio","C3",536,"banco"],[594,"4C 9006","Cúcuta","C8",544,"banco"],[599,"JA 9070","Medellín","C8",534,"banco"],[602,"JA 9072","Armenia","C7B",557,"banco"],[606,"LA 9098","Barranquilla","C2",426,"banco"],[617,"JA 9075","Yopal","C2",562,"banco"],[621,"LA 9104","Bucaramanga","C9",566,"banco"],[624,"JA 9078","San Andrés","C7A",574,"banco"],[625,"JA 9081","Villavicencio","C9",570,"banco"],[636,"LA 9106","Cali","C8",581,"banco"],[641,"4C 9011","Medellín","C3",576,"banco"],[643,"JA 9084","Riohacha","C9",403,"banco"],[669,"LA 9109","Leticia","C1",614,"banco"],[680,"LA 9111","Neiva","C7A",260,"banco"],[695,"JA 9089","Cúcuta","C6",515,"banco"],[709,"LA 9116","Riohacha","C7A",659,"banco"],[712,"LA 9122","San Andrés","C7B",632,"banco"],[713,"LA 9117","Leticia","C8",648,"banco"],[719,"AV 142","Caracas","B5",-1,"visto"],[723,"JA 9091","Santa Marta","C9",423,"banco"],[747,"JA 9094","Santa Marta","C3",692,"banco"],[761,"LA 9126","Pereira","C5",461,"banco"],[770,"LA 9132","Villavicencio","C8",720,"banco"],[772,"LA 9139","Yopal","C7B",717,"banco"],[784,"LA 9143","Armenia","C6",734,"banco"],[786,"4C 9012","Santa Marta","C9",721,"banco"],[804,"4C 9016","Leticia","C6",759,"banco"],[828,"JA 9098","San Andrés","C2",778,"banco"],[835,"AV 34","Guatemala","B3",-1,"visto"],[840,"LA 9150","Leticia","C9",760,"banco"],[844,"JA 9099","Armenia","C9",764,"banco"],[854,"JA 9102","Valledupar","C9",614,"banco"],[866,"JA 9107","San Andrés","C7A",801,"banco"],[868,"LA 9153","Medellín","C7A",803,"banco"],[876,"JA 9108","Medellín","C5",696,"banco"],[877,"4C 9019","Cali","C9",577,"banco"],[900,"LA 9158","Bucaramanga","C8",850,"banco"],[901,"4C 9022","Pereira","C8",601,"banco"],[912,"LA 9159","Pereira","C7B",847,"banco"],[936,"LA 9162","San Andrés","C9",881,"banco"],[939,"4C 9026","Medellín","C5",884,"banco"],[949,"LA 9165","Villavicencio","C1",899,"banco"],[966,"JA 9114","Villavicencio","C2",921,"banco"],[970,"LA 4906","Lima","B6",-1,"visto"],[974,"LA 9173","Cartagena","C2",924,"banco"],[980,"LA 9174","Riohacha","C1",900,"banco"],[984,"4C 9029","Montería","C2",904,"banco"],[990,"LA 9179","Montería","C5",630,"banco"],[994,"JA 9124","Cali","C7A",929,"banco"],[1014,"JA 9131","Montería","C5",934,"banco"],[1018,"LA 9182","Villavicencio","C8",968,"banco"],[1023,"JA 9134","Armenia","C7B",968,"banco"],[1040,"LA 9192","Neiva","C7B",985,"banco"],[1046,"LA 9197","Cali","C2",806,"banco"],[1058,"LA 9205","Barranquilla","C8",978,"banco"],[1064,"LA 9208","Pereira","C5",644,"banco"],[1071,"LA 9212","Cartagena","C9",1006,"banco"],[1079,"JA 9140","Villavicencio","C7A",1024,"banco"],[1092,"JA 9142","Medellín","C7B",1027,"banco"],[1095,"LA 4180","Santa Marta","C1",-1,"real14"],[1095,"LA 4138","Cartagena","C6",-1,"real14"],[1097,"LA 9215","San Andrés","C7B",737,"banco"],[1098,"JA 9144","San Andrés","C8",1018,"banco"],[1104,"JA 9148","San Andrés","C6",1059,"banco"],[1110,"LA 4146","Barranquilla","C7A",-1,"real14"],[1113,"JA 9154","Leticia","C6",1063,"banco"],[1132,"LA 9222","Barranquilla","C6",1067,"banco"],[1133,"LA 9220","Pereira","C3",1068,"banco"],[1133,"LA 9229","Montería","C7B",1078,"banco"],[1136,"LA 9225","Valledupar","C8",1086,"banco"],[1137,"JA 9156","Riohacha","C3",1082,"banco"],[1173,"JA 9166","Montería","C6",1108,"banco"],[1180,"LA 9232","Cartagena","C8",820,"banco"],[1206,"LA 9235","Pereira","C6",1151,"banco"],[1207,"JA 9172","Armenia","C9",1127,"banco"],[1216,"JA 9175","Medellín","C7B",796,"banco"],[1250,"4C 9031","Neiva","C5",1200,"banco"],[1258,"4C 9034","Montería","C3",1178,"banco"],[1264,"LA 9239","Villavicencio","C2",1209,"banco"],[1275,"JA 9178","Bucaramanga","C3",1210,"banco"],[1277,"LA 9240","Bucaramanga","C6",917,"banco"],[1292,"LA 9243","Villavicencio","C9",1212,"banco"],[1313,"LA 9248","San Andrés","C7B",1248,"banco"],[1315,"JA 9185","San Andrés","C1",895,"banco"],[1324,"LA 9250","Villavicencio","C7B",1274,"banco"],[1330,"LA 9253","Montería","C3",1250,"banco"],[1361,"4C 9037","Pereira","C7B",1281,"banco"],[1373,"JA 9193","Barranquilla","C9",1323,"banco"],[1378,"LA 9255","Santa Marta","C1",1323,"banco"],[1380,"LA 9258","Armenia","C6",1325,"banco"],[1396,"LA 9262","Riohacha","C6",1216,"banco"],[1406,"LA 9266","Medellín","C8",1166,"banco"],[1420,"LA 9270","Medellín","C7A",1365,"banco"],[1421,"JA 9197","Cartagena","C8",1371,"banco"],[1438,"JA 9200","Cartagena","C8",1373,"banco"]]}];
+const SALA2P={'C1':['11','nal'],'C2':['12','nal'],'C3':['13','nal'],'C5':['15','nal'],'C6':['17','nal'],'C7A':['19','nal'],'C7B':['20','nal'],'C8':['22','nal'],'C9':['24','nal'],'B3':['27','int'],'B5':['24','int'],'B6':['22','int'],'B7A':['19','int'],'B7B':['20','int'],'B8':['17','int']};
+const FUENTE={tablero:'tablero OPAIN',real:'real',real14:'visto el 14',real20:'visto hoy',visto:'tablero sin fecha',banco:'estimado'};
+let ANTES=40,DESMIN=20;
+/* Una puerta del tablero es la sala, no siempre la posición: si la posición ya tiene avión,
+   el vuelo embarca por bus a una remota desde esa sala. Primero se ubican los reales. */
+function diaAOps(d){
+  const out=[],libre={};
+  const filas=d.s.map((x,k)=>({x,k})).sort((a,b)=>((a.x[5]==='banco')-(b.x[5]==='banco'))||a.x[0]-b.x[0]);
+  for(const {x:[h,v,dest,p,llg,f],k} of filas){
+    const m=SALA2P[p];if(!m)continue;
+    const r=d.f+'-'+k,tieneLl=llg>=0&&llg<h,psn=m[0];
+    const desde=tieneLl?llg:h-ANTES;
+    /* la posición está libre si ningún avión la ocupa en ese lapso (más el mínimo entre vuelos) */
+    const ocup=libre[psn]||[];
+    const choca=ocup.some(([a,b])=>desde<b+20&&h+20>a);
+    let ini=h-ANTES;if(tieneLl&&!choca)ini=Math.max(ini,llg+DESMIN);if(h-ini<10)ini=h-10;
+    if(!choca){
+      ocup.push([desde,h]);libre[psn]=ocup;
+      if(tieneLl)out.push({psn,acc:'des',tipo:m[1],ini:llg,dur:Math.max(5,Math.min(DESMIN,h-llg-10)),v:v+' · llega',r,f});
+      out.push({psn,acc:'emb',tipo:m[1],ini,dur:h-ini,v:v+' · '+dest+' · '+hhmm(h),r,f});
+    }else out.push({psn,acc:'emb',tipo:m[1],ini,dur:h-ini,v:v+' · '+dest+' · '+hhmm(h),r,f,bus:1});
+  }
+  return out.sort((a,b)=>a.ini-b.ini);
+}
+
+/* Operación real del sábado 19 de diciembre, leída de la captura del tablero de posiciones de OPAIN
+   que mandó el usuario. Cada barra es un avión en la posición: entra (calzos) y sale.
+   [PSN, hora de entrada (-1 = durmió ahí), hora de salida (-1 = se queda), avión, vuelo que llega, clase, vuelo que sale, clase, remoto]
+   remoto: 'bl' = bus al empezar la barra (llega remoto), 'bs' = bus al final (sale remoto), 'bl bs' = las dos.
+   Un vuelo remoto no usa los pasillos ni las puertas del 4.70.
+   Las horas se midieron sobre la imagen (±3 min). '?' = no se alcanza a leer en la captura. */
+const REAL19=[
+["15",133,263,"CCBFB A320","LA 4121","nal","LA 4276","nal"],["15",292,369,"CCBFG A320neo","LA 4233","nal","LA 4002","nal"],
+["15",397,430,"CCBFJ A320neo","LA 4111","nal","LA 4178","nal"],["15",471,536,"CCCOH A320","LA 4007","nal","?","nal"],
+["15",555,596,"CCBAG A320","LA 4062","nal","LA 4057","nal"],["15",654,721,"CCCOE A320","LA 4251","nal","?","nal"],
+["15",755,837,"CCBFI A320neo","LA 4405","int","LA 4076","nal"],["15",853,921,"CCBFA A320","LA 4045","nal","LA 4222","nal"],
+["15",980,1045,"CCBAR A320","LA 4175","nal","?","nal"],["15",1067,1116,"CCBFL A320neo","LA 4231","nal","?","nal"],
+["15",1160,1212,"CCCON A320","?","nal","?","nal"],["15",1220,1293,"CCBFE A320","LA 4409","int","LA 4124","nal"],
+["15",1326,1369,"CCBAQ A320","?","nal","?","nal"],["15",1400,-1,"CCBAX A320","LA 415?","nal","",""],
+["17",-1,26,"CCBFA A320","LA 4269","nal","LA 4028","nal"],["17",197,302,"CCCOI A320","LA 4041","nal","LA 4235","nal"],
+["17",357,452,"CCBFI A320neo","LA 4205","nal","LA 4404","int"],["17",567,640,"CCBFB A320","LA 4273","nal","LA 4198","nal"],
+["17",733,789,"CCBLB A320","LA 4901","int","?","nal"],["17",806,859,"CCBFB A320","LA 4199","nal","LA 4274","nal"],
+["17",926,999,"CCCQN A320","LA 4149","nal","LA 4292","nal"],["17",1042,1088,"CCBFI A320neo","LA 4068","nal","?","nal"],
+["17",1097,1131,"CCBAV A320","LA 4287","nal","?","nal"],["17",1177,1258,"CCBAW A320","LA 4407","int","LA 4218","nal"],
+["17",1270,1391,"ECODP A330-200","LA 4908","int","LA 4907","int"],["17",1435,-1,"CCBAR A320","LA 40??","nal","",""],
+["19",-1,298,"CCBAG A320","LA 4084","nal","LA 4069","nal"],["19",371,481,"ECOLG A330-300","AV 245","int","AV 244","int"],
+["19",513,573,"CCBAV A320","LA 4145","nal","LA 4172","nal"],["19",597,658,"CCBFK A320neo","LA 4050","nal","LA 4112","nal"],
+["19",685,752,"ECNTX A330-300","AV 98","int","AV 97","int"],["19",796,866,"N454AV A320neo","AV 943","int","?","int"],
+["19",875,964,"N786AV B787-8","AV 55","int","?","int"],["19",989,1044,"CCCQP A320","LA 4074","nal","?","nal"],
+["19",1058,1104,"CCBAQ A320","?","nal","?","nal"],["19",1108,1160,"CCBFA A320","LA 4223","nal","LA 4204","nal"],
+["19",1189,1315,"ECNTX A330-300","AV 98","int","AV 97","int"],["19",1333,1402,"N956AV A320neo","AV 9237","nal","AV 40","int"],
+["20",-1,293,"CCBAQ A320","LA 4259","nal","LA 4170","nal"],["20",371,439,"HK5389 A320neo","AV 240","int","AV 115","int"],
+["20",528,608,"CCBFG A320neo","LA 4009","nal","LA 428?","nal"],["20",633,692,"CCBAU A320","LA 4147","nal","LA 4075","nal"],
+["20",724,806,"N724AV A320neo","AV 9743","nal","AV 56","int","bl"],["20",947,1020,"CCBLB A320","LA 4019","nal","LA 4016","nal"],
+["20",1101,1154,"CCBAU A320","LA 4257","nal","LA 418?","nal"],["20",1212,1258,"HP1836 B737-800","CM ?","int","CM ?","int"],
+["20",1280,1350,"N946AV A320","AV 125?","int","?","int"],["20",1365,-1,"CCCQN A320","LA 4084","nal","",""],
+["22",9,132,"CCCOD A320","LA 4183","nal","LA 4065","nal"],["22",186,299,"CCCOH A320","LA 4909","int","LA 4000","nal"],
+["22",380,456,"N763AV A320","AV 96","int","AV 128","int"],["22",598,655,"CCCQN A320","LA 4227","nal","?","nal"],
+["22",681,770,"N799AV B787-8","AV 86","int","AV 85","int"],["22",797,896,"N796AV B787-8","AV 18?","int","AV 26","int"],
+["22",925,1008,"N791AV B787-8","AV 183","int","AV 182","int"],["22",1107,1161,"CCBFG A320neo","LA 4181","nal","LA 4270","nal"],
+["22",1217,1318,"N781AV B787-8","AV 181","int","AV 10","int"],["22",1340,1411,"HK5424 A320neo","AV 9741","nal","?","nal"],
+["22",1415,-1,"CCCOF A320","?","nal","",""],
+["24",-1,293,"CCBFK A320neo","LA 4905","int","LA 4051","nal"],["24",359,433,"HK5421 A320neo","AV 187","int","AV 58","int"],
+["24",468,587,"CCBAW A320","LA 4217","nal","LA 4406","int"],["24",623,668,"CCCOI A320","LA 4394","nal","?","nal"],
+["24",724,827,"HK5388 A320neo","AV 8561","nal","AV 185","int","bl"],["24",846,909,"N9?6AV A320","AV 169","int","?","int"],
+["24",932,983,"HP1711 B737-800","P5 7027","int","P5 7080","int"],["24",1012,1084,"CCCOH A320","LA 4033","nal","?","nal"],
+["24",1109,1167,"CCBAX A320","LA 4401","int","LA 4146","nal"],["24",1227,1346,"N769AV A320neo","AV 219","int","AV 213","int"],
+["27",-1,299,"HP1536 B737-800","P5 7219","nal","P5 7010","int"],["27",349,451,"HK5367 A320neo","AV 205","int","AV 214","int"],
+["27",460,544,"N6707A B757-200","DL 981","int","DL 980","int"],["27",554,615,"HI1078 B737 MAX 8","DM 1502","int","DM 1503","int"],
+["27",702,768,"N800AV B787-8","AV 88","int","AV 87","int"],["27",796,896,"N795AV B787-8","AV 27","int","AV 54","int"],
+["27",900,1010,"ECOLG A330-300","AV 245","int","AV 244","int"],["27",1046,1105,"HP1535 B737-800","P5 7073","int","P5 7174","int"],
+["27",1174,1231,"DABPG B787-9","LH 542","int","LH 543","int"],["27",1271,1366,"ECMOM B787-8","UX 193","int","UX 194","int"]];
+/* Convierte la operación real en desembarques y embarques: desembarca al entrar y embarca
+   los últimos ANTES minutos antes de salir (sin pisar el desembarque). */
+function realAOps(L,f){
+  const out=[];
+  L.forEach(([psn,e,s,av,vl,cl,vs,cs,rem=''],k)=>{const bl=rem.includes('bl'),bs=rem.includes('bs');
+    const r=f+'-r'+k;let fd=-1;
+    if(e>=0){const dur=s>=0?Math.max(5,Math.min(DESMIN,s-e-10)):DESMIN;fd=e+dur;
+      out.push({psn,acc:'des',tipo:cl,ini:e,dur,v:`${vl} · llega${bl?' remoto':''} · ${av}`,r,f:'tablero',...(bl?{bus:1}:{})})}
+    if(s>=0&&PSN[psn][cs]){const ini=Math.max(0,fd,s-ANTES);
+      out.push({psn,acc:'emb',tipo:cs,ini:Math.min(ini,s-5),dur:Math.max(5,s-Math.min(ini,s-5)),v:`${vs} · sale ${hhmm(s)}${bs?' remoto':''} · ${av}`,r,f:'tablero',...(bs?{bus:1}:{})})}
+  });
+  return out.sort((a,b)=>a.ini-b.ini);
+}
+const semanaNueva=()=>SEMANA.map(d=>d.f==='2026-12-19'?{f:d.f,n:d.n+' · real',acc:realAOps(REAL19,d.f)}:{f:d.f,n:d.n,acc:diaAOps(d)});
+let st={semana:null,dia:5,acc:[],t:275,lap:{min:20,nal:30,int:45},man:{},ej:false,hoy:true};
+const pop={psn:null,acc:'des',tipo:'nal'};
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const mins=s=>{const [h,m]=(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+const sala=a=>PSN[a.psn][a.tipo];
+const salaFisica=a=>SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a);
+const fin=a=>a.ini+a.dur;
+const solapan=(a,b)=>a.ini<fin(b)&&b.ini<fin(a);
+const activa=a=>st.t>=a.ini&&st.t<fin(a);
+const en470=a=>a.acc==='des'?!a.bus:SALA_PUNTA.includes(a.psn);
+const NOM={emb:'Saliendo',des:'Llegando',int:'internacional',nal:'nacional'};
+/* tres clases de pasajero que no se pueden cruzar: nacional, internacional que llega, internacional que sale */
+const clave=a=>a.tipo+(a.acc==='des'?'D':'E'),colA=a=>`var(--${clave(a)})`;
+const clase=a=>a.tipo==='nal'?'nal':a.acc==='des'?'intL':'intS';
+const NOMC={nal:'nacionales',intL:'internacionales que llegan',intS:'internacionales que salen'};
+const lapso=(a,b)=>Math.max(st.lap.min,a.tipo==='nal'&&b.tipo==='nal'?st.lap.nal:st.lap.int);
+
+/* ---------- lectura del tablero pegado ---------- */
+const SALA2PSN={};
+for(const p in PSN)for(const k of ['nal','int'])if(PSN[p][k]){SALA2PSN[PSN[p][k]]={psn:p,tipo:k}}
+SALA2PSN['C7']=SALA2PSN['C7A'];SALA2PSN['B7']=SALA2PSN['B7A'];
+const RX_H=/\b([01]?\d|2[0-3]):([0-5]\d)\b/,RX_P=/\b([A-D]\d{1,2}[A-C]?)\b/,RX_V=/\b([A-Z0-9]{2})\s?(\d{1,4})\b/;
+function leerTablero(txt){
+  const lineas=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),filas=[];
+  /* una fila por línea: «16:10 LATAM B6 LA 4906 …» o «16:10,LA4906,B6» */
+  for(const l of lineas){
+    const h=l.match(RX_H),pu=l.replace(RX_H,' ').match(RX_P);
+    if(h&&pu){const v=l.replace(RX_H,' ').replace(RX_P,' ').match(RX_V);filas.push({h:+h[1]*60+ +h[2],p:pu[1].toUpperCase(),v:v?v[1]+' '+v[2]:''})}
+  }
+  if(filas.length>=2)return filas;
+  /* un dato por línea, como sale al copiar la tabla de la página */
+  const out=[];let c=null;
+  for(const l of lineas){
+    const h=l.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+    if(h){if(c&&c.p)out.push(c);c={h:+h[1]*60+ +h[2],p:'',v:''};continue}
+    if(!c)continue;
+    if(!c.p&&/^[A-D]\d{1,2}[A-C]?$/i.test(l)){c.p=l.toUpperCase();continue}
+    const v=!c.v&&l.match(/^([A-Z0-9]{2})\s?(\d{1,4})$/);if(v)c.v=v[1]+' '+v[2];
+  }
+  if(c&&c.p)out.push(c);
+  return out;
+}
+function cargar(sumar){
+  const acc=document.querySelector('#segTab .on').dataset.v,antes=Math.max(5,+$('antes').value||40),dm=Math.max(5,+$('desMin').value||20);
+  const filas=leerTablero($('txt').value),nuevos=[],otras=new Set();
+  for(const f of filas){
+    const m=SALA2PSN[f.p];
+    if(!m){otras.add(f.p);continue}
+    nuevos.push(acc==='emb'?{psn:m.psn,acc,tipo:m.tipo,ini:f.h-antes,dur:antes,v:f.v}:{psn:m.psn,acc,tipo:m.tipo,ini:f.h,dur:dm,v:f.v});
+  }
+  if(!filas.length){$('res').innerHTML='<b>No encontré vuelos.</b> Revisa que lo pegado tenga horas (16:10) y puertas (B6, C7A).';return}
+  if(!sumar||st.ej){st.acc=[];st.ej=false}
+  resumen=null;
+  st.acc.push(...nuevos);st.man={};
+  if(nuevos.length)st.t=Math.min(...nuevos.map(a=>a.ini))+1;
+  $('res').innerHTML=`<b>${nuevos.length} vuelos cargados</b> de las salas de este muelle, de ${filas.length} leídos.`+(otras.size?` Quedaron fuera ${filas.length-nuevos.length} de otras salas (${[...otras].slice(0,12).join(', ')}${otras.size>12?'…':''}).`:'');
+  pintar();
+}
+$('segTab').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('segTab').children)x.classList.toggle('on',x===b)};
+$('cargar').onclick=()=>cargar(false);
+$('sumar').onclick=()=>cargar(true);
+
+/* ---------- simulación del día: tramos con la misma configuración ---------- */
+function simular(){
+  if(!st.acc.length)return [];
+  const t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5,t1=Math.ceil(Math.max(...st.acc.map(fin))/5)*5;
+  const tramos=[];let prev=null;
+  for(let t=t0;t<t1;t+=5){
+    const R=rutear(t),ab=[...R.abiertas,...R.esc].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+    const h=R.dueno.H?(R.dueno.H==='nal'?'nal':'int'):'lib',prob=R.rutas.filter(x=>!x.ok).map(x=>x.a.psn).concat(R.escMal.map(e=>'esclusa '+e)).concat(R.mezcla.length?['mezcla']:[]);
+    const firma=ab.join(',')+'|'+h+'|'+prob.join(',');
+    if(prev&&prev.firma===firma){prev.hasta=t+5;continue}
+    prev={desde:t,hasta:t+5,ab,h,prob,firma,antes:prev?prev.ab:[]};tramos.push(prev);
+  }
+  return tramos;
+}
+function pintarSim(){
+  const T=simular();
+  const mov=T.reduce((n,x)=>n+x.ab.filter(d=>!x.antes.includes(d)).length+x.antes.filter(d=>!x.ab.includes(d)).length,0);
+  $('simTit').textContent=T.length?`Cómo debieron estar las salas y puertas: ${T.length} ${T.length===1?'configuración':'configuraciones'} y ${mov} movimientos de puerta en el día`:'Cómo debieron estar las salas y puertas';
+  $('simTab').innerHTML=T.length?T.map(x=>{
+    const abre=x.ab.filter(d=>!x.antes.includes(d)),cierra=x.antes.filter(d=>!x.ab.includes(d));
+    const sala=x.h==='nal'?'<span class="tag nal">nacional</span>':x.h==='int'?'<span class="tag int">internacional</span>':'<span class="tag lib">sin uso</span>';
+    const cambio=[abre.length?'abrir '+abre.join(', '):'',cierra.length?'cerrar '+cierra.join(', '):''].filter(Boolean).join(' · ')||'—';
+    return `<tr class="${x.prob.length?'prob':''}"><td>${hhmm(x.desde)}</td><td>${hhmm(x.hasta)}</td><td>${sala}</td><td>${x.ab.join(', ')||'todas cerradas'}</td><td>${esc(cambio)}${x.prob.length?' · sin camino: '+esc(x.prob.join(', ')):''}</td></tr>`;
+  }).join(''):'<tr><td colspan="5" class="mut">Sin vuelos cargados.</td></tr>';
+}
+
+/* ---------- recorridos y puertas a una hora ---------- */
+function rutear0(t,ya=new Set()){
+  const vis=st.acc.map((a,i)=>({...a,i})).filter(a=>t>=a.ini&&t<fin(a)&&en470(a)).sort((a,b)=>a.ini-b.ini||a.i-b.i);
+  const cerradaMan=id=>st.man[id]==='c';
+  /* cada clase prefiere su lado: entrar al pasillo del otro lado cuesta más */
+  const castigo=(n,c)=>c==='nal'?(n[0]==='R'?3:0):(n[0]==='L'?3:0);
+  function probar(orden){
+    const dueno={},color={},abiertas=new Set(),rutas=[],malas=new Set();
+    for(const a of orden){
+      const c=clase(a);
+      if(a.bus){
+        if(dueno.H&&dueno.H!==c){rutas.push({a,ok:false,por:dueno.H});malas.add(a.i);continue}
+        dueno.H=c;color.H=color.H||colA(a);rutas.push({a,ok:true,nodos:['H'],puertas:[],bus:1});continue;
+      }
+      if(a.acc==='emb'){
+        /* de la sala a la punta; la 19 sigue por B7 hasta su puente */
+        const req=a.psn==='20'?{n:['H','T'],d:[]}:{n:['H','T','L0'],d:['B7']};
+        const malo=req.n.find(n=>{const o=dueno[n]||FIJO[n];return o&&o!==c});
+        if(malo||req.d.some(cerradaMan)){rutas.push({a,ok:false,por:malo?dueno[malo]:null});malas.add(a.i);continue}
+        for(const n of req.n){dueno[n]=c;color[n]=color[n]||colA(a)}for(const q of req.d)abiertas.add(q);
+        rutas.push({a,ok:true,nodos:req.n,puertas:req.d});continue;
+      }
+      const ini=a.acc==='des'?ENTRA[a.psn]:'H',fin_=a.acc==='des'?SALIDA[a.tipo]:ENTRA[a.psn];
+      const libre=n=>{const o=dueno[n]||FIJO[n];return !o||o===c};
+      if(!libre(ini)){rutas.push({a,ok:false,por:dueno[ini]});malas.add(a.i);continue}
+      /* camino de menor costo: una puerta = 1, más el castigo por pasar al otro lado */
+      const dist={[ini]:0},prev={[ini]:null},hecho=new Set();
+      for(;;){
+        let n=null;for(const k in dist)if(!hecho.has(k)&&(n===null||dist[k]<dist[n]))n=k;
+        if(n===null||n===fin_)break;hecho.add(n);
+        for(const d of D){
+          if(cerradaMan(d.id)||FUERA.has(d.id))continue;
+          const m=d.a===n?d.b:d.b===n?d.a:null;
+          if(!m||hecho.has(m)||!libre(m))continue;
+          const v=dist[n]+(ya.has(d.id)?.3:1)+castigo(m,c);
+          if(!(m in dist)||v<dist[m]){dist[m]=v;prev[m]={n,d:d.id}}
+        }
+      }
+      if(!(fin_ in prev)){
+        const por=Object.values(dueno).find(x=>x!==c)||null;
+        rutas.push({a,ok:false,por});malas.add(a.i);continue;
+      }
+      const nodos=[fin_],puertas=[];let k=fin_;
+      while(prev[k]){puertas.unshift(prev[k].d);k=prev[k].n;nodos.unshift(k)}
+      for(const n of nodos){dueno[n]=c;color[n]=color[n]||colA(a)}
+      for(const q of puertas)abiertas.add(q);
+      rutas.push({a,ok:true,nodos,puertas});
+    }
+    return {dueno,color,abiertas,rutas,malas};
+  }
+  /* si alguno queda sin camino, se prueba atendiendo primero a los que fallaron */
+  let r=probar(vis);
+  for(let v=0;v<3&&r.malas.size;v++){
+    const fallan=vis.filter(a=>r.malas.has(a.i)),resto=vis.filter(a=>!r.malas.has(a.i));
+    const r2=probar([...fallan,...resto]);
+    if(r2.malas.size<r.malas.size)r=r2;else break;
+  }
+  r.rutas.sort((x,y)=>vis.indexOf(x.a)-vis.indexOf(y.a));
+  const {dueno,color,abiertas,rutas,malas}=r;
+  /* las puertas que ya estaban abiertas siguen así mientras no junten dos tipos de pasajero */
+  const limpio=set=>{const par={},raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
+    for(const id of set){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of ENLACE)par[raiz(x)]=raiz(y);
+    const g={};for(const n in N){const o=dueno[n]||FIJO[n];if(!o)continue;const k=raiz(n);(g[k]=g[k]||new Set()).add(o)}
+    return Object.values(g).every(x=>x.size<2)};
+  for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&st.man[id]!=='c'){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
+  for(const id in st.man)if(st.man[id]==='a'&&!EMERG.has(id))abiertas.add(id);
+  for(const id in st.man)if(st.man[id]==='c')abiertas.delete(id);
+  /* ¿alguna puerta abierta junta tramos de distinta clase, o las dos salidas? */
+  const mezcla=[];
+  const par={};const raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
+  for(const id of abiertas){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of ENLACE)par[raiz(x)]=raiz(y);
+  const grupos={};
+  for(const n in N){const r=raiz(n);(grupos[r]=grupos[r]||new Set());if(dueno[n])grupos[r].add(dueno[n]);if(n==='R3')grupos[r].add('migración');if(n==='L3')grupos[r].add('llegadas nacionales')}
+  for(const r in grupos){
+    const g=grupos[r],cl=[...g].filter(x=>NOMC[x]);
+    if(cl.length>1)mezcla.push(`Las puertas abiertas juntan ${cl.map(x=>NOMC[x]).join(' y ')}.`);
+    else if(g.has('migración')&&g.has('llegadas nacionales'))mezcla.push('Las puertas abiertas unen el pasillo de migración con el de llegadas nacionales.');
+  }
+  return {vis,dueno,color,abiertas,rutas,malas,mezcla};
+}
+/* esclusas del 8.70 (información de OPAIN):
+   A23 abre la sala C6 nacional y se cierra para el flujo internacional (B8) · A22 abre la sala C7A/C7B ·
+   A16 y A17 se abren juntas para la sala C8 o la B6 (confirmado) · A13 abre la C9 nacional · A13 y A10 juntas
+   llevan la C9 a B5 internacional, así que A10 se cierra para nacional. */
+/* posiciones leídas de la foto del plano del 8.70 */
+const ESC=[{id:'A23',x:349,y:333},{id:'A22',x:384,y:313},{id:'A17',x:345,y:225},{id:'A16',x:350,y:262},{id:'A13',x:448,y:241},{id:'A10',x:657,y:250}];
+function reglaEsc(a){
+  const p=a.psn,k=a.tipo;
+  if(p==='17')return k==='nal'?{ab:['A23'],ce:[]}:{ab:[],ce:['A23']};
+  if(p==='19'||p==='20')return {ab:['A22'],ce:[]};
+  if(p==='22')return {ab:['A16','A17'],ce:[]};
+  if(p==='24')return k==='nal'?{ab:['A13'],ce:['A10']}:{ab:['A13','A10'],ce:[]};
+  return {ab:[],ce:[]};
+}
+/* igual que en 4.70: una esclusa sigue como estaba mientras ningún embarque pida cambiarla */
+function esclusas(t,ya){
+  const ab=new Set(),ce=new Set(),escPor={},escMal=[];
+  for(const a of st.acc){if(a.acc!=='emb'||t<a.ini||t>=fin(a))continue;const r=reglaEsc(a);
+    for(const id of r.ab){ab.add(id);escPor[id]=escPor[id]||colA(a)}for(const id of r.ce)ce.add(id)}
+  for(const id of ab)if(ce.has(id))escMal.push(id);
+  const esc=new Set(ab);for(const id of ya)if(!ce.has(id))esc.add(id);
+  return {esc,escPor,escMal};
+}
+/* salidas fijas: migración es de internacionales que llegan; llegadas nacionales, de nacionales */
+const FIJO={R3:'intL',L3:'nal'};
+/* el día se recorre cada 5 minutos llevando el estado de las puertas de un paso al siguiente */
+let _cad=null,_cadK='';
+function cadena(){
+  const k=st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')).join(';')+JSON.stringify(st.man);
+  if(_cad&&k===_cadK)return _cad;
+  const m=new Map();let prev=new Set(),prevE=new Set(),t0=0,t1=0;
+  if(st.acc.length){t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5;t1=Math.ceil(Math.max(...st.acc.map(fin))/5)*5;
+    for(let t=t0;t<t1;t+=5){const r=Object.assign(rutear0(t,prev),esclusas(t,prevE));m.set(t,r);prev=r.abiertas;prevE=r.esc}}
+  _cad={m,t0,t1,ult:prev,ultE:prevE};_cadK=k;return _cad;
+}
+function rutear(t){const c=cadena(),k=Math.floor(t/5)*5;return c.m.get(k)||Object.assign(rutear0(t,k>=c.t1?c.ult:new Set()),{esc:k>=c.t1?c.ultE:new Set(),escPor:{},escMal:[]})}
+
+/* ---------- choques y avisos en el tiempo ---------- */
+function revisar(){
+  const L=st.acc,out=[],malas=new Set();
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],b=L[j];if(!solapan(a,b))continue;
+    const cuando=hhmm(Math.max(a.ini,b.ini))+'–'+hhmm(Math.min(fin(a),fin(b)));
+    if(a.r&&a.r===b.r)continue;
+    if(a.psn===b.psn&&!a.bus&&!b.bus){out.push({n:'err',t:`La PSN ${a.psn} tiene dos vuelos a la vez`,d:`Se cruzan de ${cuando}. Una posición atiende un solo avión.`});malas.add(i);malas.add(j)}
+    else if(a.acc==='emb'&&b.acc==='emb'&&salaFisica(a)===salaFisica(b)&&salaFisica(a)==='C7/B7'&&a.tipo!==b.tipo){out.push({n:'err',t:'La sala C7/B7 no puede ser nacional e internacional a la vez',d:`Embarque ${NOM[a.tipo]} en la ${a.psn} y ${NOM[b.tipo]} en la ${b.psn}, de ${cuando}.`});malas.add(i);malas.add(j)}
+  }
+  /* vuelos seguidos en la misma posición o en la sala de la punta */
+  const usos={};
+  st.acc.forEach((a,i)=>{const ks=a.bus?[]:['p'+a.psn];if(SALA_PUNTA.includes(a.psn)&&a.acc==='emb')ks.push('sC7B7');for(const k of ks)(usos[k]=usos[k]||[]).push({...a,i})});
+  const visto=new Set();
+  for(const k in usos){
+    const L2=usos[k].sort((a,b)=>a.ini-b.ini);
+    for(let j=1;j<L2.length;j++){
+      const a=L2[j-1],b=L2[j];if(solapan(a,b)||(a.r&&a.r===b.r))continue;
+      const id=a.i+'-'+b.i;if(visto.has(id))continue;visto.add(id);
+      const hueco=b.ini-fin(a),req=lapso(a,b),cambio=a.tipo!==b.tipo;
+      /* en la sala C7/B7 dos vuelos del mismo tipo pueden seguirse sin lapso: son puertas distintas (A y B) */
+      if(k==='sC7B7'&&!cambio)continue;
+      const que=k==='sC7B7'?'Sala C7/B7':`PSN ${a.psn}`;
+      const det=`${hueco} min libres entre ${hhmm(fin(a))} y ${hhmm(b.ini)}`+(cambio?`, con cambio de ${NOM[a.tipo]} a ${NOM[b.tipo]}`:'');
+      if(hueco<st.lap.min){out.push({n:'err',t:`${que}: no alcanza el mínimo`,d:`${det}. Mínimo ${st.lap.min} min; sugerido desde las ${hhmm(fin(a)+req)}.`});malas.add(b.i)}
+      else if(hueco<req)out.push({n:'avi',t:`${que}: lapso por debajo del sugerido`,d:`${det}. Sugerido ${req} min: ingreso desde las ${hhmm(fin(a)+req)}.`});
+      else if(cambio)out.push({n:'ok',t:`${que}: cambio con tiempo para esterilizar`,d:`${det}; el sugerido es ${req} min.`});
+    }
+  }
+  /* recorridos imposibles o mezclas, revisados cada 5 minutos */
+  const t0=L.length?Math.min(...L.map(a=>a.ini)):0,t1=L.length?Math.max(...L.map(fin)):0;
+  const yaRuta=new Set(),yaMez=new Set();
+  for(let t=t0;t<t1;t+=5){
+    const r=rutear(t);
+    for(const x of r.rutas)if(!x.ok&&!yaRuta.has(x.a.i)){yaRuta.add(x.a.i);malas.add(x.a.i);
+      out.push({n:'err',t:`PSN ${x.a.psn}: no hay camino sin cruzarse`,d:`${NOM[x.a.acc]} ${NOM[x.a.tipo]} a las ${hhmm(t)}: el recorrido tendría que pasar por un tramo que usan los ${NOMC[x.por]||'otros pasajeros'}. Mueve la hora o la posición.`})}
+    for(const e of r.escMal)if(!yaMez.has('E'+e)){yaMez.add('E'+e);out.push({n:'err',t:`Esclusa ${e} en conflicto`,d:`A las ${hhmm(t)} un embarque la necesita abierta y otro cerrada (nacional e internacional por la misma sala). Mueve uno de los dos.`})}
+    for(const m of r.mezcla)if(!yaMez.has(m)){yaMez.add(m);out.push({n:'err',t:'Mezcla de pasajeros',d:`${m} Pasa desde las ${hhmm(t)}; revisa las puertas forzadas a mano.`})}
+  }
+  return {out,malas};
+}
+
+/* primera hora de ingreso que respeta lapsos y deja un recorrido libre */
+function sugerir(n){
+  const rel=st.acc.filter(a=>a.psn===n.psn||(n.acc==='emb'&&a.acc==='emb'&&SALA_PUNTA.includes(a.psn)&&SALA_PUNTA.includes(n.psn)));
+  let t=n.ini;
+  for(let v=0;v<80;v++){
+    const c={...n,ini:t};let mov=false;
+    for(const a of rel){
+      if(fin(a)<=c.ini){if(c.ini<fin(a)+lapso(a,c)){t=fin(a)+lapso(a,c);mov=true;break}}
+      else if(a.ini>=fin(c)){if(a.ini<fin(c)+lapso(c,a)){t=fin(a)+lapso(a,c);mov=true;break}}
+      else{t=fin(a)+lapso(a,c);mov=true;break}
+    }
+    if(mov)continue;
+    if(en470(c)){
+      st.acc.push(c);let ok=true;
+      for(let m=c.ini;m<fin(c)&&ok;m+=5){const r=rutear0(m);if(r.rutas.some(x=>!x.ok&&x.a.i===st.acc.length-1))ok=false}
+      st.acc.pop();
+      if(!ok){t+=5;continue}
+    }
+    return t;
+  }
+  return t;
+}
+
+/* ---------- plano ---------- */
+const AVION=(x,y,r,on,s=.5)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" opacity="${on?1:.4}"><path d="M0 -30 L5 -22 L5 -6 L30 6 L30 12 L5 6 L5 22 L12 28 L12 32 L0 29 L-12 32 L-12 28 L-5 22 L-5 6 L-30 12 L-30 6 L-5 -6 L-5 -22 Z" fill="currentColor"/></g>`;
+const linea=pts=>pts.map(p=>p.join(',')).join(' ');
+const bloque=(x,y,w,hh,t,op=.11)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
+/* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
+const TR={T:[[150,244,44,100]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
+  L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
+function plano(R,rev){
+  const uso={};for(const a of R.vis)if(!a.bus)uso[a.psn]=a;
+  const col8=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&!en470(a)&&!a.bus);for(const a of col8)uso[a.psn]=a;
+  let h=`<defs>${['nalD','nalE','intD','intE','bad'].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
+  /* edificio: de la punta (izquierda) hacia el terminal (derecha) */
+  h+=`<rect x="150" y="186" width="910" height="212" rx="4" fill="var(--edif)" stroke="currentColor" stroke-opacity=".4"/>`;
+  for(const n in TR){const c=R.color[n];for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c||'currentColor'}" opacity="${c?.26:.05}"/>`}
+  /* fachadas con los pasillos vidriados (fixed links) */
+  h+=`<line x1="150" y1="213" x2="1060" y2="213" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/><line x1="150" y1="369" x2="1060" y2="369" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/>`;
+  /* recintos interiores, según la foto */
+  h+=bloque(417,240,57,100,'servicios')+bloque(533,243,172,97,'núcleo · ascensores')+bloque(711,251,204,89,'hall · escaleras',.07)+bloque(942,232,118,100,'');
+  h+=`<text x="488" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text><text x="928" y="337" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".55">paso</text>`;
+  /* sala C7/B7 */
+  const cH=R.dueno.H;
+  h+=`<rect x="194" y="243" width="223" height="121" rx="6" fill="var(--card)" stroke="${cH?R.color.H:'currentColor'}" stroke-width="${cH?2.6:1.2}" ${cH?'':'stroke-opacity=".45"'}/>`;
+  h+=`<text x="305" y="298" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">Sala C7/B7</text><text x="305" y="316" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">${cH?(cH==='nal'?'nacional (C7A · C7B)':'internacional (B7A · B7B)'):'19 y 20'}</text>`;
+  /* rótulos */
+  h+=`<text x="700" y="178" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · pasillo de desembarque a migración</text>`;
+  h+=`<text x="566" y="416" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · a llegadas nacionales</text>`;
+  const sal=(x,y,t1,t2,c)=>`<rect x="${x-38}" y="${y-22}" width="76" height="44" rx="8" fill="var(--card)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${t1}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-size="10" fill="currentColor" opacity=".75">${t2}</text>`;
+  h+=sal(1100,211,'Migración','llegadas int.','var(--int)')+sal(1100,382,'Llegadas','nacionales','var(--nal)');
+  /* puentes y aviones */
+  for(const p of ORDEN){
+    const a=uso[p],sel=pop.psn===p,[x,y,r]=AV[p],[lx,ly]=LB[p];
+    const col=a?(rev.malas.has(a.i)?'var(--bad)':colA(a)):'currentColor';
+    h+=`<polyline points="${linea(BR[p])}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="10" stroke-linejoin="round"/>`;
+    if(a)h+=`<polyline points="${linea(BR[p])}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="4 4" stroke-linejoin="round"/>`;
+    h+=`<g data-psn="${p}" tabindex="0" role="button" aria-label="PSN ${p}"><circle cx="${x}" cy="${y}" r="24" fill="${sel?'var(--emb)':'var(--card)'}" fill-opacity="${sel?.16:0}" stroke="${sel?'var(--emb)':'transparent'}" stroke-width="2"/>${AVION(x,y,r,a)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text></g>`;
+    if(a&&!en470(a))h+=`<text x="${lx}" y="${ly+(ly<60?15:ly<200?-15:15)}" text-anchor="middle" font-size="10.5" fill="var(--emb)">8.70 · ${esc(sala(a))}</text>`;
+  }
+  h+=`<text x="1022" y="557" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">13, 12 y 11: fuera de la foto</text>`;
+  /* recorridos */
+  R.rutas.forEach((x,k)=>{
+    if(!x.ok||x.bus)return;
+    const a=x.a,o=((k%5)-2)*4;let pts;
+    if(a.acc==='des'){pts=[PTO[a.psn]];x.nodos.forEach((n,i)=>{if(i){const d=PUERTA[x.puertas[i-1]];pts.push([d.x,d.y])}pts.push([N[n].x,N[n].y])});pts.push(EXIT[x.nodos[x.nodos.length-1]])}
+    else{pts=[[N.H.x,N.H.y],[N.T.x+12,N.T.y]];if(a.psn==='19')pts.push([PUERTA.B7.x+12,PUERTA.B7.y],[N.L0.x,N.L0.y]);pts.push(PTO[a.psn])}
+    pts=pts.map(([px,py])=>[px,py+o]);
+    const mal=rev.malas.has(a.i);
+    h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3.2" stroke-linejoin="round" ${a.acc==='des'?'stroke-dasharray="9 5"':''} marker-end="url(#m${mal?'bad':clave(a)})"/>`;
+  });
+  /* puertas */
+  for(const d of D){
+    const ab=R.abiertas.has(d.id),man=st.man[d.id],em=EMERG.has(d.id);
+    h+=`<g data-door="${d.id}" tabindex="0" role="button" aria-label="Puerta ${d.id}, ${em?'de emergencia, no se usa en operación':ab?'abierta':'cerrada'}${man&&!em?' a mano':''}">`+
+      `<rect x="${d.x-15}" y="${d.y-9}" width="30" height="18" rx="4" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${em?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="1.6" ${man||em?'stroke-dasharray="3 2"':''} opacity="${em&&!ab?.7:1}"/>`+
+      `<text x="${d.x}" y="${d.y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text></g>`;
+  }
+  $('plano').innerHTML=h;
+  $('plano').setAttribute('aria-label',R.vis.length?`A las ${hhmm(st.t)}: `+R.rutas.map(x=>`${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]} en la ${x.a.psn}`+(x.ok?`, puertas ${x.puertas.join(', ')||'ninguna'}`:', sin camino')).join('; '):`A las ${hhmm(st.t)} no hay vuelos en 4.70.`);
+}
+
+/* ---------- nivel 8.70 ---------- */
+/* nivel 8.70 leído de su foto: misma orientación que el 4.70 */
+const BR8={'22':[[186,211],[100,80]],'24':[[427,211],[427,96]],'27':[[978,211],[978,96]],'20':[[150,300],[62,300]],'19':[[193,386],[193,470],[110,470]],
+  '17':[[328,386],[328,484]],'15':[[741,386],[741,484]],'13':[[990,386],[990,484]],'12':[[1022,386],[1022,484]],'11':[[1054,386],[1054,484]]};
+const AV8={'22':[82,62,135],'24':[427,72,180],'27':[978,72,180],'20':[40,300,90],'19':[88,470,90],'17':[328,508,0],'15':[741,508,0],'13':[990,508,0],'12':[1022,508,0],'11':[1054,508,0]};
+const LB8={'22':[118,52],'24':[455,70],'27':[1006,70],'20':[40,338],'19':[88,502],'17':[328,542],'15':[741,542],'13':[990,542],'12':[1022,542],'11':[1054,542]};
+/* centro de las salas de cada posición junto a la fachada */
+const CEL8={'22':[280,'arriba'],'24':[520,'arriba'],'27':[800,'arriba'],'17':[415,'abajo'],'15':[730,'abajo'],'13':[960,'abajo'],'12':[995,'abajo'],'11':[1030,'abajo']};
+function plano870(rev){
+  const RE=rutear(st.t);
+  const act=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&a.acc==='emb');
+  const uso={},salaBus={};for(const a of act){if(a.bus)salaBus[a.psn+a.tipo]=a;else uso[a.psn]=a}
+  let h=`<defs>${['nalE','intE','bad'].map(k=>`<marker id="n${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
+  h+=`<rect x="150" y="211" width="914" height="175" rx="4" fill="var(--edif)" stroke="currentColor" stroke-opacity=".4"/>`;
+  /* pasillos vidriados de la fachada */
+  for(const [x,y,w,hh] of [[177,181,207,30],[436,181,186,30],[784,181,181,30],[318,386,208,26],[754,386,178,26]])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" opacity=".07"/>`;
+  h+=bloque(364,262,350,71,'núcleo · escaleras y ascensores',.09)+bloque(754,292,178,88,'comercio',.09);
+  h+=`<text x="700" y="174" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · salas</text><text x="560" y="430" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · salas</text>`;
+  /* la punta: vacío sobre la sala C7/B7; la 19 y la 20 salen por el 4.70 */
+  const p20=uso['20']||uso['19'];
+  h+=`<rect x="152" y="290" width="137" height="94" rx="6" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".5"/><text x="220" y="322" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">Vacío sobre</text><text x="220" y="337" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".7">la sala C7/B7</text>`;
+  if(p20)h+=`<text x="220" y="360" text-anchor="middle" font-size="11" fill="var(--emb)">${[uso['19'],uso['20']].filter(Boolean).map(a=>a.psn).join(' y ')} embarca${uso['19']&&uso['20']?'n':''} en 4.70</text>`;
+  for(const p of ORDEN){
+    const [x,y,r]=AV8[p],[lx,ly]=LB8[p],c8=CEL8[p];
+    const a=uso[p],sel=pop.psn===p,mal=a&&rev.malas.has(a.i);
+    h+=`<polyline points="${linea(BR8[p])}" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="10" stroke-linejoin="round"/>`;
+    h+=`<g data-psn="${p}" tabindex="0" role="button" aria-label="PSN ${p}"><circle cx="${x}" cy="${y}" r="24" fill="${sel?'var(--emb)':'var(--card)'}" fill-opacity="${sel?.16:0}" stroke="${sel?'var(--emb)':'transparent'}" stroke-width="2"/>${AVION(x,y,r,a)}<text x="${lx}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${p}</text></g>`;
+    if(!c8)continue;
+    const [sxc,lado]=c8,sy=lado==='arriba'?232:355,t=PSN[p],dos=t.nal&&t.int,w=dos?96:['11','12','13'].includes(p)?29:62,sx=sxc;
+    const celda=(k,cx,cw)=>{const bus=salaBus[p+k],on=(a&&a.tipo===k)||!!bus;return `<rect x="${cx}" y="${sy-17}" width="${cw}" height="34" rx="7" fill="${on?`var(--${k}E)`:'var(--card)'}" stroke="${on?(mal?'var(--bad)':`var(--${k}E)`):'currentColor'}" stroke-width="${on?2.4:1.1}" ${on?'':'stroke-opacity=".45"'}/><text x="${cx+cw/2}" y="${sy+5}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'currentColor'}" opacity="${on?1:.7}">${k==='nal'?t.nal:t.int}</text>`+(bus&&!(a&&a.tipo===k)?`<text x="${cx+cw/2}" y="${lado==='arriba'?sy+30:sy-24}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".8">bus</text>`:'')};
+    if(dos)h+=celda('nal',sx-w/2,w/2-2)+celda('int',sx+2,w/2-2);
+    else h+=celda(t.nal?'nal':'int',sx-w/2,w);
+    if(a){
+      const pts=[[sx,lado==='arriba'?sy-17:sy+17],...BR8[p]];
+      h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3" stroke-linejoin="round" marker-end="url(#n${mal?'bad':clave(a)})"/>`;
+    }
+  }
+  /* esclusas */
+  for(const e of ESC){const ab=RE.esc.has(e.id),mal=RE.escMal.includes(e.id),col=mal?'var(--bad)':ab?(RE.escPor[e.id]||'var(--ok)'):'var(--card)';
+    h+=`<g aria-label="Esclusa ${e.id} ${ab?'abierta':'cerrada'}"><rect x="${e.x-15}" y="${e.y-9}" width="30" height="18" rx="4" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.6" ${ab&&!RE.escPor[e.id]?'stroke-dasharray="3 2"':''}/><text x="${e.x}" y="${e.y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text></g>`}
+  $('plano870').innerHTML=h;
+  const L=act.filter(a=>!SALA_PUNTA.includes(a.psn));
+  $('s8Tit').textContent=`Salas habilitadas a las ${hhmm(st.t)}`;
+  $('s8Lista').innerHTML=(L.length?L.map(a=>`<li class="${rev.malas.has(a.i)?'mal':''}"><b>Sala ${esc(sala(a))} · ${NOM[a.tipo]}${a.bus?' · bus a remota':''}</b><small>PSN ${esc(a.psn)}${a.v?' · '+esc(a.v):''} · hasta ${hhmm(fin(a))}</small></li>`).join(''):'<li><small>Ninguna sala de 8.70 en uso a esta hora.</small></li>')+
+    `<li><b>Esclusas abiertas: ${[...RE.esc].sort().join(', ')||'ninguna'}</b><small>Cerradas: ${ESC.map(e=>e.id).filter(x=>!RE.esc.has(x)).join(', ')||'ninguna'}${RE.escMal.length?' · en conflicto: '+RE.escMal.join(', '):''}</small></li>`+(act.some(a=>SALA_PUNTA.includes(a.psn))?`<li><b>Sala C7/B7 (4.70)</b><small>Embarque de la ${act.filter(a=>SALA_PUNTA.includes(a.psn)).map(a=>a.psn).join(' y ')}</small></li>`:'');
+  $('plano870').setAttribute('aria-label',L.length?`A las ${hhmm(st.t)} en 8.70: `+L.map(a=>`sala ${sala(a)} ${NOM[a.tipo]} para la ${a.psn}`).join('; '):`A las ${hhmm(st.t)} no hay salas de 8.70 en uso.`);
+}
+
+/* ---------- línea de tiempo de salas y puertas ---------- */
+function lineaSalasPuertas(){
+  if(!st.acc.length){$('tlSalas').innerHTML='<p class="mut">Sin vuelos.</p>';$('tlPuertas').innerHTML='';$('tlEje').innerHTML='';return}
+  const t0=Math.floor((Math.min(...st.acc.map(a=>a.ini))-15)/30)*30,t1=Math.ceil((Math.max(...st.acc.map(fin))+15)/30)*30;
+  const pc=m=>((m-t0)/(t1-t0)*100).toFixed(2)+'%';
+  const barra=(a,b,cl,txt)=>`<span class="bar ${cl}" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)})">${esc(txt||'')}</span>`;
+  const ahora=st.t>=t0&&st.t<=t1?`<span class="ahora" style="left:${pc(st.t)}"></span>`:'';
+  /* salas: una fila por sala usada; la C7/B7 junta la 19 y la 20 */
+  const filas={};
+  for(const a of st.acc){if(a.acc!=='emb')continue;const k=SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a);(filas[k]=filas[k]||[]).push(a)}
+  const orden=Object.keys(filas).sort((x,y)=>x==='C7/B7'?-1:y==='C7/B7'?1:x.localeCompare(y,'es',{numeric:true}));
+  $('tlSalas').innerHTML='<div class="ley tlLey"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><i class="ab0"></i>Puerta abierta sin paso</span></div><div class="seccion">Salas (embarque)</div>'+(orden.length?orden.map(k=>`<div class="gr"><b>Sala ${esc(k)}</b><div class="pista" data-t0="${t0}" data-t1="${t1}">${filas[k].map(a=>barra(a.ini,fin(a),a.tipo==='nal'?'snal':'sint',(a.bus?'bus':a.psn)+(a.v?' · '+a.v.split(' · ')[0]:''))).join('')}${ahora}</div></div>`).join(''):'<p class="mut">Ningún embarque.</p>');
+  /* puertas: tramos abiertos según la simulación cada 5 minutos */
+  const abiertos={};for(const d of D)abiertos[d.id]=[];
+  /* cada tramo abierto toma el color de la operación que pasa por la puerta; si nadie pasa, gris */
+  for(let t=t0;t<t1;t+=5){const R=rutear(t);
+    for(const d of D){if(!R.abiertas.has(d.id))continue;
+      const ru=R.rutas.find(x=>x.ok&&x.puertas&&x.puertas.includes(d.id)),col=ru?colA(ru.a):(R.color[d.a]||R.color[d.b]||'');
+      const L=abiertos[d.id],u=L[L.length-1];if(u&&u[1]===t&&u[2]===col)u[1]=t+5;else L.push([t,t+5,col])}}
+  $('tlPuertas').innerHTML='<div class="seccion">Puertas de control del 4.70</div>'+D.map(d=>`<div class="gr ${abiertos[d.id].length?'':'off'}"><b>${d.id}${EMERG.has(d.id)?' · emerg.':''}</b><div class="pista" data-t0="${t0}" data-t1="${t1}">${abiertos[d.id].map(([a,b,c])=>c?`<span class="bar" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});background:${c}"></span>`:barra(a,b,'ab0','')).join('')}${ahora}</div></div>`).join('');
+  const abE={};for(const e of ESC)abE[e.id]=[];
+  for(let t=t0;t<t1;t+=5){const R=rutear(t);for(const e of ESC){if(!R.esc.has(e.id))continue;const col=R.escMal.includes(e.id)?'var(--bad)':(R.escPor[e.id]||'');
+    const L=abE[e.id],u=L[L.length-1];if(u&&u[1]===t&&u[2]===col)u[1]=t+5;else L.push([t,t+5,col])}}
+  $('tlPuertas').innerHTML+='<div class="seccion">Esclusas del 8.70</div>'+ESC.map(e=>`<div class="gr ${abE[e.id].length?'':'off'}"><b>${e.id}</b><div class="pista" data-t0="${t0}" data-t1="${t1}">${abE[e.id].map(([a,b,c])=>c?`<span class="bar" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)});background:${c}"></span>`:barra(a,b,'ab0','')).join('')}${ahora}</div></div>`).join('');
+  const paso=Math.max(30,Math.ceil((t1-t0)/6/30)*30),m=[];for(let x=t0;x<=t1;x+=paso)m.push(`<span>${hhmm(x)}</span>`);
+  $('tlEje').innerHTML=m.join('');
+}
+document.querySelector('.tl').addEventListener('click',e=>{
+  const p=e.target.closest('.pista');if(!p)return;
+  const r=p.getBoundingClientRect(),t0=+p.dataset.t0,t1=+p.dataset.t1;
+  st.t=Math.round((t0+(e.clientX-r.left)/r.width*(t1-t0))/5)*5;pintar();
+});
+
+/* ---------- reproducir el día ---------- */
+let reloj=null,paso=350;
+function parar(){clearInterval(reloj);reloj=null;$('play').textContent='▶ Reproducir'}
+$('play').onclick=()=>{
+  if(reloj){parar();return}
+  if(!st.acc.length)return;
+  const t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5-10,t1=Math.max(...st.acc.map(fin))+10;
+  if(st.t>=t1||st.t<t0)st.t=t0;
+  $('play').textContent='⏸ Pausar';
+  reloj=setInterval(()=>{st.t+=5;if(st.t>t1){st.t=t1;parar()}pintar()},paso);
+};
+$('vel').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('vel').children)x.classList.toggle('on',x===b);paso=+b.dataset.v;if(reloj){parar();$('play').click()}};
+
+/* ---------- panel de puertas ---------- */
+function panelPuertas(R){
+  $('ptTit').textContent=`Puertas a las ${hhmm(st.t)}`;
+  const chip=d=>`<button type="button" class="chip ${R.abiertas.has(d.id)?'ab':''} ${st.man[d.id]?'man':''}" data-door="${d.id}" title="${st.man[d.id]?'Fijada a mano':'Automática'}">${d.id}</button>`;
+  $('ptAb').innerHTML=D.filter(d=>R.abiertas.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
+  $('ptCe').innerHTML=D.filter(d=>!R.abiertas.has(d.id)&&!EMERG.has(d.id)).map(chip).join('')+' <span class="mut">· A18 y A21 son de emergencia</span>';
+  $('rutas').innerHTML=R.rutas.map(x=>`<li class="${x.ok?'':'mal'}"><b>${x.bus?'Sala C7/B7 · bus':'PSN '+esc(x.a.psn)} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.ok&&x.bus?'Embarque por bus a una remota desde la sala; no usa los pasillos':x.ok?(x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'}`:'Desde la sala C7/B7')+` · puertas ${x.puertas.join(' → ')||'ninguna'}`:`Sin camino: lo cruza un tramo de ${NOMC[x.por]||'otro tipo de pasajero'}`}</small></li>`).join('')+R.mezcla.map(m=>`<li class="mal"><b>Mezcla</b><small>${esc(m)}</small></li>`).join('');
+}
+function ciclar(id){if(EMERG.has(id))return;const m=st.man[id];if(!m)st.man[id]=rutear(st.t).abiertas.has(id)?'c':'a';else delete st.man[id];pintar()}
+
+/* ---------- ventana sobre la posición ---------- */
+function abrirPop(p,ev){
+  if(!PSN[p])return;
+  pop.psn=p;const t=PSN[p];
+  if(!t[pop.tipo])pop.tipo=t.nal?'nal':'int';
+  $('popTit').textContent=`PSN ${p}`;
+  $('popSub').textContent=t.nal&&t.int?`Swing gate · sala ${t.nal} nacional o ${t.int} internacional`:`Sala ${t.int||t.nal} · solo ${t.int?'internacional':'nacional'}`;
+  $('popCat').textContent=`Admite aviones de categoría ${CAT[p]}`;
+  for(const b of $('popTipo').children)b.disabled=!t[b.dataset.v];
+  pintarPop();
+  const el=$('pop');el.hidden=false;
+  try{el.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+  if(ev){const fr=el.parentElement.getBoundingClientRect(),w=el.offsetWidth;el.style.left=(ev.clientX-fr.left<fr.width/2?fr.width-w-12:12)+'px';el.style.top='12px'}
+  pintar();
+}
+function pintarPop(){
+  for(const b of $('popAcc').children)b.classList.toggle('on',b.dataset.v===pop.acc);
+  for(const b of $('popTipo').children)b.classList.toggle('on',b.dataset.v===pop.tipo);
+  $('popAdd').textContent=`Agregar: ${NOM[pop.acc].toLowerCase()} ${NOM[pop.tipo]} en la ${pop.psn}`;
+  $('popNivel').textContent=pop.acc==='des'?`Desembarca por el pasillo de 4.70 hasta ${pop.tipo==='int'?'migración':'llegadas nacionales'}.`:SALA_PUNTA.includes(pop.psn)?'Embarca desde la sala C7/B7, en la punta del 4.70.':`Embarca por la sala ${PSN[pop.psn][pop.tipo]}, en 8.70.`;
+  const n={psn:pop.psn,acc:pop.acc,tipo:pop.tipo,ini:mins($('popIni').value),dur:Math.max(5,+$('popDur').value||40)};
+  const sg=sugerir(n);
+  $('popSug').innerHTML=sg===n.ini?'<span>✓ Esa hora respeta los lapsos y tiene recorrido libre.</span>':`<span>Ingreso sugerido: <b>${hhmm(sg)}</b>, por los lapsos o porque a esa hora el recorrido se cruza con otro vuelo.</span><button type="button" id="popUsar">Usar ${hhmm(sg)}</button>`;
+  if($('popUsar'))$('popUsar').onclick=()=>{$('popIni').value=hhmm(sg);pintarPop()};
+  const L=st.acc.map((a,i)=>({...a,i})).filter(a=>a.psn===pop.psn).sort((a,b)=>a.ini-b.ini);
+  $('popLista').innerHTML=L.map(a=>`<li><span>${NOM[a.acc]} ${NOM[a.tipo]} · ${hhmm(a.ini)}–${hhmm(fin(a))}</span><button type="button" data-i="${a.i}" aria-label="Quitar">✕</button></li>`).join('');
+}
+function cerrarPop(){$('pop').hidden=true;pop.psn=null;pintar()}
+$('popX').onclick=cerrarPop;
+$('popAcc').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v){pop.acc=v;pintarPop()}};
+$('popTipo').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){pop.tipo=b.dataset.v;pintarPop()}};
+$('popIni').oninput=$('popDur').oninput=()=>pintarPop();
+$('popAdd').onclick=()=>{
+  const a={psn:pop.psn,acc:pop.acc,tipo:pop.tipo,ini:mins($('popIni').value),dur:Math.max(5,+$('popDur').value||40)};
+  if(!PSN[a.psn][a.tipo])return;
+  if(st.ej){st.acc=[];st.ej=false}
+  st.acc.push(a);resumen=null;st.t=a.ini+1;pintar();pintarPop();
+};
+$('popLista').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){st.acc.splice(+b.dataset.i,1);st.ej=false;pintar();pintarPop()}};
+$('plano870').addEventListener('click',e=>{const g=e.target.closest('[data-psn]');if(g)abrirPop(g.dataset.psn,e)});
+$('plano').addEventListener('click',e=>{const d=e.target.closest('[data-door]');if(d){ciclar(d.dataset.door);return}const g=e.target.closest('[data-psn]');if(g)abrirPop(g.dataset.psn,e)});
+$('plano').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const d=e.target.closest('[data-door]');if(d){e.preventDefault();ciclar(d.dataset.door);return}const g=e.target.closest('[data-psn]');if(!g)return;e.preventDefault();const r=g.getBoundingClientRect();abrirPop(g.dataset.psn,{clientX:r.right,clientY:r.top})});
+document.querySelector('.puertas').addEventListener('click',e=>{const d=e.target.closest('[data-door]');if(d)ciclar(d.dataset.door)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)cerrarPop()});
+
+/* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
+function pintar(){
+  const rev=revisar(),R=rutear(st.t);
+  plano(R,rev);panelPuertas(R);plano870(rev);pintarSemana();
+  $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
+  $('hora').textContent=hhmm(st.t);
+  const n=R.vis.length;
+  $('titulo').textContent=n?`${n} ${n===1?'vuelo':'vuelos'} en 4.70 a las ${hhmm(st.t)} · ${R.abiertas.size} ${R.abiertas.size===1?'puerta abierta':'puertas abiertas'}`:`Sin vuelos en 4.70 a las ${hhmm(st.t)}`;
+  const orden=st.acc.map((a,i)=>({...a,i})).sort((a,b)=>a.ini-b.ini);
+  $('lista').innerHTML=orden.length?orden.map(a=>`<li class="${activa(a)?'':'off'} ${rev.malas.has(a.i)?'mal':''}"><span class="c" style="background:${colA(a)}"></span><div><b>PSN ${esc(a.psn)} · ${NOM[a.acc]} ${NOM[a.tipo]}${a.v?' · '+esc(a.v):''}</b>${a.f?` <span class="mut" style="font-size:12px">(${esc(FUENTE[a.f]||a.f)})</span>`:''}<small>${a.bus&&a.acc==='des'?'Llega remoto en bus: no usa los pasillos del 4.70':a.bus?'Bus a remota desde la sala '+(SALA_PUNTA.includes(a.psn)?'C7/B7 (4.70)':esc(sala(a))+' (8.70)'):a.acc==='des'?'Desembarca en 4.70':SALA_PUNTA.includes(a.psn)?'Sala C7/B7 (4.70)':'Sala '+esc(sala(a))+' (8.70)'} · ingreso ${hhmm(a.ini)}, hasta ${hhmm(fin(a))}</small></div><button type="button" data-i="${a.i}" aria-label="Quitar">✕</button></li>`).join(''):'<li><span></span><div class="mut">Sin vuelos. Toca una posición en el plano para agregar uno.</div></li>';
+  $('notaEj').textContent=st.ej?'Ejemplo de muestra para ver cómo funciona; no son vuelos reales. Se borra al agregar el primero tuyo.':'';
+  const err=rev.out.filter(x=>x.n==='err').length,avi=rev.out.filter(x=>x.n==='avi').length;
+  $('avTit').textContent=err||avi?`${err} ${err===1?'choque':'choques'} y ${avi} ${avi===1?'aviso':'avisos'}`:'Sin choques';
+  $('avisos').innerHTML=rev.out.length?rev.out.sort((a,b)=>'eao'.indexOf(a.n[0])-'eao'.indexOf(b.n[0])).map(x=>`<li class="${x.n}"><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></li>`).join(''):'<li class="ok"><div><b>Nada se cruza</b><small>Ningún vuelo, sala ni pasillo choca.</small></div></li>';
+  const e8=orden.filter(a=>a.acc==='emb'&&!en470(a));
+  $('tab870').innerHTML=e8.length?e8.map(a=>`<tr><td>PSN ${esc(a.psn)}</td><td>${esc(sala(a))} · ${NOM[a.tipo]}${a.bus?' · bus':''}</td><td>${hhmm(a.ini)}–${hhmm(fin(a))}</td></tr>`).join(''):'<tr><td colspan="3" class="mut">Ningún embarque por 8.70.</td></tr>';
+  gantt(rev);
+  pintarSim();
+  lineaSalasPuertas();
+  $('t').value=st.t;
+  if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;
+  try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
+}
+function gantt(rev){
+  if(!st.acc.length){$('gantt').innerHTML='<p class="mut">Sin vuelos.</p>';$('eje').innerHTML='';$('t').min=0;$('t').max=1440;return}
+  let a0=Math.min(...st.acc.map(a=>a.ini)),a1=Math.max(...st.acc.map(a=>fin(a)+(a.tipo==='nal'?st.lap.nal:st.lap.int)));
+  a0=Math.floor((a0-15)/30)*30;a1=Math.ceil((a1+15)/30)*30;
+  const pc=m=>((m-a0)/(a1-a0)*100).toFixed(2)+'%';
+  const fila=a=>SALA_PUNTA.includes(a.psn)?'Sala C7/B7':'PSN '+a.psn;
+  const filas=[...new Set(st.acc.filter(a=>!a.bus).slice().sort((a,b)=>ORDEN.indexOf(a.psn)-ORDEN.indexOf(b.psn)).map(fila))];
+  $('gantt').innerHTML=filas.map(f=>{
+    const L=st.acc.map((a,i)=>({...a,i})).filter(a=>!a.bus&&fila(a)===f).sort((a,b)=>a.ini-b.ini);
+    let est='';
+    L.forEach((a,k)=>{const sig=L[k+1],req=sig?lapso(a,sig):(a.tipo==='nal'?st.lap.nal:st.lap.int),corto=sig&&sig.ini<fin(a)+req;
+      est+=`<span class="est ${corto?'corto':''}" style="left:${pc(fin(a))};width:calc(${pc(fin(a)+req)} - ${pc(fin(a))})" title="Lapso sugerido: ${req} min"></span>`});
+    return `<div class="gr"><b>${esc(f)}</b><div class="pista">${est}${L.map(a=>`<span class="bar ${a.tipo} ${rev.malas.has(a.i)?'mal':''}" style="left:${pc(a.ini)};width:calc(${pc(fin(a))} - ${pc(a.ini)});background:${colA(a)}">${esc(SALA_PUNTA.includes(a.psn)?a.psn+' · '+sala(a):sala(a))}</span>`).join('')}${st.t>=a0&&st.t<=a1?`<span class="ahora" style="left:${pc(st.t)}"></span>`:''}</div></div>`;
+  }).join('');
+  const paso=Math.max(30,Math.ceil((a1-a0)/6/30)*30),marcas=[];
+  for(let m=a0;m<=a1;m+=paso)marcas.push(`<span>${hhmm(m)}</span>`);
+  $('eje').innerHTML=marcas.join('');
+  $('t').min=a0;$('t').max=a1;
+}
+
+$('lista').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){st.acc.splice(+b.dataset.i,1);resumen=null;pintar();if(pop.psn)pintarPop()}};
+$('ejemplo').onclick=()=>{if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;st.acc=EJEMPLO.map(a=>({...a}));st.ej=true;st.hoy=false;st.t=615;st.man={};pintar()};
+$('hoyBtn').onclick=()=>{st.semana=semanaNueva();irDia(6)};
+function irDia(k){
+  parar();
+  if(st.semana&&st.semana[st.dia]&&!st.ej)st.semana[st.dia].acc=st.acc;
+  st.dia=k;st.acc=st.semana[k].acc;st.ej=false;st.hoy=true;st.man={};
+  st.t=st.acc.length?Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5+5:300;
+  resumen=null;pintar();
+}
+let resumen=null;
+function resumirSemana(){
+  const guard=st.acc,res=[];
+  for(const d of st.semana){
+    st.acc=d===st.semana[st.dia]?guard:d.acc;
+    const rev=revisar(),T=simular();
+    res.push({sal:st.acc.filter(a=>a.acc==='emb').length,lle:st.acc.filter(a=>a.acc==='des').length,cam:T.filter((x,i)=>i&&x.h!==T[i-1].h&&x.h!=='lib').length,err:rev.out.filter(x=>x.n==='err').length,tramos:T.length});
+  }
+  st.acc=guard;return res;
+}
+function pintarSemana(){
+  if(!st.semana){$('dias').innerHTML='';return}
+  if(!resumen)resumen=resumirSemana();
+  $('dias').innerHTML=st.semana.map((d,k)=>{const r=resumen[k];return `<button type="button" class="dia ${k===st.dia&&!st.ej?'on':''}" data-k="${k}"><b>${esc(d.n)}</b><small>${r.sal} salidas · ${r.lle} llegadas</small><small>${r.err?`<span class="mal">${r.err} choques</span>`:'sin choques'} · ${r.tramos} config.</small></button>`}).join('');
+  const d=st.semana[st.dia],cuenta={};for(const a of d.acc)if(a.acc==='emb')cuenta[a.f]=(cuenta[a.f]||0)+1;
+  $('semTit').textContent=st.ej?'Ejemplo de muestra (no es la semana)':`Semana del 14 al 20 de diciembre · viendo el ${d.n}`;
+  if(cuenta.tablero||d.acc.some(a=>a.f==='tablero')){const av=REAL19.length,ci=d.acc.filter(a=>a.f==='tablero'&&a.tipo==='int').length;
+    $('semNota').textContent=`Operación real del sábado 19, leída de la captura del tablero de posiciones de OPAIN: ${av} aviones en las posiciones 15 a 27, ${d.acc.filter(a=>a.acc==='emb').length} embarques y ${d.acc.filter(a=>a.acc==='des').length} desembarques (${ci} internacionales). Las horas de entrada y salida se midieron sobre la imagen (±3 min); el desembarque se toma al entrar y el embarque en los ${ANTES} minutos antes de salir. No incluye la 26 (sin sala) ni el bloqueo de la 22 de 08:00 a 09:50. ${d.acc.filter(a=>a.bus&&a.acc==='des').length} llegadas fueron remotas (bus al empezar la barra) y ${d.acc.filter(a=>a.bus&&a.acc==='emb').length} salidas remotas (bus al final): esas no usan los pasillos del 4.70.`;}
+  else $('semNota').textContent=`Salidas del ${d.n}: ${cuenta.real||0} reales de ese día, ${(cuenta.real14||0)+(cuenta.real20||0)} vistas otro día de la semana con la misma puerta, ${cuenta.visto||0} vistas en tableros sin fecha y ${cuenta.banco||0} estimadas con el banco de pruebas de la app. Las llegadas se estiman con la rotación de cada avión: desembarca en la misma posición antes de su salida. Cuando la posición ya tiene avión, el vuelo embarca por bus a una remota desde la misma sala (${d.acc.filter(a=>a.bus).length} ese día). Es una simulación aproximada, no la operación real.`;
+}
+document.querySelector('.semana').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)irDia(+b.dataset.k)});
+$('vaciar').onclick=()=>{st.acc.length=0;resumen=null;pintar();if(pop.psn)pintarPop()};
+$('auto').onclick=()=>{st.man={};pintar()};
+$('t').oninput=e=>{parar();st.t=+e.target.value;pintar()};
+for(const [id,k] of [['lapMin','min'],['lapNal','nal'],['lapInt','int']])$(id).oninput=e=>{st.lap[k]=Math.max(0,+e.target.value||0);resumen=null;pintar();if(pop.psn)pintarPop()};
+
+const okOps=L=>Array.isArray(L)&&L.every(a=>a&&PSN[a.psn]&&(a.acc==='des'||PSN[a.psn][a.tipo])&&isFinite(a.ini)&&isFinite(a.dur));
+function valido(d){return d&&okOps(d.acc)&&Array.isArray(d.semana)&&d.semana.length===7&&d.semana.every(x=>okOps(x.acc))}
+function arrancar(d){
+  if(valido(d))st={...st,...d};
+  else try{const g=JSON.parse(localStorage.getItem('swingSemana3')||'null');if(valido(g))st={...st,...g}}catch(e){}
+  if(!st.semana){st.semana=semanaNueva();st.dia=5;st.acc=st.semana[5].acc;st.t=375}
+  else if(!st.ej)st.acc=st.semana[st.dia].acc;
+  if(!st.lap)st.lap={min:20,nal:30,int:45};
+  if(!st.man||typeof st.man!=='object')st.man={};
+  $('lapMin').value=st.lap.min;$('lapNal').value=st.lap.nal;$('lapInt').value=st.lap.int;
+  pintar();
+}
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling;
+  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of z.children)x.classList.toggle('on',x===b);if(b.dataset.z)lz.dataset.z=b.dataset.z;else delete lz.dataset.z;try{localStorage.setItem('swingZoom',b.dataset.z)}catch(_){}};
+  let g=null;try{g=localStorage.getItem('swingZoom')}catch(_){}if(g!==null){const b=[...z.children].find(x=>x.dataset.z===g);if(b)b.click()}}
+window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
+}
+</script>
+<style>
+/* barra del reloj fija arriba, para mover la hora sin volver al principio */
+.top{display:contents}
+.reloj{position:sticky;top:0;z-index:4;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:8px 0;margin-inline:-4px;padding-inline:4px}
+@media(min-width:1500px){main{max-width:1440px}.plan{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:980px){.plan .puertas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}.plan .puertas h3,.plan .puertas>small,.plan .puertas .rutas{grid-column:1/-1}}
+@media(max-width:700px){
+  main{padding:12px 10px 40px}
+  h1{font-size:26px}h2{font-size:19px}
+  .top>p{font-size:14px}
+  .reloj{gap:6px 10px}.reloj b{font-size:22px}
+  .reloj input[type=range]{order:3;flex-basis:100%;min-width:0}
+  #play{min-width:0;flex:none;white-space:nowrap;padding:0 14px}
+  .reloj>span{margin-left:auto}
+  .reloj .vel{order:4;flex:1 1 100%}.reloj .vel button{flex:1;padding:0 6px;min-height:38px}
+  .ley{font-size:12px;gap:4px 12px}
+  .dias{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+  .dia{flex:none;scroll-snap-align:start}
+  figure{padding:8px 4px 4px;border-radius:12px}
+  figcaption{font-size:13px}
+  .plan .puertas{display:block}
+  .lap{grid-template-columns:minmax(0,1fr)}
+  .gr{grid-template-columns:64px minmax(0,1fr);gap:6px}.gr b{font-size:12px}
+  .eje{margin-left:70px;font-size:11px}
+  .tl .gr{grid-template-columns:70px minmax(0,1fr)}.tl .eje{margin-left:76px}
+  .bar{font-size:10px;padding:0 3px}
+  .fila .btn{flex:1 1 45%}
+  .carga .fila2 label,.carga .fila2 input{width:100%}.carga .fila2>*{flex:1 1 100%}
+  .carga .btn{width:100%}
+  .tabla3 b{font-size:24px}
+}
+@media(hover:none){.chip{min-height:44px;min-width:52px}}
+</style>
+<style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}}</style>
+</body>
+</html>

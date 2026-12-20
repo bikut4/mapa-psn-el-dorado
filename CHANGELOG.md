@@ -1,5 +1,11 @@
 # Historial
 
+## Módulo swing gate (carpeta `swing-gate/`)
+
+- Página aparte, independiente del mapa: flujo de pasajeros nacionales e internacionales por los niveles 4.70 y 8.70 del muelle internacional, puertas de control, esclusas y cambios de sala.
+- Planos dibujados sobre las fotos de los planos del 4.70 y el 8.70. Se ve en celular, tablet y computador.
+- No se arma con `tools/build.py`: se edita directo en `swing-gate/index.html`.
+
 ## v77 — radar en vivo para la asignación
 
 - Nuevo botón **📡 Radar en vivo** en *Últimos aterrizajes*: consulta OpenSky con el recuadro de SKBO y suma las llegadas que se acercan a la lista de asignación.
