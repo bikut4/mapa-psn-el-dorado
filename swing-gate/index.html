@@ -98,7 +98,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
-    <figcaption>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 abre a la punta: de ahí va al puente 20, o por B7 al de la 19. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</figcaption>
+    <figcaption>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
       <h3 id="popTit">PSN</h3>
@@ -297,10 +297,10 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <h2>Lo que salió de tus planos</h2>
     <ul class="hall">
       <li><b>Nivel 4.70: desembarque y sala C7/B7</b><small>Cada cara del muelle tiene su pasillo de desembarque. El de la cara 19–11 lleva a llegadas nacionales y el de la cara 22–27 a migración. En la punta está la sala C7/B7, que atiende la 19 y la 20.</small></li>
-      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde llega el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala abre a la punta: al puente 20 directo y al de la 19 por B7. Los vuelos con bus al empezar llegan remotos y los que tienen bus al final salen remotos: no usan estos pasillos.</small></li>
+      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde llega el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala va al puente 20 por su puerta de la punta y al de la 19 por B7; quien llega a la 20 sale por B6. Los vuelos con bus al empezar llegan remotos y los que tienen bus al final salen remotos: no usan estos pasillos.</small></li>
       <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su salida (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando otro tipo de pasajero a la misma hora: nacionales, internacionales que llegan (todavía sin migración) e internacionales que salen. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con la salida del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
       <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 salen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
-      <li><b>Por confirmar</b><small>La ubicación de cada puerta sale de leer las fotos de los planos (±10 m). Que la sala C7/B7 llegue al puente 20 sin pasar por una puerta de control es una lectura del plano. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
+      <li><b>Por confirmar</b><small>La ubicación de cada puerta sale de leer las fotos de los planos (±10 m). La puerta de la sala hacia el puente 20 no tiene número en el plano: el módulo la abre solo cuando la 20 embarca desde la sala. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
     </ul>
   </div>
   <div>
@@ -373,24 +373,27 @@ const ORDEN=['22','24','27','20','19','17','15','13','12','11'];
    Arriba la cara 22–27 (pasillo a migración), abajo la cara 19–11 (pasillo a llegadas nacionales).
    B4 y B2 están en los pasos transversales entre las dos caras: abiertas, unen un pasillo con el otro. */
 const N={
-  T:{x:172,y:296,t:'Punta · puente 20'},
+  T:{x:172,y:276,t:'Punta · puente 20'},P:{x:172,y:326,t:'Punta · lado de B7'},
   R0:{x:300,y:211,t:'Pasillo a migración · punta'},R1:{x:488,y:211},R2:{x:928,y:211},R3:{x:1040,y:211},
   L0:{x:250,y:382,t:'Pasillo nacional · punta'},L1:{x:488,y:382},L2:{x:928,y:382},L3:{x:1040,y:382},
   H:{x:300,y:300,t:'Sala C7/B7'}
 };
 /* puertas de control: une a con b */
 const D=[
-  {id:'B6',a:'T',b:'R0',x:172,y:236},{id:'B7',a:'T',b:'L0',x:172,y:356},
+  {id:'B6',a:'T',b:'R0',x:172,y:236},{id:'B7',a:'P',b:'L0',x:172,y:356},
   {id:'B5',a:'R0',b:'R1',x:421,y:211},{id:'B3',a:'R1',b:'R2',x:527,y:211},{id:'B1',a:'R2',b:'R3',x:1019,y:211},
   {id:'B8',a:'L0',b:'L1',x:326,y:382},{id:'B9',a:'L1',b:'L2',x:527,y:382},{id:'B10',a:'L2',b:'L3',x:961,y:382},
   {id:'A21',a:'H',b:'R0',x:398,y:243},{id:'A18',a:'H',b:'L1',x:398,y:364},
   {id:'B4',a:'R1',b:'L1',x:488,y:290},{id:'B2',a:'R2',b:'L2',x:928,y:290}
 ];
-/* la sala C7/B7 abre a la punta (T) sin puerta de control: de ahí al puente 20, o por B7 al de la 19 */
-const ENLACE=[['H','T']];
+/* la sala C7/B7 va al puente 20 por su puerta de la punta (sin número; solo se abre cuando la 20 embarca
+   desde la sala) y al de la 19 por B7. Quien llega a la 20 sale por B6. */
+/* pasos sin puerta de control: no se listan; se marcan usados cuando un recorrido pasa por ellos */
+const PASOS=[{id:'s20',a:'H',b:'T',x:194,y:280,v:1},{id:'s19',a:'H',b:'P',x:194,y:330,v:1},{id:'pt',a:'T',b:'P',x:172,y:304,v:1}];
+const DD=D.concat(PASOS),ESPASO=new Set(PASOS.map(x=>x.id));
 /* A18 y A21 son de emergencia */
 const EMERG=new Set(['A18','A21']),FUERA=new Set(['A18','A21']);
-const PUERTA=Object.fromEntries(D.map(d=>[d.id,d]));
+const PUERTA=Object.fromEntries(DD.map(d=>[d.id,d]));
 /* dónde se une cada puente al pasillo */
 const ENTRA={'22':'R0','24':'R1','27':'R2','20':'T','19':'L0','17':'L1','15':'L2','13':'L3','12':'L3','11':'L3'};
 /* puentes del 4.70: del pasillo al avión */
@@ -609,7 +612,7 @@ function rutear0(t,ya=new Set()){
   /* cada clase prefiere su lado: entrar al pasillo del otro lado cuesta más */
   const castigo=(n,c)=>c==='nal'?(n[0]==='R'?3:0):(n[0]==='L'?3:0);
   function probar(orden){
-    const dueno={},color={},abiertas=new Set(),rutas=[],malas=new Set();
+    const dueno={},color={},abiertas=new Set(),pasos=new Set(),rutas=[],malas=new Set();
     for(const a of orden){
       const c=clase(a);
       if(a.bus){
@@ -618,11 +621,11 @@ function rutear0(t,ya=new Set()){
       }
       if(a.acc==='emb'){
         /* de la sala a la punta; la 19 sigue por B7 hasta su puente */
-        const req=a.psn==='20'?{n:['H','T'],d:[]}:{n:['H','T','L0'],d:['B7']};
+        const req=a.psn==='20'?{n:['H','T'],d:['s20']}:{n:['H','P','L0'],d:['s19','B7']};
         const malo=req.n.find(n=>{const o=dueno[n]||FIJO[n];return o&&o!==c});
         if(malo||req.d.some(cerradaMan)){rutas.push({a,ok:false,por:malo?dueno[malo]:null});malas.add(a.i);continue}
-        for(const n of req.n){dueno[n]=c;color[n]=color[n]||colA(a)}for(const q of req.d)abiertas.add(q);
-        rutas.push({a,ok:true,nodos:req.n,puertas:req.d});continue;
+        for(const n of req.n){dueno[n]=c;color[n]=color[n]||colA(a)}for(const q of req.d)(ESPASO.has(q)?pasos:abiertas).add(q);
+        rutas.push({a,ok:true,nodos:req.n,puertas:req.d.filter(q=>!ESPASO.has(q)),pasos:req.d});continue;
       }
       const ini=a.acc==='des'?ENTRA[a.psn]:'H',fin_=a.acc==='des'?SALIDA[a.tipo]:ENTRA[a.psn];
       const libre=n=>{const o=dueno[n]||FIJO[n];return !o||o===c};
@@ -632,11 +635,11 @@ function rutear0(t,ya=new Set()){
       for(;;){
         let n=null;for(const k in dist)if(!hecho.has(k)&&(n===null||dist[k]<dist[n]))n=k;
         if(n===null||n===fin_)break;hecho.add(n);
-        for(const d of D){
+        for(const d of DD){
           if(cerradaMan(d.id)||FUERA.has(d.id))continue;
           const m=d.a===n?d.b:d.b===n?d.a:null;
           if(!m||hecho.has(m)||!libre(m))continue;
-          const v=dist[n]+(ya.has(d.id)?.3:1)+castigo(m,c);
+          const v=dist[n]+(d.v?.1:ya.has(d.id)?.3:1)+castigo(m,c);
           if(!(m in dist)||v<dist[m]){dist[m]=v;prev[m]={n,d:d.id}}
         }
       }
@@ -647,10 +650,10 @@ function rutear0(t,ya=new Set()){
       const nodos=[fin_],puertas=[];let k=fin_;
       while(prev[k]){puertas.unshift(prev[k].d);k=prev[k].n;nodos.unshift(k)}
       for(const n of nodos){dueno[n]=c;color[n]=color[n]||colA(a)}
-      for(const q of puertas)abiertas.add(q);
-      rutas.push({a,ok:true,nodos,puertas});
+      for(const q of puertas)(ESPASO.has(q)?pasos:abiertas).add(q);
+      rutas.push({a,ok:true,nodos,puertas:puertas.filter(q=>!ESPASO.has(q)),pasos:puertas});
     }
-    return {dueno,color,abiertas,rutas,malas};
+    return {dueno,color,abiertas,pasos,rutas,malas};
   }
   /* si alguno queda sin camino, se prueba atendiendo primero a los que fallaron */
   let r=probar(vis);
@@ -660,10 +663,11 @@ function rutear0(t,ya=new Set()){
     if(r2.malas.size<r.malas.size)r=r2;else break;
   }
   r.rutas.sort((x,y)=>vis.indexOf(x.a)-vis.indexOf(y.a));
+  const enl=[...r.pasos].map(id=>[PUERTA[id].a,PUERTA[id].b]);
   const {dueno,color,abiertas,rutas,malas}=r;
   /* las puertas que ya estaban abiertas siguen así mientras no junten dos tipos de pasajero */
   const limpio=set=>{const par={},raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
-    for(const id of set){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of ENLACE)par[raiz(x)]=raiz(y);
+    for(const id of set){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of enl)par[raiz(x)]=raiz(y);
     const g={};for(const n in N){const o=dueno[n]||FIJO[n];if(!o)continue;const k=raiz(n);(g[k]=g[k]||new Set()).add(o)}
     return Object.values(g).every(x=>x.size<2)};
   for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&st.man[id]!=='c'){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
@@ -672,7 +676,7 @@ function rutear0(t,ya=new Set()){
   /* ¿alguna puerta abierta junta tramos de distinta clase, o las dos salidas? */
   const mezcla=[];
   const par={};const raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
-  for(const id of abiertas){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of ENLACE)par[raiz(x)]=raiz(y);
+  for(const id of abiertas){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of enl)par[raiz(x)]=raiz(y);
   const grupos={};
   for(const n in N){const r=raiz(n);(grupos[r]=grupos[r]||new Set());if(dueno[n])grupos[r].add(dueno[n]);if(n==='R3')grupos[r].add('migración');if(n==='L3')grupos[r].add('llegadas nacionales')}
   for(const r in grupos){
@@ -789,7 +793,7 @@ const AVION=(x,y,r,on,s=.5)=>`<g transform="translate(${x} ${y}) rotate(${r}) sc
 const linea=pts=>pts.map(p=>p.join(',')).join(' ');
 const bloque=(x,y,w,hh,t,op=.11)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
-const TR={T:[[150,244,44,100]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
+const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
   L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
 function plano(R,rev){
   const uso={};for(const a of R.vis)if(!a.bus)uso[a.psn]=a;
@@ -826,8 +830,8 @@ function plano(R,rev){
   R.rutas.forEach((x,k)=>{
     if(!x.ok||x.bus)return;
     const a=x.a,o=((k%5)-2)*4;let pts;
-    if(a.acc==='des'){pts=[PTO[a.psn]];x.nodos.forEach((n,i)=>{if(i){const d=PUERTA[x.puertas[i-1]];pts.push([d.x,d.y])}pts.push([N[n].x,N[n].y])});pts.push(EXIT[x.nodos[x.nodos.length-1]])}
-    else{pts=[[N.H.x,N.H.y],[N.T.x+12,N.T.y]];if(a.psn==='19')pts.push([PUERTA.B7.x+12,PUERTA.B7.y],[N.L0.x,N.L0.y]);pts.push(PTO[a.psn])}
+    if(a.acc==='des'){pts=[PTO[a.psn]];x.nodos.forEach((n,i)=>{if(i){const d=PUERTA[x.pasos[i-1]];pts.push([d.x,d.y])}pts.push([N[n].x,N[n].y])});pts.push(EXIT[x.nodos[x.nodos.length-1]])}
+    else{pts=[[N.H.x,N.H.y]];if(a.psn==='19')pts.push([194,330],[N.P.x+8,N.P.y],[PUERTA.B7.x+8,PUERTA.B7.y],[N.L0.x,N.L0.y]);else pts.push([194,280],[N.T.x+8,N.T.y]);pts.push(PTO[a.psn])}
     pts=pts.map(([px,py])=>[px,py+o]);
     const mal=rev.malas.has(a.i);
     h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3.2" stroke-linejoin="round" ${a.acc==='des'?'stroke-dasharray="9 5"':''} marker-end="url(#m${mal?'bad':clave(a)})"/>`;
