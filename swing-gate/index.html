@@ -44,7 +44,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia" style="grid-column:1/-1">ⓘ Cómo usar la app</button></div></div></div>
+    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
   </div>
   <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: embarque o desembarque en bus</span><span style="color:var(--bad)">⚠ Error: no puede operar normal</span><span class="avT">△ Alerta: para revisar</span></div></details>
 </section>
@@ -379,12 +379,15 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 </section>
 
 <style>
-.pasos{margin-top:30px}
-.pasos ol{margin:0;padding-left:22px;max-width:70ch}
-.pasos li{margin:6px 0}
+.pasosCaja{max-height:90vh;overflow:auto}
+.pasosCaja ol{margin:8px 0;padding-left:22px}
+.pasosCaja li{margin:6px 0}
+.pasosRol{margin:0 0 6px;color:var(--mut);font-size:15px}
+.pasosCaja li.rel{font-weight:700}
+.pasosCaja li.rel::marker{color:var(--emb)}
 </style>
-<section class="pasos">
-  <h2>Qué se hace en cada cambio de sala</h2>
+<div class="guia" id="pasosDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pasosTit">
+  <div class="guiaCaja pasosCaja"><h3 id="pasosTit" style="margin:0 0 4px;font-size:20px">Qué se hace en cada cambio de sala</h3><p class="pasosRol" id="pasosRol"></p>
   <ol>
     <li>Termina la operación actual: embarca o desembarca el último pasajero por la sala en uso.</li>
     <li>Se cierran las puertas del recorrido anterior.</li>
@@ -393,7 +396,8 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <li>Empieza la nueva operación.</li>
   </ol>
   <p class="nota">Pasos genéricos. Valídalos contra el procedimiento vigente de OPAIN antes de usarlos en la operación.</p>
-</section>
+  <div class="guiaBot" style="margin-top:12px"><button type="button" class="btn" id="pasosCerrar">Entendido</button></div></div>
+</div>
 
 <div class="guia" id="aviso" hidden role="alertdialog" aria-modal="true" aria-labelledby="avisoTit">
   <div class="guiaCaja" style="border-top:6px solid var(--bad)"><h3 id="avisoTit" style="margin:0 0 6px;font-size:20px;color:var(--bad)"></h3><div id="avisoTxt"></div><div class="guiaBot" id="avisoBot" style="margin-top:14px"></div></div>
@@ -427,25 +431,41 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['p470','Plano 4.70 · desembarque y sala C7/B7',[niv[0],pl[0]],null,1],
     ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[2]],null,1],
     ['conj','Tablero de los dos niveles',[q('#secTab')],null,1],
+    ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
+    ['semana','Semana y día',[q('.semana')],'semTit'],
+    ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
+    ['carga','Cargar la operación del día',[q('section.carga')]],
     ['pant','Pantalla para pasajeros (desembarques)',[q('#secPant')]],
     ['simu','Simulador de rutas',[q('#secSim')],'simTitS'],
     ['reco','Configuración recomendada',[q('#secReco')]],
     ['danos','Estado de las puertas',[q('#secDan')],'danTit'],
-    ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
-    ['semana','Semana y día',[q('.semana')],'semTit'],
-    ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
     ['tl','Línea de tiempo de salas y puertas',[q('section.tl')]],
     ['gantt','Línea de tiempo por posición',[q('section.gantt')]],
     ['sim','Cómo debieron estar las salas y puertas',[q('section.sim')],'simTit'],
-    ['carga','Cargar la operación del día',[q('section.carga')]],
     ['lectura','Lo que salió de los planos',[q('section.lectura')]],
-    ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]],
-    ['pasos','Qué se hace en cada cambio de sala',[q('section.pasos')]]];
-  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true}};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.vis.corte===undefined)pref.vis.corte=false;
+    ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]]];
+  /* ventanas: cada una agrupa las secciones de un mismo uso; solo se ve una a la vez.
+     [clave, nombre corto, título, para quién, secciones, pasos del cambio de sala que más le tocan, nota de esos pasos] */
+  const V=[
+    ['planos','Planos','Planos de los dos niveles','Para quien abre y cierra puertas y esclusas en el turno.',['p470','p870','conj','corte'],[2,4],'El plano marca qué puertas cerrar (paso 2) y cuáles abrir (paso 4).'],
+    ['oper','Operación','Operación del día','Para quien programa el día, revisa los choques y atiende a los pasajeros.',['semana','avisos','carga','pant'],[1,5],'La lista de vuelos dice cuándo termina una operación (paso 1) y cuándo empieza la siguiente (paso 5).'],
+    ['herr','Herramientas','Herramientas','Para probar recorridos y resolver puertas dañadas antes de mover algo.',['simu','reco','danos'],[2,3,4],'Úsalas para saber qué cerrar, qué tramos esterilizar y qué abrir (pasos 2 a 4).'],
+    ['anal','Análisis','Análisis del día','Para supervisión: cómo debieron estar las salas y las puertas, hora por hora.',['tl','gantt','sim'],[3],'Las líneas de tiempo muestran cuánto tiempo queda para esterilizar entre un vuelo y el siguiente (paso 3).'],
+    ['ref','Referencia','Referencia','Lapsos entre vuelos, fuentes y lo que se leyó de los planos.',['lectura','fuentes'],[3],'Los lapsos sugeridos son el tiempo que hay para el cambio de sala, sobre todo para esterilizar (paso 3).']];
+  const VDE={};for(const v of V)for(const k of v[4])VDE[k]=v[0];
+  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
   const guarda=()=>{try{localStorage.setItem('swingVista',JSON.stringify(pref))}catch(_){}};
   const main=q('main'),secs={};
+  /* barra de ventanas, antes de la primera sección */
+  const barra=document.createElement('nav');barra.className='ventanas';barra.id='ventanas';barra.setAttribute('aria-label','Ventanas');
+  barra.innerHTML=V.map(v=>`<button type="button" data-ven="${v[0]}">${v[1]}</button>`).join('');
+  main.appendChild(barra);
+  const cabezas={};
+  for(const v of V){const c=document.createElement('div');c.className='venCab';c.dataset.v=v[0];
+    c.innerHTML=`<div><h2>${v[2]}</h2><p>${v[3]}</p></div><button type="button" class="btn suave pasosBtn" data-ven="${v[0]}" aria-haspopup="dialog">ⓘ Qué se hace en cada cambio de sala</button>`;
+    main.appendChild(c);cabezas[v[0]]=c}
   for(const [k,t,els,sub,sin] of S){
-    const d=document.createElement('details');d.className='sec'+(sin?' sinCaja':'');d.dataset.k=k;
+    const d=document.createElement('details');d.className='sec'+(sin?' sinCaja':'');d.dataset.k=k;d.dataset.v=VDE[k];
     d.innerHTML=`<summary><span><span class="st">${t}</span><br><span class="sub"></span></span></summary><div class="cuerpo"></div>`;
     const c=d.querySelector('.cuerpo');
     for(const e of els){if(!e)continue;if(e.matches('h2.nivel'))e.remove();else c.appendChild(e)}
@@ -456,27 +476,48 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     d.open=!!pref.open[k];d.hidden=pref.vis[k]===false;
     d.addEventListener('toggle',()=>{pref.open[k]=d.open;guarda()});
   }
-  /* lo de abajo de la página (al final, después de las secciones) */
-  const lista=q('#menuLista');
-  const GR={p470:'Planos',pant:'Pasajeros',simu:'Herramientas',semana:'Operación',tl:'Análisis',lectura:'Referencia'};
-  lista.innerHTML=S.map(([k,t])=>(GR[k]?`<b class="mg">${GR[k]}</b>`:'')+`<label><input type="checkbox" data-k="${k}" ${pref.vis[k]===false?'':'checked'}>${t}</label>`).join('');
+  /* las cabezas quedan justo antes de la primera sección de su ventana */
+  for(const v of V){const p=secs[v[4][0]].d;p.before(cabezas[v[0]])}
+  const ponVen=(w,quieto)=>{pref.ven=w;
+    for(const k in secs)secs[k].d.classList.toggle('fueraVen',VDE[k]!==w);
+    for(const k in cabezas)cabezas[k].hidden=k!==w;
+    for(const b of barra.children){const on=b.dataset.ven===w;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
+    document.body.dataset.ven=w;guarda();if(menu&&!menu.hidden)pintaMenu(w);
+    if(!quieto){const r=barra.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)barra.scrollIntoView({block:'start',behavior:'smooth'})}};
+  barra.onclick=e=>{const b=e.target.closest('button');if(b)ponVen(b.dataset.ven)};
+  /* ventana del cambio de sala, con los pasos que más le tocan a cada una */
+  const dlg=q('#pasosDlg');let antesFoco=null;
+  const abrePasos=w=>{const v=V.find(x=>x[0]===w)||V[0];q('#pasosRol').textContent=`En la ventana ${v[1]}: ${v[6]}`;
+    dlg.querySelectorAll('ol li').forEach((li,i)=>li.classList.toggle('rel',v[5].includes(i+1)));
+    antesFoco=document.activeElement;dlg.hidden=false;q('#pasosCerrar').focus()};
+  const cierraPasos=()=>{dlg.hidden=true;antesFoco?.focus?.()};
+  main.addEventListener('click',e=>{const b=e.target.closest('.pasosBtn');if(b)abrePasos(b.dataset.ven)});
+  q('#pasosCerrar').onclick=cierraPasos;dlg.addEventListener('click',e=>{if(e.target===dlg)cierraPasos()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)cierraPasos()});
+  /* menú: una pestaña por ventana y una de ajustes; cada una muestra solo lo suyo */
+  const lista=q('#menuLista'),tabs=q('#menuTabs'),ajus=q('#menuAjus');let tabMenu=pref.ven;
+  tabs.innerHTML=V.map(v=>`<button type="button" role="tab" data-t="${v[0]}">${v[1]}</button>`).join('')+'<button type="button" role="tab" data-t="ajus">⚙ Ajustes</button>';
+  const pintaMenu=t=>{tabMenu=t;for(const b of tabs.children){const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on))}
+    ajus.hidden=t!=='ajus';lista.hidden=t==='ajus';if(t==='ajus')return;
+    const v=V.find(x=>x[0]===t);lista.innerHTML=`<p class="menuRol">${v[3]}</p>`+v[4].map(k=>{const t2=S.find(x=>x[0]===k)[1];return `<label><input type="checkbox" data-k="${k}" ${secs[k].d.hidden?'':'checked'}>${t2}</label>`}).join('')+`<button type="button" class="menuPasos pasosBtn" data-ven="${t}">ⓘ Qué se hace en cada cambio de sala</button>`};
+  tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='ajus')pintaMenu(t);else ponVen(t,true)};
   lista.onchange=e=>{const k=e.target.dataset.k;if(!k)return;pref.vis[k]=e.target.checked;secs[k].d.hidden=!e.target.checked;if(e.target.checked){secs[k].d.open=true}guarda()};
-  const fija=()=>{for(const i of lista.querySelectorAll('input'))i.checked=!secs[i.dataset.k].d.hidden};
+  lista.addEventListener('click',e=>{const b=e.target.closest('.pasosBtn');if(b){cerrarMenu();abrePasos(b.dataset.ven)}});
   q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='guia'){cerrarMenu();q('#guiaBtn').click();return}if(m==='perso'){cerrarMenu();window.__perso();return}
-    for(const k in secs){const d=secs[k].d;
-      if(m==='planos'){d.hidden=!(k==='p470'||k==='p870'||k==='conj');if(!d.hidden)d.open=true}
+    for(const k in secs){const d=secs[k].d,aqui=VDE[k]===pref.ven;
       if(m==='todo')d.hidden=false;
-      if(m==='abrir'&&!d.hidden)d.open=true;
-      if(m==='cerrar')d.open=false;
+      if(m==='abrir'&&!d.hidden&&aqui)d.open=true;
+      if(m==='cerrar'&&aqui)d.open=false;
       pref.vis[k]=!d.hidden;pref.open[k]=d.open}
-    fija();guarda();cerrarMenu()};
+    guarda();cerrarMenu()};
   const btn=q('#menuBtn'),menu=q('#menu');
   const cerrarMenu=()=>{menu.hidden=true;btn.setAttribute('aria-expanded','false')};
-  btn.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden))};
+  btn.onclick=e=>{e.stopPropagation();if(menu.hidden)pintaMenu(pref.ven);menu.hidden=!menu.hidden;btn.setAttribute('aria-expanded',String(!menu.hidden))};
   document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.menuW'))cerrarMenu()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){cerrarMenu();btn.focus()}});
+  ponVen(pref.ven,true);
   /* el resumen de algunas secciones repite su título vivo (día elegido, choques…) */
-  return {resumen(){for(const k in secs){const {d,sub}=secs[k];if(!sub)continue;const el=document.getElementById(sub);if(el)d.querySelector('.sub').textContent=el.textContent}}};
+  return {ven:()=>pref.ven,ponVen,ir(k){if(VDE[k]&&VDE[k]!==pref.ven)ponVen(VDE[k],true)},resumen(){for(const k in secs){const {d,sub}=secs[k];if(!sub)continue;const el=document.getElementById(sub);if(el)d.querySelector('.sub').textContent=el.textContent}}};
 })();
 /* ---------- posiciones: tabla oficial sala–PSN y categorías de las reglas de la app ---------- */
 const PSN={
@@ -1120,7 +1161,7 @@ function verReco(){
     <ul class="rutas">${R.rutas.map(x=>`<li><b>PSN ${x.a.psn} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.bus?'Por bus, sin pasillos':x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'} por ${x.puertas.join(' → ')||'ninguna puerta'}`:`Desde la sala C7/B7 por ${x.puertas.join(' → ')||'su puerta de la punta'}`}</small></li>`).join('')}${ops.filter(a=>a.acc==='emb'&&!SALA_PUNTA.includes(a.psn)&&!a.bus).map(a=>`<li><b>PSN ${a.psn} · ${NOM[a.acc]} ${NOM[a.tipo]}</b><small>Por el 8.70, sala ${esc(sala(a))}</small></li>`).join('')}</ul>
     <button type="button" class="btn suave" id="recoSim">Ver en el simulador</button></div>`;
   $('recoSim').onclick=()=>{SIM.ab=new Set(R.abiertas);SIM.fl={};for(const a of ops)if(!a.bus&&en470(a))SIM.fl[a.psn]=(a.acc==='des'?'d':'e')+a.tipo;renderSim();
-    const d=document.querySelector('details.sec[data-k=simu]');if(d){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth'})}};
+    VISTA.ir('simu');const d=document.querySelector('details.sec[data-k=simu]');if(d){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth'})}};
 }
 $('secReco').addEventListener('change',e=>{const k=e.target.dataset.r;if(k){e.target.checked?RECO.sel.add(k):RECO.sel.delete(k)}});
 $('secReco').addEventListener('click',e=>{
@@ -1571,7 +1612,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   const pon=v=>{document.body.dataset.nivel=v;for(const b of ns.children)b.classList.toggle('on',b.dataset.n===v);
     for(const k of v==='todo'?['p470','p870','conj']:v==='conj'?['conj']:['p'+v]){const d=document.querySelector(`details.sec[data-k="${k}"]`);if(d){d.hidden=false;d.open=true}}
     try{localStorage.setItem('swingNivel',v)}catch(_){}};
-  ns.onclick=e=>{const b=e.target.closest('button');if(b){pon(b.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}};pon(n);
+  ns.onclick=e=>{const b=e.target.closest('button');if(b){VISTA.ir('p470');pon(b.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}};pon(n);
   const ancho=matchMedia('(min-width:980px)').matches;for(const d of document.querySelectorAll('details.lado'))d.open=ancho;
   }
 /* ---------- guía de uso: resalta cada parte y muestra el botón del que habla ---------- */
@@ -1583,9 +1624,10 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
   ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = error, no puede operar normal · ${B('△','avisoD')} = alerta, se puede operar pero hay que revisar. Toca un avión para agregar un embarque o desembarque.`,'p470'],
   ['#leyD','Los colores',`Toca ${B('🎨 Colores','suave')} cuando quieras repasarlos.${COLS}`],
-  ['#menuBtn','El menú',`En ${B('☰ Mostrar','suave')} eliges qué secciones ver y encuentras las herramientas: simulador de rutas, configuración recomendada y estado de las puertas, además de ${B('⚙ Personalizar la vista','suave')}.`],
+  ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
+  ['#menuBtn','El menú',`En ${B('☰ Mostrar','suave')} eliges qué ver dentro de cada ventana. En ${B('⚙ Ajustes','suave')} están la velocidad, ${B('⚙ Personalizar la vista','suave')} y esta guía.`],
   [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está en ☰ Mostrar → ⓘ Cómo usar la app)':''}.`]];
- let k=0,nivAntes=null;const g=document.getElementById('guia'),q=id=>document.getElementById(id),foco=q('guiaFoco'),caja=q('guiaCaja');
+ let k=0,nivAntes=null,venAntes=null;const g=document.getElementById('guia'),q=id=>document.getElementById(id),foco=q('guiaFoco'),caja=q('guiaCaja');
  const objetivo=()=>{let sel=P[k][0];if(typeof sel==='function')sel=sel();return document.querySelector(sel)};
  const ubica=()=>{const el=objetivo();if(!el||!el.offsetParent){foco.style.cssText='left:50%;top:50%;width:0;height:0';caja.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%)';return}
    const r=el.getBoundingClientRect(),m=6,W=innerWidth,H=innerHeight;
@@ -1593,13 +1635,13 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
    foco.style.cssText=`left:${Math.max(4,r.left-m)}px;top:${top}px;width:${Math.min(W-8,r.width+2*m)}px;height:${Math.max(0,bot-top)}px`;
    const ch=caja.offsetHeight,cw=caja.offsetWidth;let y=bot+12;if(y+ch>H-8)y=top-ch-12;if(y<8)y=Math.max(8,H-ch-8);
    const x=Math.min(Math.max(8,r.left),W-cw-8);caja.style.cssText=`left:${x}px;top:${y}px`};
- const prepara=()=>{const s=P[k][3];if(s){const d=document.querySelector(`details.sec[data-k=${s}]`);if(d){if(getComputedStyle(d).display==='none'){nivAntes=nivAntes??document.body.dataset.nivel;document.body.dataset.nivel='todo'}d.hidden=false;d.open=true}}
+ const prepara=()=>{const s=P[k][3];if(s){venAntes=venAntes??VISTA.ven();VISTA.ir(s);const d=document.querySelector(`details.sec[data-k=${s}]`);if(d){if(getComputedStyle(d).display==='none'){nivAntes=nivAntes??document.body.dataset.nivel;document.body.dataset.nivel='todo'}d.hidden=false;d.open=true}}
    const el=objetivo();if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-20)try{el.scrollIntoView({block:r.height>innerHeight*.6?'start':'center'})}catch(_){}}};
  const pinta=()=>{const [,t,d]=P[k];q('guiaPaso').innerHTML=`<h3 id="guiaTit">${t}</h3><p>${d}</p>`;
    q('guiaPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');q('guiaAtras').hidden=!k;q('guiaSig').textContent=k===P.length-1?'Empezar':'Siguiente';
    prepara();ubica();setTimeout(ubica,350)};
  const abre=()=>{k=0;g.hidden=false;pinta();q('guiaSig').focus()};
- const cierra=()=>{g.hidden=true;if(nivAntes!==null){document.body.dataset.nivel=nivAntes;nivAntes=null}try{localStorage.setItem('swingGuia','2')}catch(_){};window.scrollTo({top:0})};
+ const cierra=()=>{g.hidden=true;if(nivAntes!==null){document.body.dataset.nivel=nivAntes;nivAntes=null}if(venAntes!==null){VISTA.ponVen(venAntes,true);venAntes=null}try{localStorage.setItem('swingGuia','2')}catch(_){};window.scrollTo({top:0})};
  q('guiaSig').onclick=()=>{if(k<P.length-1){k++;pinta()}else cierra()};
  q('guiaAtras').onclick=()=>{if(k){k--;pinta()}};
  q('guiaSaltar').onclick=cierra;q('guiaBtn').onclick=abre;
@@ -1748,11 +1790,26 @@ details.sec .cuerpo>.semana,details.sec .cuerpo>.tl,details.sec .cuerpo>.carga,d
 details.sec .cuerpo h2.oculto{display:none}
 .menuW{position:relative}
 #menuBtn{min-height:44px;white-space:nowrap}
-.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;width:290px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:12px}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;width:340px;max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:12px}
 .menu[hidden]{display:none}
 .menu>b{display:block;font-size:15px;margin-bottom:4px}
 .menu label{display:flex;align-items:center;gap:10px;min-height:42px;font-size:15px;cursor:pointer;border-top:1px solid var(--line)}
 .menu input{width:20px;height:20px;accent-color:var(--emb);flex:none}
+.menuTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0 8px}
+.menuTabs button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;font-size:14px;padding:0 4px}
+.menuTabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.menuRol{margin:0 0 6px;font-size:13.5px;color:var(--mut);line-height:1.35}
+.menuPasos{display:block;width:100%;margin-top:10px;min-height:42px;border:1px dashed var(--line);border-radius:9px;background:transparent;cursor:pointer;font-size:14px;text-align:left;padding:0 10px}
+.menuAcc button{white-space:normal}
+.ventanas{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding:4px 2px;scrollbar-width:none}
+.ventanas::-webkit-scrollbar{display:none}
+.ventanas button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px;font-weight:500}
+.ventanas button.on{background:var(--emb);border-color:var(--emb);color:#fff;font-weight:700}
+.venCab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 2px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--emb) 7%,var(--card))}
+.venCab[hidden]{display:none}
+.venCab h2{margin:0;font-size:20px}.venCab p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
+.venCab .pasosBtn{flex:none}
+details.sec.fueraVen{display:none!important}
 .menuAcc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .menuAcc button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;font-size:14px}
 @media(max-width:700px){.menu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:80vh;overflow:auto}details.sec>summary .st{font-size:17px}}
