@@ -1789,5 +1789,41 @@ details.sec .cuerpo h2.oculto{display:none}
 @media(hover:none){.chip{min-height:44px;min-width:52px}}
 </style>
 <style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}}</style>
+<!-- Botón «☰ Menú»: lleva a las demás aplicaciones del aeropuerto, en la misma pestaña -->
+<style>
+#appMenu{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:2147483000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#appMenu>button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:11px 16px;background:#0f172a;color:#fff;
+  font:800 14px/1 inherit;box-shadow:0 6px 20px #0f172a55;cursor:pointer}
+#appMenu>button .mch{opacity:.7;transition:transform .15s}
+#appMenu.abierto>button .mch{transform:rotate(180deg)}
+#appMenu ul{display:none;position:absolute;right:0;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;min-width:240px;
+  background:#fff;border-radius:16px;box-shadow:0 10px 30px #0f172a40}
+#appMenu.abierto ul{display:block}
+#appMenu a{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:11px;color:#0f172a;text-decoration:none;font:600 14px/1.2 inherit}
+#appMenu a:hover,#appMenu a:focus-visible{background:#e2e8f0;outline:none}
+#appMenu a.on{background:#0f172a;color:#fff}
+#appMenu li.ini{border-top:1px solid #0f172a1a;margin-top:4px;padding-top:4px}
+</style>
+<div id="appMenu">
+  <button type="button" aria-haspopup="true" aria-expanded="false" title="Ir a otra aplicación">☰ Menú · Swing gate<span class="mch">▴</span></button>
+  <ul role="menu">
+    <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/restricciones/">⚠️ Restricciones</a></li>
+    <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/ocupacion/">🛩️ Ocupación</a></li>
+    <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/linea-del-tiempo/">⏱️ Línea del tiempo</a></li>
+    <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/edicion/">✏️ Edición del mapa</a></li>
+    <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/" class="on" aria-current="page">🚪 Swing gate</a></li>
+    <li><a role="menuitem" href="https://bikut4.github.io/restricciones-psn-el-dorado/dist/app/">📐 Estudio de restricciones</a></li>
+    <li class="ini"><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado/">🏠 Menú principal</a></li>
+  </ul>
+</div>
+<script>
+(function(){
+  var m=document.getElementById('appMenu'),b=m.querySelector('button');
+  function abre(on){m.classList.toggle('abierto',on);b.setAttribute('aria-expanded',on?'true':'false');}
+  b.addEventListener('click',function(e){e.stopPropagation();abre(!m.classList.contains('abierto'));});
+  document.addEventListener('pointerdown',function(e){if(!m.contains(e.target))abre(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')abre(false);});
+})();
+</script>
 </body>
 </html>
