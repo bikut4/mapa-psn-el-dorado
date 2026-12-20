@@ -44,17 +44,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="ambos" class="on">Los dos</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button></div></div></div>
+    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Juntos</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="guia" style="grid-column:1/-1">? Ver la guía de uso</button></div></div></div>
   </div>
   <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div></details>
 </section>
 
 <style>
+.plan.conj{grid-template-columns:minmax(0,1fr)!important}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;margin-top:12px;align-items:start}
 @media(max-width:980px){.plan{grid-template-columns:minmax(0,1fr)}}
 figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px 6px;position:relative}
 .lienzo{overflow-x:auto}
-#plano,#plano870{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#plano,#plano870,#planoC{display:block;width:100%;min-width:780px;height:auto;font-family:Geist,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 .lienzo{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .lienzo[data-z=fit] svg{min-width:0!important}.lienzo[data-z=big] svg{min-width:1300px!important}
 .alertas{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);font-size:14px}
@@ -125,6 +126,12 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   </details></aside>
 </section>
 
+<section class="plan conj" id="secConj">
+  <figure>
+    <div class="alertas" id="alC" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del diagrama conjunto"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoC" viewBox="0 10 1140 600" role="img" aria-label="Diagrama conjunto de los niveles 4.70 y 8.70"></svg></div>
+    <figcaption>Cada avión se une al nivel que usa: línea punteada si desembarca (baja al 4.70), continua si embarca (sube a su sala del 8.70, o a la sala C7/B7 si es la 19 o la 20).</figcaption>
+  </figure>
+</section>
 <h2 class="nivel">Nivel 8.70 · salas de embarque</h2>
 <section class="plan">
   <figure>
@@ -367,7 +374,8 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
   /* [clave, título, elementos, id del título que se copia al resumen, sin caja] */
   const S=[
     ['p470','Plano 4.70 · desembarque y sala C7/B7',[niv[0],pl[0]],null,1],
-    ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[1]],null,1],
+    ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[2]],null,1],
+    ['conj','Los dos niveles juntos',[q('#secConj')],null,1],
     ['semana','Semana y día',[q('.semana')],'semTit'],
     ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
     ['tl','Línea de tiempo de salas y puertas',[q('section.tl')]],
@@ -377,7 +385,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['lectura','Lo que salió de los planos',[q('section.lectura')]],
     ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]],
     ['pasos','Qué se hace en cada cambio de sala',[q('section.pasos')]]];
-  let pref={vis:{},open:{p470:true,p870:true}};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}
+  let pref={vis:{},open:{p470:true,p870:true,conj:true}};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;
   const guarda=()=>{try{localStorage.setItem('swingVista',JSON.stringify(pref))}catch(_){}};
   const main=q('main'),secs={};
   for(const [k,t,els,sub,sin] of S){
@@ -398,9 +406,9 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
   lista.innerHTML=S.map(([k,t])=>(GR[k]?`<b class="mg">${GR[k]}</b>`:'')+`<label><input type="checkbox" data-k="${k}" ${pref.vis[k]===false?'':'checked'}>${t}</label>`).join('');
   lista.onchange=e=>{const k=e.target.dataset.k;if(!k)return;pref.vis[k]=e.target.checked;secs[k].d.hidden=!e.target.checked;if(e.target.checked){secs[k].d.open=true}guarda()};
   const fija=()=>{for(const i of lista.querySelectorAll('input'))i.checked=!secs[i.dataset.k].d.hidden};
-  q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;
+  q('.menuAcc').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m)return;if(m==='guia'){cerrarMenu();q('#guiaBtn').click();return}
     for(const k in secs){const d=secs[k].d;
-      if(m==='planos'){d.hidden=!(k==='p470'||k==='p870');if(!d.hidden)d.open=true}
+      if(m==='planos'){d.hidden=!(k==='p470'||k==='p870'||k==='conj');if(!d.hidden)d.open=true}
       if(m==='todo')d.hidden=false;
       if(m==='abrir'&&!d.hidden)d.open=true;
       if(m==='cerrar')d.open=false;
@@ -864,6 +872,10 @@ const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
 const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
   L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
+function rutaPts(x){const a=x.a;let pts;
+  if(a.acc==='des'){pts=[PTO[a.psn]];x.nodos.forEach((n,i)=>{if(i){const d=PUERTA[x.pasos[i-1]];pts.push([d.x,d.y])}pts.push([N[n].x,N[n].y])});pts.push(EXIT[x.nodos[x.nodos.length-1]])}
+  else{pts=[[N.H.x,N.H.y]];if(a.psn==='19')pts.push([194,330],[N.P.x+8,N.P.y],[PUERTA.B7.x+8,PUERTA.B7.y],[N.L0.x,N.L0.y]);else pts.push([194,280],[N.T.x+8,N.T.y]);pts.push(PTO[a.psn])}
+  return pts}
 function plano(R,rev){
   const uso={};for(const a of R.vis)if(!a.bus)uso[a.psn]=a;
   const col8=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&!en470(a)&&!a.bus);for(const a of col8)uso[a.psn]=a;
@@ -906,10 +918,8 @@ function plano(R,rev){
   /* recorridos */
   R.rutas.forEach((x,k)=>{
     if(!x.ok||x.bus)return;
-    const a=x.a,o=((k%5)-2)*4;let pts;
-    if(a.acc==='des'){pts=[PTO[a.psn]];x.nodos.forEach((n,i)=>{if(i){const d=PUERTA[x.pasos[i-1]];pts.push([d.x,d.y])}pts.push([N[n].x,N[n].y])});pts.push(EXIT[x.nodos[x.nodos.length-1]])}
-    else{pts=[[N.H.x,N.H.y]];if(a.psn==='19')pts.push([194,330],[N.P.x+8,N.P.y],[PUERTA.B7.x+8,PUERTA.B7.y],[N.L0.x,N.L0.y]);else pts.push([194,280],[N.T.x+8,N.T.y]);pts.push(PTO[a.psn])}
-    pts=pts.map(([px,py])=>[px,py+o]);
+    const a=x.a,o=((k%5)-2)*4;
+    const pts=rutaPts(x).map(([px,py])=>[px,py+o]);
     const mal=rev.malas.has(a.i);
     h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(a)}" stroke-width="3.2" stroke-linejoin="round" ${a.acc==='des'?'stroke-dasharray="9 5"':''} marker-end="url(#m${mal?'bad':clave(a)})"/>`;
   });
@@ -979,6 +989,65 @@ function plano870(rev){
   $('s8Lista').innerHTML=(L.length?L.map(a=>`<li class="${rev.malas.has(a.i)?'mal':''}"><b>Sala ${esc(sala(a))} · ${NOM[a.tipo]}${a.bus?' · bus a remota':''}</b><small>PSN ${esc(a.psn)}${a.v?' · '+esc(a.v):''} · hasta ${hhmm(fin(a))}</small></li>`).join(''):'<li><small>Ninguna sala de 8.70 en uso a esta hora.</small></li>')+
     `<li><b>Esclusas abiertas: ${[...RE.esc].sort().join(', ')||'ninguna'}</b><small>Cerradas: ${ESC.map(e=>e.id).filter(x=>!RE.esc.has(x)).join(', ')||'ninguna'}${RE.escMal.length?' · en conflicto: '+RE.escMal.join(', '):''}</small></li>`+(act.some(a=>SALA_PUNTA.includes(a.psn))?`<li><b>Sala C7/B7 (4.70)</b><small>Embarque de la ${act.filter(a=>SALA_PUNTA.includes(a.psn)).map(a=>a.psn).join(' y ')}</small></li>`:'');
   $('plano870').setAttribute('aria-label',L.length?`A las ${hhmm(st.t)} en 8.70: `+L.map(a=>`sala ${sala(a)} ${NOM[a.tipo]} para la ${a.psn}`).join('; '):`A las ${hhmm(st.t)} no hay salas de 8.70 en uso.`);
+}
+
+/* ---------- diagrama conjunto: 8.70 arriba, 4.70 abajo, unidos por los puentes ---------- */
+const Y8=y=>78+(y-211)*.62,Y4=y=>338+(y-186)*.62;
+const PLC={'22':[230,34,180],'24':[452,34,180],'27':[969,34,180],'20':[62,394,90],'19':[249,566,0],'17':[381,566,0],'15':[750,566,0],'13':[990,566,0],'12':[1022,566,0],'11':[1054,566,0]};
+const ARRIBA=new Set(['22','24','27']);
+function planoConj(R,rev){
+  const act=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a));
+  let h=`<defs>${['nalD','nalE','intD','intE','bad'].map(k=>`<marker id="c${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
+  /* entre niveles: núcleo de escaleras y vacío sobre la sala */
+  h+=`<rect x="711" y="${Y8(386)}" width="204" height="${Y4(186)-Y8(386)}" fill="currentColor" opacity=".05"/><text x="813" y="256" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">escaleras y ascensores</text><text x="813" y="270" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">entre niveles</text>`;
+  h+=`<path d="M152 ${Y8(386)} L194 ${Y4(243)} M289 ${Y8(386)} L417 ${Y4(243)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".35" fill="none"/><text x="250" y="262" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">vacío sobre la sala C7/B7</text>`;
+  /* uniones avión–nivel (se dibujan primero: pasan por detrás del otro nivel) */
+  const celX=(p,k)=>{const c=CEL8[p];if(!c)return null;const t=PSN[p],dos=t.nal&&t.int;return dos?c[0]+(k==='nal'?-24:24):c[0]};
+  const buses=[];
+  for(const a of act){const pl=PLC[a.psn];if(!pl)continue;const [x,y]=pl,mal=rev.malas.has(a.i),col=mal?'var(--bad)':colA(a),mk=`url(#c${mal?'bad':clave(a)})`;
+    if(a.bus){buses.push(a);continue}
+    let fin=null;
+    if(a.acc==='des'||SALA_PUNTA.includes(a.psn)){const [px,py]=PTO[a.psn];fin=[px,Y4(py)]}
+    else{const cx=celX(a.psn,a.tipo);if(cx==null)continue;fin=[cx,ARRIBA.has(a.psn)?Y8(215):Y8(382)]}
+    const ini=a.psn==='20'?[x+16,y]:[x,ARRIBA.has(a.psn)?y+16:y-16];
+    h+=`<line x1="${ini[0]}" y1="${ini[1]}" x2="${fin[0]}" y2="${fin[1]}" stroke="${col}" stroke-width="3" ${a.acc==='des'?'stroke-dasharray="8 5"':''} marker-end="${mk}"/>`;
+  }
+  /* nivel 8.70 */
+  h+=`<text x="14" y="${Y8(290)}" font-size="22" font-weight="700" fill="currentColor">8.70</text><text x="14" y="${Y8(290)+16}" font-size="11.5" fill="currentColor" opacity=".7">embarques</text>`;
+  h+=`<rect x="150" y="${Y8(211)}" width="914" height="${175*.62}" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5"/>`;
+  h+=`<rect x="364" y="${Y8(262)}" width="350" height="${71*.62}" rx="5" fill="currentColor" opacity=".06"/><rect x="152" y="${Y8(290)}" width="137" height="${94*.62}" rx="5" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`;
+  const uso8={},bus8={};for(const a of act)if(a.acc==='emb'&&!SALA_PUNTA.includes(a.psn)){if(a.bus)bus8[a.psn+a.tipo]=a;else uso8[a.psn]=a}
+  for(const p in CEL8){const [cx,lado]=CEL8[p],t=PSN[p],sy=lado==='arriba'?Y8(232):Y8(355),dos=t.nal&&t.int,w=dos?96:['11','12','13'].includes(p)?29:62,a=uso8[p];
+    const celda=(k,x0,cw)=>{const on=(a&&a.tipo===k)||!!bus8[p+k],mal=a&&a.tipo===k&&rev.malas.has(a.i);return `<rect x="${x0}" y="${sy-12}" width="${cw}" height="24" rx="6" fill="${on?`var(--${k}E)`:'var(--card)'}" stroke="${mal?'var(--bad)':on?`var(--${k}E)`:'currentColor'}" stroke-width="${on?2:1}" ${on?'':'stroke-opacity=".4"'}/><text x="${x0+cw/2}" y="${sy+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'currentColor'}" opacity="${on?1:.65}">${k==='nal'?t.nal:t.int}</text>`};
+    h+=dos?celda('nal',cx-w/2,w/2-2)+celda('int',cx+2,w/2-2):celda(t.nal?'nal':'int',cx-w/2,w)}
+  for(const e of ESC){const ab=R.esc.has(e.id),mal=R.escMal.includes(e.id),col=mal?'var(--bad)':ab?(R.escPor[e.id]||'var(--ok)'):'var(--card)';
+    h+=`<rect x="${e.x-15}" y="${Y8(e.y)-9}" width="30" height="18" rx="4" fill="${col}" stroke="${ab||mal?col:'currentColor'}" stroke-width="1.4"/><text x="${e.x}" y="${Y8(e.y)+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ab||mal?'#fff':'currentColor'}">${e.id}</text>`}
+  /* nivel 4.70 */
+  h+=`<text x="14" y="${Y4(200)}" font-size="22" font-weight="700" fill="currentColor">4.70</text><text x="14" y="${Y4(200)+16}" font-size="11.5" fill="currentColor" opacity=".7">desembarques</text>`;
+  h+=`<rect x="150" y="${Y4(186)}" width="910" height="${212*.62}" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5"/>`;
+  for(const n in TR){const c=R.color[n];for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${Y4(y)}" width="${w}" height="${hh*.62}" fill="${c||'currentColor'}" opacity="${c?.22:.035}"/>`}
+  for(const [x,y,w,hh] of [[417,240,57,100],[533,243,172,97],[711,251,204,89],[942,232,118,100]])h+=`<rect x="${x}" y="${Y4(y)}" width="${w}" height="${hh*.62}" rx="4" fill="currentColor" opacity=".06"/>`;
+  const cH=R.dueno.H;
+  h+=`<rect x="194" y="${Y4(243)}" width="223" height="${121*.62}" rx="6" fill="var(--card)" stroke="${cH?R.color.H:'currentColor'}" stroke-width="${cH?2.4:1}" ${cH?'':'stroke-opacity=".45"'}/><text x="305" y="${Y4(306)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Sala C7/B7${cH?(cH==='nal'?' · nacional':' · internacional'):''}</text>`;
+  const sal=(x,y,t,c)=>`<rect x="${x-38}" y="${y-13}" width="76" height="26" rx="7" fill="var(--card)" stroke="${c}" stroke-width="1.8"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${t}</text>`;
+  h+=sal(1100,Y4(211),'Migración','var(--int)')+sal(1100,Y4(382),'Llegadas nal.','var(--nal)');
+  R.rutas.forEach((x,k)=>{if(!x.ok||x.bus)return;const o=((k%5)-2)*3,mal=rev.malas.has(x.a.i);
+    const pts=rutaPts(x).map(([px,py])=>[px,Y4(py)+o]);
+    h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(x.a)}" stroke-width="2.6" stroke-linejoin="round" ${x.a.acc==='des'?'stroke-dasharray="8 5"':''} marker-end="url(#c${mal?'bad':clave(x.a)})"/>`});
+  for(const d of D){if(EMERG.has(d.id))continue;const ab=R.abiertas.has(d.id);
+    h+=`<rect x="${d.x-15}" y="${Y4(d.y)-9}" width="30" height="18" rx="4" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${ab?'var(--ok)':'currentColor'}" stroke-width="1.4"/><text x="${d.x}" y="${Y4(d.y)+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${ab?'#fff':'currentColor'}">${d.id}</text>`}
+  /* aviones, buses y alertas */
+  const usoP={};for(const a of act)if(!a.bus)usoP[a.psn]=a;
+  for(const p of ORDEN){const [x,y,r]=PLC[p];const a=usoP[p];
+    const abajo=p==='20'||['13','12','11'].includes(p),tx=abajo?x:x+22,ty=abajo?y+32:y+5,an=abajo?'middle':'start';
+    h+=AVION(x,y,r,a);h+=`<text x="${tx}" y="${ty}" text-anchor="${an}" font-size="13" font-weight="700" fill="currentColor">${p}</text>`;
+    if(a&&!['13','12','11'].includes(p)){const que=a.acc==='des'?'desembarca 4.70':SALA_PUNTA.includes(a.psn)?'embarca sala C7/B7':'embarca 8.70';h+=`<text x="${tx}" y="${ty+14}" text-anchor="${an}" font-size="10" fill="currentColor" opacity=".7">${que}</text>`}}
+  buses.forEach(a=>{const [x,y]=PLC[a.psn]||[];if(x==null)return;h+=`<g><title>${esc(`${NOM[a.acc]} remoto ${NOM[a.tipo]}`)}</title>${BUS(x-30,y,colA(a))}</g>`});
+  const al=alertasPsn(R,rev,'470'),al8=alertasPsn(R,rev,'870');
+  for(const p of new Set([...Object.keys(al),...Object.keys(al8)])){const [x,y]=PLC[p];h+=ALERTA(x-22,y-18,[...(al[p]||[]),...(al8[p]||[])].join(' · '))}
+  const todas={};for(const p in al)todas[p]=[...al[p]];for(const p in al8)todas[p]=[...(todas[p]||[]),...al8[p]];
+  cajaAlertas('alC',todas,[...R.mezcla,...R.escMal.map(e=>`Esclusa ${e}: un embarque la pide abierta y otro cerrada`)]);
+  $('planoC').innerHTML=h;
 }
 
 /* ---------- línea de tiempo de salas y puertas ---------- */
@@ -1085,7 +1154,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)ce
 /* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
 function pintar(){
   const rev=revisar(),R=rutear(st.t);
-  plano(R,rev);panelPuertas(R);plano870(rev);pintarSemana();
+  plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
   $('hora').textContent=hhmm(st.t);
   const n=R.vis.length;
@@ -1179,16 +1248,16 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   z.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of z.children)x.classList.toggle('on',x===b);if(b.dataset.z)lz.dataset.z=b.dataset.z;else delete lz.dataset.z;try{localStorage.setItem('swingZoom',b.dataset.z)}catch(_){}};
   let g=null;try{g=localStorage.getItem('swingZoom')}catch(_){}if(g!==null){const b=[...z.children].find(x=>x.dataset.z===g);if(b)b.click()}}
 /* ---------- nivel que se ve ---------- */
-{const ns=document.getElementById('nivSel');let n='ambos';try{n=localStorage.getItem('swingNivel')||'ambos'}catch(_){}
+{const ns=document.getElementById('nivSel');let n='todo';try{n=localStorage.getItem('swingNivel')||'todo'}catch(_){}if(!['470','870','conj','todo'].includes(n))n='todo';
   const pon=v=>{document.body.dataset.nivel=v;for(const b of ns.children)b.classList.toggle('on',b.dataset.n===v);
-    for(const k of v==='ambos'?['p470','p870']:['p'+v]){const d=document.querySelector(`details.sec[data-k="${k}"]`);if(d){d.hidden=false;d.open=true}}
+    for(const k of v==='todo'?['p470','p870','conj']:v==='conj'?['conj']:['p'+v]){const d=document.querySelector(`details.sec[data-k="${k}"]`);if(d){d.hidden=false;d.open=true}}
     try{localStorage.setItem('swingNivel',v)}catch(_){}};
   ns.onclick=e=>{const b=e.target.closest('button');if(b){pon(b.dataset.n);window.scrollTo({top:0,behavior:'smooth'})}};pon(n);
   const ancho=matchMedia('(min-width:980px)').matches;for(const d of document.querySelectorAll('details.lado'))d.open=ancho;
   }
 /* ---------- guía de uso ---------- */
 {const P=[
-  ['🗺️','Lo principal: los dos planos','El 4.70 muestra por dónde desembarcan los pasajeros y la sala C7/B7. El 8.70, las salas de embarque y sus esclusas.'],
+  ['🗺️','Lo principal: los dos planos','El 4.70 muestra por dónde desembarcan los pasajeros y la sala C7/B7. El 8.70, las salas de embarque y sus esclusas. «Juntos» los muestra en un solo diagrama.'],
   ['⏱️','Mueve la hora','Desliza la barra de arriba o toca ▶ Reproducir. Los planos cambian con la hora: qué puertas abrir, qué salas habilitar.'],
   ['🎨','Los colores','<div class="cols"><span><i style="background:var(--nalD)"></i>Llega nacional</span><span><i style="background:var(--nalE)"></i>Sale nacional</span><span><i style="background:var(--intD)"></i>Llega internacional</span><span><i style="background:var(--intE)"></i>Sale internacional</span><span>🟩 Puerta abierta</span><span>🚌 Remoto en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>'],
   ['👆','Toca para cambiar','Toca un avión para agregar un vuelo y ver la hora sugerida. Toca una puerta para forzarla abierta o cerrada; tócala otra vez para dejarla en automático.'],
@@ -1210,8 +1279,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.clau
 </script>
 <style>
 /* ===== planos al centro ===== */
-body[data-nivel="470"] details.sec[data-k=p870],body[data-nivel="870"] details.sec[data-k=p470]{display:none!important}
-.niv{width:auto;margin:0}.niv button{min-width:58px;padding:0 10px;font-weight:600;white-space:nowrap}.niv button.on{background:var(--ink);color:var(--bg)}
+body[data-nivel="470"] details.sec:is([data-k=p870],[data-k=conj]),body[data-nivel="870"] details.sec:is([data-k=p470],[data-k=conj]),body[data-nivel="conj"] details.sec:is([data-k=p470],[data-k=p870]){display:none!important}
+.niv{width:auto;margin:0}.niv button{min-width:58px;padding:0 12px;font-weight:600;white-space:nowrap;flex:none}.niv button.on{background:var(--ink);color:var(--bg)}
 .estado{display:flex;flex-wrap:wrap;gap:6px 18px;padding:4px 6px 10px}
 .fila3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fila3>b{font-size:13px;color:var(--mut);font-weight:500;min-width:58px}
@@ -1231,7 +1300,7 @@ details.lado h3{margin:0;font-size:16px}
 .menu .vel{display:flex;margin:4px 0 0}
 .menu .vel button.on{background:var(--ink);color:var(--bg)}
 @media(min-width:980px){.plan{grid-template-columns:minmax(0,1fr) 260px}}
-@media(max-width:700px){.niv{order:4;flex:1 1 0}.niv button{min-width:0;flex:1}.estado{gap:4px 12px}.fila3>b{min-width:0}}
+@media(max-width:700px){.niv{order:4;flex:1 1 0}.niv button{min-width:0;flex:1 1 auto;padding:0 6px;font-size:14px}#guiaBtn{display:none}.estado{gap:4px 12px}.fila3>b{min-width:0}}
 /* ===== aspecto más claro ===== */
 :root{--bg:light-dark(#eef1f5,#121417);--card:light-dark(#fff,#1b1e22);--line:light-dark(#d9dde3,#2f3338);--edif:light-dark(#f6f7f9,#20242a);--mut:light-dark(#5f6670,#9aa1aa)}
 h1{font-size:clamp(22px,3.2vw,34px);letter-spacing:-.01em}
