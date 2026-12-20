@@ -40,12 +40,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
 </style>
 <section class="top">
   <h1 id="titulo">Nivel 4.70: por dónde sale cada vuelo y qué puertas abrir</h1>
-  <p class="mut">Toca una posición, elige si el vuelo llega o sale, nacional o internacional, y la hora de ingreso. El plano traza el recorrido por los pasillos, abre las puertas que hacen falta, cierra las demás y avisa si dos tipos de pasajero se cruzarían.</p>
+  <p class="mut intro">Mueve la hora para ver puertas y recorridos. Toca un avión para agregar un vuelo.</p>
   <div class="reloj">
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button></div></div></div><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
+    <button type="button" class="btn suave" id="guiaBtn" aria-label="Ver la guía de uso">?</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div id="menuLista"></div><div class="menuAcc"><button type="button" data-m="planos">Solo los planos</button><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button></div></div></div><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div>
   </div>
   <div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: llega o sale en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>
 </section>
@@ -101,7 +101,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
-    <figcaption>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</figcaption>
+    <figcaption>Toca una puerta para forzarla abierta o cerrada; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. Quien llega a la 20 sale por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
       <h3 id="popTit">PSN</h3>
@@ -123,7 +123,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   </figure>
   <aside class="puertas">
     <h3 id="ptTit">Puertas a las 10:00</h3>
-    <small class="mut">Automático: se abren solo las del recorrido de cada vuelo y se cierran las demás.</small>
+    <small class="mut">En automático: abiertas solo las del recorrido.</small>
     <div class="grupo"><b>Abrir</b><div class="chips" id="ptAb"></div></div>
     <div class="grupo"><b>Cerrar</b><div class="chips" id="ptCe"></div></div>
     <ul class="rutas" id="rutas"></ul>
@@ -134,7 +134,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="fit">Ver completo</button><button type="button" data-z="" class="on">Normal</button><button type="button" data-z="big">Ampliar</button></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
-    <figcaption>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</figcaption>
+    <figcaption>Cada posición muestra su sala; se colorea la que está habilitada.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</p></details></figcaption>
   </figure>
   <aside class="puertas">
     <h3 id="s8Tit">Salas habilitadas</h3>
@@ -358,6 +358,13 @@ th{font-size:13px;color:var(--mut);font-weight:500}
   <p class="nota">Pasos genéricos. Valídalos contra el procedimiento vigente de OPAIN antes de usarlos en la operación.</p>
 </section>
 
+<div class="guia" id="guia" hidden role="dialog" aria-modal="true" aria-labelledby="guiaTit">
+  <div class="guiaCaja">
+    <div class="guiaPaso" id="guiaPaso"></div>
+    <div class="puntos" id="guiaPuntos"></div>
+    <div class="guiaBot"><button type="button" class="btn suave" id="guiaSaltar">Saltar</button><span></span><button type="button" class="btn suave" id="guiaAtras">Atrás</button><button type="button" class="btn" id="guiaSig">Siguiente</button></div>
+  </div>
+</div>
 </main>
 <script>
 {
@@ -858,7 +865,7 @@ function alertasPsn(R,rev,nivel){
 }
 function cajaAlertas(id,al,extra){const L=Object.entries(al).flatMap(([p,ts])=>ts.map(t=>`<li><b>PSN ${esc(p)}</b> · ${esc(t)}</li>`)).concat(extra.map(t=>`<li>${esc(t)}</li>`));
   $(id).innerHTML=L.length?`<b>⚠ No pueden operar normal a las ${hhmm(st.t)}</b><ul>${L.join('')}</ul>`:'';$(id).hidden=!L.length}
-const bloque=(x,y,w,hh,t,op=.11)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="3" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
+const bloque=(x,y,w,hh,t,op=.07)=>`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="6" fill="currentColor" opacity="${op}"/>`+(t?`<text x="${x+w/2}" y="${y+hh/2+4}" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".6">${t}</text>`:'');
 /* tramos de pasillo dibujados: cada nodo pinta sus rectángulos */
 const TR={T:[[150,244,44,60]],P:[[150,304,44,40]],R0:[[150,186,271,54]],R1:[[421,186,106,54],[474,240,28,50]],R2:[[527,186,492,54],[915,240,27,50]],R3:[[1019,186,41,54]],
   L0:[[150,344,44,54],[194,366,132,32]],L1:[[326,366,201,32],[417,340,110,26],[474,290,28,50]],L2:[[527,340,434,58],[915,290,27,50]],L3:[[961,340,99,58]]};
@@ -867,8 +874,8 @@ function plano(R,rev){
   const col8=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&!en470(a)&&!a.bus);for(const a of col8)uso[a.psn]=a;
   let h=`<defs>${['nalD','nalE','intD','intE','bad'].map(k=>`<marker id="m${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
   /* edificio: de la punta (izquierda) hacia el terminal (derecha) */
-  h+=`<rect x="150" y="186" width="910" height="212" rx="4" fill="var(--edif)" stroke="currentColor" stroke-opacity=".4"/>`;
-  for(const n in TR){const c=R.color[n];for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c||'currentColor'}" opacity="${c?.26:.05}"/>`}
+  h+=`<rect x="150" y="186" width="910" height="212" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>`;
+  for(const n in TR){const c=R.color[n];for(const [x,y,w,hh] of TR[n])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${c||'currentColor'}" opacity="${c?.2:.035}"/>`}
   /* fachadas con los pasillos vidriados (fixed links) */
   h+=`<line x1="150" y1="213" x2="1060" y2="213" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/><line x1="150" y1="369" x2="1060" y2="369" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="6 4"/>`;
   /* recintos interiores, según la foto */
@@ -934,7 +941,7 @@ function plano870(rev){
   const act=st.acc.map((a,i)=>({...a,i})).filter(a=>activa(a)&&a.acc==='emb');
   const uso={},salaBus={};for(const a of act){if(a.bus)salaBus[a.psn+a.tipo]=a;else uso[a.psn]=a}
   let h=`<defs>${['nalE','intE','bad'].map(k=>`<marker id="n${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
-  h+=`<rect x="150" y="211" width="914" height="175" rx="4" fill="var(--edif)" stroke="currentColor" stroke-opacity=".4"/>`;
+  h+=`<rect x="150" y="211" width="914" height="175" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>`;
   /* pasillos vidriados de la fachada */
   for(const [x,y,w,hh] of [[177,181,207,30],[436,181,186,30],[784,181,181,30],[318,386,208,26],[754,386,178,26]])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" opacity=".07"/>`;
   h+=bloque(364,262,350,71,'núcleo · escaleras y ascensores',.09)+bloque(754,292,178,88,'comercio',.09);
@@ -1172,11 +1179,56 @@ new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:no
 for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling;
   z.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of z.children)x.classList.toggle('on',x===b);if(b.dataset.z)lz.dataset.z=b.dataset.z;else delete lz.dataset.z;try{localStorage.setItem('swingZoom',b.dataset.z)}catch(_){}};
   let g=null;try{g=localStorage.getItem('swingZoom')}catch(_){}if(g!==null){const b=[...z.children].find(x=>x.dataset.z===g);if(b)b.click()}}
+/* ---------- guía de uso ---------- */
+{const P=[
+  ['🗺️','Lo principal: los dos planos','El 4.70 muestra por dónde desembarcan los pasajeros y la sala C7/B7. El 8.70, las salas de embarque y sus esclusas.'],
+  ['⏱️','Mueve la hora','Desliza la barra de arriba o toca ▶ Reproducir. Los planos cambian con la hora: qué puertas abrir, qué salas habilitar.'],
+  ['🎨','Los colores','<div class="cols"><span><i style="background:var(--nalD)"></i>Llega nacional</span><span><i style="background:var(--nalE)"></i>Sale nacional</span><span><i style="background:var(--intD)"></i>Llega internacional</span><span><i style="background:var(--intE)"></i>Sale internacional</span><span>🟩 Puerta abierta</span><span>🚌 Remoto en bus</span><span style="color:var(--bad)">⚠ No puede operar normal</span></div>'],
+  ['👆','Toca para cambiar','Toca un avión para agregar un vuelo y ver la hora sugerida. Toca una puerta para forzarla abierta o cerrada; tócala otra vez para dejarla en automático.'],
+  ['☰','Escoge qué ver','En ☰ Mostrar eliges qué secciones aparecen. Cada sección se abre o se cierra tocando su título. El botón ? vuelve a mostrar esta guía.']];
+  let k=0;const g=document.getElementById('guia'),q=id=>document.getElementById(id);
+  const pinta=()=>{const [i,t,d]=P[k];q('guiaPaso').innerHTML=`<div class="ico" aria-hidden="true">${i}</div><h3 id="guiaTit">${t}</h3>${d.startsWith('<')?d:`<p>${d}</p>`}`;
+    q('guiaPuntos').innerHTML=P.map((_,j)=>`<span class="${j===k?'on':''}"></span>`).join('');q('guiaAtras').hidden=!k;q('guiaSig').textContent=k===P.length-1?'Empezar':'Siguiente'};
+  const abre=()=>{k=0;pinta();g.hidden=false;q('guiaSig').focus()};
+  const cierra=()=>{g.hidden=true;try{localStorage.setItem('swingGuia','1')}catch(_){};q('guiaBtn').focus()};
+  q('guiaSig').onclick=()=>{if(k<P.length-1){k++;pinta()}else cierra()};
+  q('guiaAtras').onclick=()=>{if(k){k--;pinta()}};
+  q('guiaSaltar').onclick=cierra;q('guiaBtn').onclick=abre;
+  g.addEventListener('click',e=>{if(e.target===g)cierra()});
+  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
+  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(!visto)setTimeout(abre,300);}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
 }
 </script>
 <style>
+/* ===== aspecto más claro ===== */
+:root{--bg:light-dark(#eef1f5,#121417);--card:light-dark(#fff,#1b1e22);--line:light-dark(#d9dde3,#2f3338);--edif:light-dark(#f6f7f9,#20242a);--mut:light-dark(#5f6670,#9aa1aa)}
+h1{font-size:clamp(22px,3.2vw,34px);letter-spacing:-.01em}
+.intro{margin:0 0 4px!important;font-size:15px}
+figure,.puertas,details.sec:not(.sinCaja){border:0!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);border-radius:18px}
+.ley span{background:var(--card);border-radius:999px;padding:3px 10px;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.btn{border-radius:12px}
+.btn.suave{background:var(--card);border-color:var(--line)}
+#guiaBtn{min-width:44px;padding:0;font-size:18px;font-weight:700}
+figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:6px 10px 2px}
+details.info>summary{cursor:pointer;color:var(--int);font-weight:500;list-style:none;min-height:36px;display:flex;align-items:center}
+details.info>summary::-webkit-details-marker{display:none}
+details.info[open]{flex-basis:100%}
+details.info p{margin:4px 0 6px;max-width:90ch}
+.chip{border-radius:10px}
+/* guía de uso */
+.guia{position:fixed;inset:0;z-index:20;background:rgba(10,14,20,.45);display:grid;place-items:center;padding:16px}
+.guia[hidden]{display:none}
+.guiaCaja{background:var(--card);border-radius:20px;max-width:440px;width:100%;padding:22px 20px 16px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.guiaPaso .ico{font-size:34px;line-height:1}
+.guiaPaso h3{font-size:21px;margin:10px 0 6px}
+.guiaPaso p{margin:0;color:var(--mut);font-size:16px}
+.guiaPaso .cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:10px;font-size:14px}
+.guiaPaso .cols i{display:inline-block;width:20px;height:5px;border-radius:3px;vertical-align:middle;margin-right:6px}
+.puntos{display:flex;gap:6px;justify-content:center;margin:16px 0 12px}
+.puntos span{width:8px;height:8px;border-radius:50%;background:var(--line)}.puntos span.on{background:var(--emb);width:20px;border-radius:4px}
+.guiaBot{display:flex;gap:8px;align-items:center}.guiaBot span{flex:1}
 /* secciones desplegables y menú */
 details.sec{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 details.sec.sinCaja{background:transparent;border:0}
@@ -1203,7 +1255,7 @@ details.sec .cuerpo h2.oculto{display:none}
 .menu input{width:20px;height:20px;accent-color:var(--emb);flex:none}
 .menuAcc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .menuAcc button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg);cursor:pointer;font-size:14px}
-@media(max-width:700px){.menuW{order:2}.menu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:80vh;overflow:auto}details.sec>summary .st{font-size:17px}}
+@media(max-width:700px){.menu{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:80vh;overflow:auto}details.sec>summary .st{font-size:17px}}
 /* barra del reloj fija arriba, para mover la hora sin volver al principio */
 .top{display:contents}
 .reloj{position:sticky;top:0;z-index:4;background:var(--bg);box-shadow:0 6px 10px -8px rgba(0,0,0,.25);padding:8px 0;margin-inline:-4px;padding-inline:4px}
@@ -1217,7 +1269,7 @@ details.sec .cuerpo h2.oculto{display:none}
   .reloj input[type=range]{order:3;flex-basis:100%;min-width:0}
   #play{min-width:0;flex:none;white-space:nowrap;padding:0 14px}
   .reloj>span{margin-left:auto}
-  .reloj .vel{order:4;flex:1 1 100%}.reloj .vel button{flex:1;padding:0 6px;min-height:38px}
+  .reloj .vel{order:4;flex:1 1 0}#guiaBtn{order:5}.reloj .menuW{order:6}.reloj .vel button{flex:1;padding:0 4px;min-height:38px;font-size:14px}
   .ley{font-size:12px;gap:4px 12px}
   .dias{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
   .dia{flex:none;scroll-snap-align:start}
