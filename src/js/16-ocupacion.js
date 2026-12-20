@@ -85,7 +85,7 @@ function renderOcu(){
 const hhmm=ts=>new Date(ts*1000).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'America/Bogota'});
 const acDesc=a=>[a.tipo?a.tipo+(a.cat?' · tamaño '+a.cat:''):null,a.matricula,a.operador].filter(Boolean).join(' · ');
 let ocuWin=60;
-function ocuLanded(){return (OCU.aterrizajes||[]).filter(a=>a.min<=ocuWin);}
+function ocuLanded(){return (OCU.aterrizajes||[]).concat(radarLlegadas()).filter(a=>a.min<=ocuWin);}
 function ocuLandedIds(){const s=new Set();for(const a of ocuLanded())if(a.psn&&P[a.psn])s.add(a.psn);return [...s];}
 function ocuIds(){return [...ocuByPsn().keys()].filter(id=>P[id]);}
 function ocuAssign(ids){

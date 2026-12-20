@@ -1,5 +1,13 @@
 # Historial
 
+## v77 — radar en vivo para la asignación
+
+- Nuevo botón **📡 Radar en vivo** en *Últimos aterrizajes*: consulta OpenSky con el recuadro de SKBO y suma las llegadas que se acercan a la lista de asignación.
+- Apagado al abrir: no se hace ninguna consulta hasta encenderlo. Cada 4 min, para no agotar el cupo anónimo.
+- Sin respuesta no se inventan vuelos: se conserva la última lectura y se avisa; con cupo agotado (429) se espera.
+- La hora de llegada sale de la distancia y la velocidad actual. Un avión cuyo tipo no está en la flota conocida no se asigna solo.
+
+
 ## v76 — la ocupación de todo el aeropuerto en el periodo que tú elijas
 - Apartado nuevo en Ocupación: **«📈 Ocupación del aeropuerto en el periodo»**. Eliges **desde** y
   **hasta** (hasta 31 días) y arma la ocupación completa, la analiza y la manda a la línea del
