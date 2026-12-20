@@ -141,6 +141,13 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
   <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
 </section>
+<section id="secReco">
+  <p class="mut" style="margin:0 0 8px">Elige uno o varios vuelos. Se calcula la configuración para que operen a la vez, o se avisa si no pueden.</p>
+  <div id="recoLista" class="recoL"></div>
+  <div class="recoAdd"><select id="recoPsn" aria-label="Posición"></select><div class="seg" id="recoAcc"><button type="button" data-v="des" class="on">Llega</button><button type="button" data-v="emb">Sale</button></div><div class="seg" id="recoTipo"><button type="button" data-v="nal" class="on">Nacional</button><button type="button" data-v="int">Internacional</button></div><button type="button" class="btn suave" id="recoMas">+ Agregar vuelo supuesto</button></div>
+  <div class="fila" style="margin:8px 0"><button type="button" class="btn" id="recoVer">Ver configuración recomendada</button><button type="button" class="btn suave" id="recoLimpia">Quitar todo</button></div>
+  <div id="recoRes"></div>
+</section>
 <section id="secTab"><div class="resTab" id="resTab"></div><div class="tablero" id="tablero"></div></section>
 <section id="secPant">
   <div class="pantCtl"><label>Mostrar<select id="pantPsn"><option value="">Todas las llegadas</option></select></label><button type="button" class="btn" id="pantFull">⛶ Pantalla completa</button><span class="mut" id="pantNota"></span></div>
@@ -379,6 +386,9 @@ th{font-size:13px;color:var(--mut);font-weight:500}
   <p class="nota">Pasos genéricos. Valídalos contra el procedimiento vigente de OPAIN antes de usarlos en la operación.</p>
 </section>
 
+<div class="guia" id="aviso" hidden role="alertdialog" aria-modal="true" aria-labelledby="avisoTit">
+  <div class="guiaCaja" style="border-top:6px solid var(--bad)"><h3 id="avisoTit" style="margin:0 0 6px;font-size:20px;color:var(--bad)"></h3><div id="avisoTxt"></div><div class="guiaBot" id="avisoBot" style="margin-top:14px"></div></div>
+</div>
 <div class="guia" id="perso" hidden role="dialog" aria-modal="true" aria-labelledby="persoTit">
   <div class="guiaCaja"><h3 id="persoTit" style="margin:0 0 6px;font-size:20px">⚙ Personalizar la vista</h3>
     <div class="pf"><span>Tema</span><div class="seg" data-p="tema"><button type="button" data-v="auto">Automático</button><button type="button" data-v="light">Claro</button><button type="button" data-v="dark">Oscuro</button></div></div>
@@ -409,6 +419,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['conj','Tablero de los dos niveles',[q('#secTab')],null,1],
     ['pant','Pantalla para pasajeros (desembarques)',[q('#secPant')]],
     ['simu','Simulador de rutas',[q('#secSim')],'simTitS'],
+    ['reco','Configuración recomendada',[q('#secReco')]],
     ['danos','Estado de las puertas',[q('#secDan')],'danTit'],
     ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
     ['semana','Semana y día',[q('.semana')],'semTit'],
@@ -787,6 +798,8 @@ function rutear0(t,ya=new Set()){
     const g=grupos[r],cl=[...g].filter(x=>NOMC[x]);
     if(cl.length>1)mezcla.push(`Las puertas abiertas juntan ${cl.map(x=>NOMC[x]).join(' y ')}.`);
     else if(g.has('migración')&&g.has('llegadas nacionales'))mezcla.push('Las puertas abiertas unen el pasillo de migración con el de llegadas nacionales.');
+    else if(g.has('nal')&&g.has('migración'))mezcla.push('Los nacionales quedan con paso hacia migración.');
+    else if(g.has('int')&&g.has('llegadas nacionales'))mezcla.push('Los internacionales quedan con paso a llegadas nacionales sin pasar por migración.');
   }
   return {vis,dueno,color,abiertas,rutas,malas,mezcla};
 }
@@ -1043,6 +1056,60 @@ function plano870(rev){
   $('plano870').setAttribute('aria-label',L.length?`A las ${hhmm(st.t)} en 8.70: `+L.map(a=>`sala ${sala(a)} ${NOM[a.tipo]} para la ${a.psn}`).join('; '):`A las ${hhmm(st.t)} no hay salas de 8.70 en uso.`);
 }
 
+/* ---------- configuración recomendada para uno o varios vuelos ---------- */
+const RECO={sel:new Set(),extra:[],acc:'des',tipo:'nal',ult:''};
+function recoCandidatos(){/* vuelos activos o que empiezan en la próxima hora */
+  return st.acc.map((a,i)=>({...a,i})).filter(a=>fin(a)>st.t&&a.ini<=st.t+60).sort((a,b)=>a.ini-b.ini)}
+function renderReco(){
+  const k=st.dia+'|'+st.t;if(RECO.ult!==k){RECO.ult=k;RECO.sel=new Set(recoCandidatos().filter(a=>activa(a)).map(a=>'v'+a.i))}
+  const C=recoCandidatos(),lin=a=>`PSN ${a.psn} · ${NOM[a.acc]} ${NOM[a.tipo]}${a.bus?' · remoto':''}${a.v&&!/\?/.test(vuelo(a))?' · '+esc(vuelo(a)):''} · ${hhmm(a.ini)}–${hhmm(fin(a))}`;
+  $('recoLista').innerHTML=(C.length?C.map(a=>`<label><input type="checkbox" data-r="v${a.i}" ${RECO.sel.has('v'+a.i)?'checked':''}>${lin(a)}</label>`).join(''):'<small class="mut">No hay vuelos en la próxima hora; agrega vuelos supuestos.</small>')+
+    RECO.extra.map((a,j)=>`<label><input type="checkbox" data-r="e${j}" ${RECO.sel.has('e'+j)?'checked':''}>Supuesto · PSN ${a.psn} · ${NOM[a.acc]} ${NOM[a.tipo]}<button type="button" class="x" data-quita="${j}" aria-label="Quitar">✕</button></label>`).join('');
+  const sp=$('recoPsn');if(!sp.options.length)sp.innerHTML=ORDEN.map(p=>`<option value="${p}">PSN ${p}</option>`).join('');
+  for(const b of $('recoAcc').children)b.classList.toggle('on',b.dataset.v===RECO.acc);for(const b of $('recoTipo').children)b.classList.toggle('on',b.dataset.v===RECO.tipo);
+}
+function recoOps(){const ops=[];for(const k of RECO.sel){if(k[0]==='v'){const a=st.acc[+k.slice(1)];if(a)ops.push({...a})}else{const a=RECO.extra[+k.slice(1)];if(a)ops.push({...a})}}return ops}
+/* calcula todos a la vez, como si operaran al mismo tiempo */
+function calcReco(ops){
+  const g={acc:st.acc,man:st.man};st.acc=ops.map((a,i)=>({...a,ini:0,dur:10,r:'reco'+i}));st.man={};_cad=null;
+  let R,E;try{R=rutear0(5,new Set());E=esclusas(5,new Set())}finally{st.acc=g.acc;st.man=g.man;_cad=null}
+  const probs=[];
+  for(const x of R.rutas)if(!x.ok)probs.push(`La ${x.a.psn} (${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]}) no tiene camino sin cruzarse con ${NOMC[x.por]||'el otro tipo de pasajero'}.`);
+  for(const m of R.mezcla)probs.push(m);
+  for(const e of E.escMal)probs.push(escTxt(e)+'.');
+  const cuenta={};for(const a of ops)if(!a.bus)(cuenta[a.psn]=cuenta[a.psn]||[]).push(a);
+  for(const p in cuenta)if(cuenta[p].length>1)probs.push(`La ${p} tiene ${cuenta[p].length} vuelos a la vez: una posición atiende un solo avión.`);
+  return {R,E,probs:[...new Set(probs)]}}
+function verReco(){
+  const ops=recoOps();if(!ops.length){$('recoRes').innerHTML='<p class="mut">Elige al menos un vuelo.</p>';return}
+  const {R,E,probs}=calcReco(ops),nom=a=>`la ${a.psn}${a.v&&!/\?/.test(vuelo(a))?' ('+esc(vuelo(a))+')':''}`;
+  if(probs.length){
+    /* ¿cuál vuelo, si espera, deja operar a los demás? */
+    const salva=ops.length>1?ops.filter((a,i)=>!calcReco(ops.filter((_,j)=>j!==i)).probs.length):[];
+    $('recoRes').innerHTML=`<div class="recoNo"><h4>✗ No pueden operar a la par</h4><ul>${probs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${salva.length?`<p><b>Para que los demás operen</b>, que espere o se mueva ${salva.map(nom).join(', o ')}.</p>`:ops.length>1?'<p>Ningún vuelo solo lo resuelve: hay que separar más de uno.</p>':''}</div>`;return}
+  const ab=D.filter(d=>R.abiertas.has(d.id)),ce=D.filter(d=>!R.abiertas.has(d.id)&&!EMERG.has(d.id));
+  const salas=ops.filter(a=>a.acc==='emb').map(a=>SALA_PUNTA.includes(a.psn)?`<span class="chip sala" style="background:var(--${a.tipo}E);border-color:var(--${a.tipo}E)">${a.tipo==='nal'?'C7':'B7'}<small>${a.psn}</small></span>`:`<span class="chip sala" style="background:var(--${a.tipo}E);border-color:var(--${a.tipo}E)">${esc(sala(a))}<small>${a.psn}</small></span>`);
+  const escAb=[...E.esc].sort(),escCe=ESC.map(e=>e.id).filter(x=>!E.esc.has(x));
+  const ch=(L,cl)=>L.length?L.map(x=>`<span class="chip ${cl}">${x}</span>`).join(''):'<span class="mut">ninguna</span>';
+  $('recoRes').innerHTML=`<div class="recoOk"><h4>✓ Pueden operar a la par</h4>
+    <div class="recoRow"><b>4.70 · abrir</b>${ch(ab.map(d=>d.id),'ab')}</div>
+    <div class="recoRow"><b>4.70 · cerrar</b>${ch(ce.map(d=>d.id),'')}</div>
+    <div class="recoRow"><b>Sala C7/B7</b>${R.dueno.H?(R.dueno.H==='nal'?'<span class="tag nal">nacional</span>':'<span class="tag int">internacional</span>'):'<span class="mut">sin uso</span>'}</div>
+    <div class="recoRow"><b>Salas a habilitar</b>${salas.join('')||'<span class="mut">ninguna</span>'}</div>
+    <div class="recoRow"><b>8.70 · esclusas abrir</b>${ch(escAb,'ab')}</div><div class="recoRow"><b>8.70 · esclusas cerrar</b>${ch(escCe,'')}</div>
+    <ul class="rutas">${R.rutas.map(x=>`<li><b>PSN ${x.a.psn} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.bus?'Por bus, sin pasillos':x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'} por ${x.puertas.join(' → ')||'ninguna puerta'}`:`Desde la sala C7/B7 por ${x.puertas.join(' → ')||'su puerta de la punta'}`}</small></li>`).join('')}${ops.filter(a=>a.acc==='emb'&&!SALA_PUNTA.includes(a.psn)&&!a.bus).map(a=>`<li><b>PSN ${a.psn} · ${NOM[a.acc]} ${NOM[a.tipo]}</b><small>Por el 8.70, sala ${esc(sala(a))}</small></li>`).join('')}</ul>
+    <button type="button" class="btn suave" id="recoSim">Ver en el simulador</button></div>`;
+  $('recoSim').onclick=()=>{SIM.ab=new Set(R.abiertas);SIM.fl={};for(const a of ops)if(!a.bus&&en470(a))SIM.fl[a.psn]=(a.acc==='des'?'d':'e')+a.tipo;renderSim();
+    const d=document.querySelector('details.sec[data-k=simu]');if(d){d.hidden=false;d.open=true;d.scrollIntoView({behavior:'smooth'})}};
+}
+$('secReco').addEventListener('change',e=>{const k=e.target.dataset.r;if(k){e.target.checked?RECO.sel.add(k):RECO.sel.delete(k)}});
+$('secReco').addEventListener('click',e=>{
+  const q=e.target.closest('[data-quita]');if(q){e.preventDefault();const j=+q.dataset.quita;RECO.extra.splice(j,1);RECO.sel=new Set([...RECO.sel].filter(k=>k[0]!=='e'||+k.slice(1)<j).concat([...RECO.sel].filter(k=>k[0]==='e'&&+k.slice(1)>j).map(k=>'e'+(+k.slice(1)-1))));renderReco();return}
+  const b=e.target.closest('#recoAcc button,#recoTipo button');if(b){RECO[b.parentElement.id==='recoAcc'?'acc':'tipo']=b.dataset.v;renderReco();return}
+  if(e.target.id==='recoMas'){const psn=$('recoPsn').value;if(!PSN[psn][RECO.tipo]&&RECO.acc==='emb'){avisar('Esa sala no existe',`<p>La ${psn} no tiene sala ${NOM[RECO.tipo]}.</p>`,[{t:'Entendido',p:1}]);return}
+    RECO.extra.push({psn,acc:RECO.acc,tipo:RECO.tipo,ini:0,dur:10});RECO.sel.add('e'+(RECO.extra.length-1));renderReco()}
+  if(e.target.id==='recoVer')verReco();
+  if(e.target.id==='recoLimpia'){RECO.sel.clear();RECO.extra=[];$('recoRes').innerHTML='';renderReco()}});
 /* ---------- estado de las puertas: cuáles sirven ---------- */
 const escTxt=e=>{const x=(st.danos||{})[e];return x?`Esclusa ${e} dañada ${x==='c'?'cerrada: el embarque que la necesita abierta no puede operar normal':'abierta: el embarque que la necesita cerrada no puede operar normal'}`:`Esclusa ${e}: un embarque la pide abierta y otro cerrada`};
 function renderDanos(){
@@ -1080,6 +1147,16 @@ function simular2(){
   for(const n in N){const r=raiz(n);if(vis.has(r))continue;vis.add(r);const t=tipos[r];if(t&&t.size>1){const nodos=Object.keys(N).filter(x=>raiz(x)===r);mez.push({r,nodos})}}
   return {abre,ed,raiz,tipos,res,mez};
 }
+/* problemas del simulador en palabras: mezclas, rutas equivocadas, flujos que no llegan */
+function simProblemas(){const S=simular2(),out=[];
+  for(const m of S.mez){const fl=S.res.filter(r=>S.raiz(r.ini)===m.r).map(r=>r.f);const nal=fl.filter(f=>f.tipo==='nal'),int=fl.filter(f=>f.tipo==='int');
+    const R3=m.nodos.includes('R3'),L3=m.nodos.includes('L3'),q=L=>L.map(f=>'la '+f.psn).join(', ');
+    if(nal.length&&int.length)out.push(`Se mezclan nacionales (${q(nal)}) con internacionales (${q(int)}).`);
+    if(nal.length&&R3)out.push(`Los nacionales de ${q(nal)} quedan con paso hacia migración.`);
+    if(int.length&&L3)out.push(`Los internacionales de ${q(int)} quedan con paso a llegadas nacionales sin pasar por migración.`);
+    if(R3&&L3&&!(nal.length&&int.length))out.push('El pasillo de migración queda unido con el de llegadas nacionales.')}
+  for(const r of S.res)if(!r.c)out.push(`La ${r.f.psn} (${NOM[r.f.acc].toLowerCase()} ${NOM[r.f.tipo]}) no llega a su destino.`);
+  return [...new Set(out)]}
 function renderSim(){
   const S=simular2(),{raiz,tipos}=S;
   let h=`<defs>${['nalD','nalE','intD','intE'].map(k=>`<marker id="s${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')}</defs>`;
@@ -1105,7 +1182,10 @@ function renderSim(){
   $('simRes').innerHTML=L.join('')||'<li><small>Toca un avión para poner un vuelo que llega o sale.</small></li>';
   const ok=S.res.filter(r=>r.c).length;$('simTitS').textContent=S.res.length?`${ok} de ${S.res.length} flujos llegan${S.mez.length?' · ⚠ hay mezcla':''}`:'';
 }
-$('planoSim').addEventListener('click',e=>{const d=e.target.closest('[data-sdoor]');if(d){const id=d.dataset.sdoor,x=(st.danos||{})[id];if(x){alert(`La puerta ${id} está dañada (${x==='c'?'cerrada':'abierta'}).`);return}SIM.ab.has(id)?SIM.ab.delete(id):SIM.ab.add(id);renderSim();return}
+$('planoSim').addEventListener('click',e=>{const d=e.target.closest('[data-sdoor]');if(d){const id=d.dataset.sdoor,x=(st.danos||{})[id];if(x){alert(`La puerta ${id} está dañada (${x==='c'?'cerrada':'abierta'}).`);return}const antes=simProblemas(),abria=!SIM.ab.has(id);abria?SIM.ab.add(id):SIM.ab.delete(id);renderSim();
+  const nuevo=simProblemas().filter(x=>!antes.includes(x));
+  if(nuevo.length)avisar(`${abria?'Abrir':'Cerrar'} ${id} no deja operar normal`,`<ul>${nuevo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,
+    [{t:'Dejarla así'},{t:'Deshacer',p:1,fn:()=>{abria?SIM.ab.delete(id):SIM.ab.add(id);renderSim()}}]);return}
   const g=e.target.closest('[data-spsn]');if(g){const p=g.dataset.spsn,c=SIMCIC(p),i=c.indexOf(SIM.fl[p]||'');SIM.fl[p]=c[(i+1)%c.length];renderSim()}});
 $('planoSim').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-sdoor],[data-spsn]');if(t){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
 $('simCopia').onclick=()=>{SIM.ab=new Set(rutear(st.t).abiertas);renderSim()};
@@ -1296,7 +1376,21 @@ function panelPuertas(R){
   $('ptCe').innerHTML=D.filter(d=>!R.abiertas.has(d.id)&&!EMERG.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
   $('rutas').innerHTML=R.rutas.map(x=>`<li class="${x.ok?'':'mal'}"><b>${x.bus?'Sala C7/B7 · bus':'PSN '+esc(x.a.psn)} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.ok&&x.bus?'Embarque por bus a una remota desde la sala; no usa los pasillos':x.ok?(x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'}`:'Desde la sala C7/B7')+` · puertas ${x.puertas.join(' → ')||'ninguna'}`:`Sin camino: lo cruza un tramo de ${NOMC[x.por]||'otro tipo de pasajero'}`}</small></li>`).join('')+R.mezcla.map(m=>`<li class="mal"><b>Mezcla</b><small>${esc(m)}</small></li>`).join('');
 }
-function ciclar(id){if(EMERG.has(id))return;if((st.danos||{})[id]){alert(`La puerta ${id} está marcada como dañada (${st.danos[id]==='c'?'cerrada':'abierta'}). Cámbiala en «Estado de las puertas».`);return}const m=st.man[id];if(!m)st.man[id]=rutear(st.t).abiertas.has(id)?'c':'a';else delete st.man[id];pintar()}
+/* ventana de error */
+function avisar(tit,html,bots){const w=$('aviso');$('avisoTit').textContent=tit;$('avisoTxt').innerHTML=html;
+  $('avisoBot').innerHTML='<span></span>'+bots.map((b,i)=>`<button type="button" class="btn ${b.p?'':'suave'}" data-i="${i}">${esc(b.t)}</button>`).join('');
+  $('avisoBot').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;w.hidden=true;(bots[+b.dataset.i].fn||(()=>{}))()};
+  w.hidden=false;$('avisoBot').querySelector('button').focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('aviso').hidden)$('avisoBot').querySelector('button')?.click()});
+/* qué empeora al mover una puerta: mezclas nuevas o vuelos que se quedan sin camino */
+function empeora(R0,R1){const m=R1.mezcla.filter(x=>!R0.mezcla.includes(x));
+  const sin=R1.rutas.filter(x=>!x.ok&&!R0.rutas.some(y=>!y.ok&&y.a.i===x.a.i)).map(x=>`La ${x.a.psn} (${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]}) se queda sin camino.`);
+  return [...m,...sin]}
+function ciclar(id){if(EMERG.has(id))return;if((st.danos||{})[id]){alert(`La puerta ${id} está marcada como dañada (${st.danos[id]==='c'?'cerrada':'abierta'}). Cámbiala en «Estado de las puertas».`);return}const R0=rutear(st.t),m=st.man[id],abierta=R0.abiertas.has(id);if(!m)st.man[id]=abierta?'c':'a';else delete st.man[id];
+  const mal=empeora(R0,rutear(st.t));
+  if(mal.length){const antes=m;avisar(`${abierta?'Cerrar':'Abrir'} ${id} no deja operar normal`,`<p>A las ${hhmm(st.t)}, con ${id} ${abierta?'cerrada':'abierta'}:</p><ul>${mal.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,
+    [{t:'Dejarla así',fn:()=>pintar()},{t:'Deshacer',p:1,fn:()=>{if(antes)st.man[id]=antes;else delete st.man[id];pintar()}}]);pintar();return}
+  pintar()}
 
 /* ---------- ventana sobre la posición ---------- */
 function abrirPop(p,ev){
@@ -1347,7 +1441,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)ce
 function pintar(){
   GIRA=window.__gira?window.__gira():false;
   const rev=revisar(),R=rutear(st.t);
-  plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();pintarSemana();
+  plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();renderReco();pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
   $('hora').textContent=hhmm(st.t);
   const n=R.vis.length;
@@ -1475,6 +1569,13 @@ window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.clau
 </script>
 <style>
 /* ===== puertas dañadas, simulador, personalización ===== */
+.recoL{display:grid;gap:4px;margin:0 0 8px}.recoL label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}
+.recoL input{width:20px;height:20px;accent-color:var(--emb);flex:none}.recoL .x{margin-left:auto;min-width:40px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:transparent;cursor:pointer}
+.recoAdd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.recoAdd select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit}
+.recoAdd .seg{width:auto;margin:0}.recoAdd .seg button{padding:0 12px}.recoAdd .seg button.on{background:var(--ink);color:var(--bg)}
+.recoOk,.recoNo{border-radius:14px;padding:12px 14px;margin-top:6px}.recoOk{background:color-mix(in srgb,var(--ok) 12%,var(--card))}.recoNo{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.recoOk h4,.recoNo h4{margin:0 0 8px;font-size:17px}.recoOk h4{color:var(--ok)}.recoNo h4{color:var(--bad)}
+.recoRow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0}.recoRow>b{font-size:13px;color:var(--mut);font-weight:500;min-width:120px}
 .danG{margin:6px 0 12px}.danG>b{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-bottom:6px}
 .danG>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
 .dn{display:flex;align-items:center;gap:8px}.dn b{min-width:42px;font-size:15px}
@@ -1576,6 +1677,7 @@ details.info p{margin:4px 0 6px;max-width:90ch}
 .puntos{display:flex;gap:6px;justify-content:center;margin:16px 0 12px}
 .puntos span{width:8px;height:8px;border-radius:50%;background:var(--line)}.puntos span.on{background:var(--emb);width:20px;border-radius:4px}
 .guiaBot{display:flex;gap:8px;align-items:center}.guiaBot span{flex:1}
+#avisoTxt ul{margin:6px 0 0;padding-left:20px}#avisoTxt li{margin:4px 0}
 /* secciones desplegables y menú */
 details.sec{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px}
 details.sec.sinCaja{background:transparent;border:0}
