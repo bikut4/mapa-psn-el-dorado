@@ -60,7 +60,9 @@ figure{margin:0;background:var(--card);border:1px solid var(--line);border-radiu
 .lienzo[data-z=big] svg{width:190%!important;max-width:none}
 svg.girado{max-height:none}
 svg.girado text{font-size:15px}svg.girado .sec2{display:none}svg.girado text.rotx{font-size:13.5px}svg.girado text.rec{font-size:12px}
-@media(min-width:1101px){.zoom{display:none!important}}
+@media(min-width:1101px){.zoom [data-z]{display:none}}
+.zoom{display:flex!important}.zoom .gira{font-weight:600}
+@media(min-width:761px){svg.girado{height:82vh!important;width:auto!important;max-width:100%;margin:0 auto}svg.girado text{font-size:13px}svg.girado text.rotx{font-size:12px}}
 .alertas{margin:0 0 8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad) 12%,var(--card));border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);font-size:14px}
 .alertas b:first-child{color:var(--bad)}.alertas ul{margin:4px 0 0;padding-left:18px}.alertas li{margin:2px 0}
 .alertas[hidden]{display:none}
@@ -103,7 +105,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <h2 class="nivel">Nivel 4.70 · desembarque y sala C7/B7</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
     <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. El desembarque de la 20 pasa por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
@@ -138,7 +140,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section id="secSim">
   <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir si hay embarque o desembarque. El simulador dice si cada flujo alcanza su destino y si se mezclan.</p>
   <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
-  <div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
+  <div class="alertas" id="alSim" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
   <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
 </section>
 <section id="secReco">
@@ -162,7 +164,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <h2 class="nivel">Nivel 8.70 · salas de embarque</h2>
 <section class="plan">
   <figure>
-    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button></div><div class="estado" id="est870"><div class="fila3"><b>Salas</b><div class="chips" id="s8Salas"></div></div><div class="fila3"><b>Esclusas</b><div class="chips" id="s8Esc"></div></div></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
+    <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="estado" id="est870"><div class="fila3"><b>Salas</b><div class="chips" id="s8Salas"></div></div><div class="fila3"><b>Esclusas</b><div class="chips" id="s8Esc"></div></div></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
     <figcaption>Aquí embarcan todas las posiciones menos la 19 y la 20. No usan los pasillos del 4.70: dependen de qué sala y qué esclusas estén habilitadas.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</p></details></figcaption>
   </figure>
   <aside class="puertas"><details class="lado"><summary><h3 id="s8Tit">Detalle de salas</h3></summary>
@@ -1181,13 +1183,19 @@ function renderSim(){
      :`<li class="mal"><b>✗ PSN ${f.psn} · ${NOM[f.acc]} ${NOM[f.tipo]}</b><small>No alcanza ${dest}.${falta&&falta.length?` Abre ${falta.join(', ')}.`:' No hay camino con las puertas que sirven.'}</small></li>`});
   for(const m of S.mez){const t=[...tipos[m.r]];const que=m.nodos.includes('R3')&&m.nodos.includes('L3')?'Migración y llegadas nacionales quedan unidas':`Se juntan ${t.map(x=>NOMC[x]).join(' e ')}`;L.push(`<li class="mal"><b>⚠ Mezcla</b><small>${que}. Cierra una de las puertas que unen esos tramos (en rojo en el plano).</small></li>`)}
   $('simRes').innerHTML=L.join('')||'<li><small>Toca un avión para poner un embarque o desembarque.</small></li>';
+  const pr=simProblemas(),mz=pr.filter(x=>!/no alcanza/.test(x)),fl=pr.filter(x=>/no alcanza/.test(x));
+  $('alSim').innerHTML=pr.length?`<b>⚠ ${mz.length?'Flujos mezclados':'Flujos sin destino'}</b><ul>${pr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';$('alSim').hidden=!pr.length;
   const ok=S.res.filter(r=>r.c).length;$('simTitS').textContent=S.res.length?`${ok} de ${S.res.length} flujos alcanzan su destino${S.mez.length?' · ⚠ hay mezcla':''}`:'';
 }
 $('planoSim').addEventListener('click',e=>{const d=e.target.closest('[data-sdoor]');if(d){const id=d.dataset.sdoor,x=(st.danos||{})[id];if(x){alert(`La puerta ${id} está dañada (${x==='c'?'cerrada':'abierta'}).`);return}const antes=simProblemas(),abria=!SIM.ab.has(id);abria?SIM.ab.add(id):SIM.ab.delete(id);renderSim();
   const nuevo=simProblemas().filter(x=>!antes.includes(x));
   if(nuevo.length)avisar(`${abria?'Abrir':'Cerrar'} ${id} no deja operar normal`,`<ul>${nuevo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,
     [{t:'Dejarla así'},{t:'Deshacer',p:1,fn:()=>{abria?SIM.ab.delete(id):SIM.ab.add(id);renderSim()}}]);return}
-  const g=e.target.closest('[data-spsn]');if(g){const p=g.dataset.spsn,c=SIMCIC(p),i=c.indexOf(SIM.fl[p]||'');SIM.fl[p]=c[(i+1)%c.length];renderSim()}});
+  const g=e.target.closest('[data-spsn]');if(g){const p=g.dataset.spsn,c=SIMCIC(p),i=c.indexOf(SIM.fl[p]||''),antes=SIM.fl[p]||'',prev=simProblemas().filter(x=>!/no alcanza/.test(x));
+    SIM.fl[p]=c[(i+1)%c.length];renderSim();
+    const nuevo=simProblemas().filter(x=>!/no alcanza/.test(x)&&!prev.includes(x));
+    if(nuevo.length)avisar('⚠ Flujos mezclados',`<p>Con ${SIM.fl[p]?`el ${NOM[SIM.fl[p][0]==='d'?'des':'emb'].toLowerCase()} ${NOM[SIM.fl[p].slice(1)]} en la ${p}`:`la ${p} sin vuelo`}, las puertas abiertas dejan:</p><ul>${nuevo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>Estos vuelos no pueden operar a la par con esas puertas. Cierra la puerta que une los tramos en rojo o quita el vuelo.</p>`,
+      [{t:'Dejarlo así'},{t:'Quitar este vuelo',p:1,fn:()=>{SIM.fl[p]='';renderSim()}}])}});
 $('planoSim').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-sdoor],[data-spsn]');if(t){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}))}}});
 $('simCopia').onclick=()=>{SIM.ab=new Set(rutear(st.t).abiertas);renderSim()};
 $('simCerrar').onclick=()=>{SIM.ab=new Set();renderSim()};
@@ -1204,6 +1212,7 @@ $('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
   /* vertical: automático en teléfono parado; el usuario lo puede fijar */
   const mq=matchMedia('(max-width:760px) and (orientation:portrait)');
   window.__gira=()=>P.ori==='v'||(P.ori==='auto'&&mq.matches);
+  window.__setOri=v=>{P.ori=v;aplica();pintar()};
   let ult=window.__gira();const re=()=>{const g=window.__gira();if(g!==ult){ult=g;pintar()}};
   mq.addEventListener?mq.addEventListener('change',re):mq.addListener(re);window.addEventListener('orientationchange',()=>setTimeout(re,250));}
 /* ---------- tablero por posición: los dos niveles en tarjetas ---------- */
@@ -1441,6 +1450,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)ce
 /* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
 function pintar(){
   GIRA=window.__gira?window.__gira():false;
+  for(const b of document.querySelectorAll('.zoom .gira'))b.textContent=GIRA?'⟳ Ver horizontal':'⟳ Ver vertical';
   const rev=revisar(),R=rutear(st.t);
   plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();renderReco();pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
@@ -1536,7 +1546,7 @@ function arrancar(d){
 }
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
 for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling;
-  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of z.children)x.classList.toggle('on',x===b);if(b.dataset.z)lz.dataset.z=b.dataset.z;else delete lz.dataset.z;try{localStorage.setItem('swingZoom',b.dataset.z)}catch(_){}};
+  z.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gira){window.__setOri(GIRA?'h':'v');return}for(const x of z.children)if(!x.dataset.gira)x.classList.toggle('on',x===b);if(b.dataset.z)lz.dataset.z=b.dataset.z;else delete lz.dataset.z;try{localStorage.setItem('swingZoom',b.dataset.z)}catch(_){}};
   let g=null;try{g=localStorage.getItem('swingZoom')}catch(_){}if(g!==null){const b=[...z.children].find(x=>x.dataset.z===g);if(b)b.click()}}
 /* ---------- nivel que se ve ---------- */
 {const ns=document.getElementById('nivSel');let n='todo';try{n=localStorage.getItem('swingNivel')||'todo'}catch(_){}if(!['470','870','conj','todo'].includes(n))n='todo';
