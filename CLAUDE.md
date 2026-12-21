@@ -198,3 +198,12 @@ o se dejan como están.
 - Cuando cambies algo visual, revisa teléfono (390×800), horizontal (880×420) y computador
   (1440×900): `python3 -I tools/test.py --shot` deja capturas en `tools/_shot_*.png`.
 - El `CHANGELOG.md` se escribe en español y en la misma frase que entendería el usuario.
+
+## Estilo visual (v96)
+
+- `index.html` (menú) y `swing-gate/index.html` llevan dentro una **copia idéntica** de `src/estilo.js` de
+  `bikut4/mapa-psn-el-dorado-ocupacion`: la paleta, la letra y los tamaños se eligen en el menú de inicio de
+  ese repositorio (mismo localStorage, clave `psn_v96_estilo`). En Swing gate solo queda el botón claro /
+  oscuro; «Personalizar la vista» ya no trae tema, letra ni colores (los colores del plano se eligen en el
+  menú de inicio y se guardan en `swingPerso.pal`). Las variables `--bg`, `--card`, `--ink`, `--mut`,
+  `--line` apuntan a las del manual al final del archivo. Si cambias `estilo.js`, cámbialo en los tres.
