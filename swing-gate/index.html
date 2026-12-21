@@ -1856,23 +1856,31 @@ details.sec.fueraVen{display:none!important}
 @media(hover:none){.chip{min-height:44px;min-width:52px}}
 </style>
 <style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut)}}</style>
-<!-- Botón «☰ Menú»: lleva a las demás aplicaciones del aeropuerto, en la misma pestaña -->
+<!-- Botón «☰ Menú»: lleva a las demás aplicaciones del aeropuerto, en la misma pestaña.
+     Igual en todas las apps: abajo a la derecha, la lista se abre hacia arriba. -->
 <style>
-#appMenu{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:2147483000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-#appMenu>button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:11px 16px;background:#0f172a;color:#fff;
-  font:800 14px/1 inherit;box-shadow:0 6px 20px #0f172a55;cursor:pointer}
+#appMenu{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + var(--menu-bajo,0px));
+  z-index:2147483000;max-width:calc(100vw - 24px);padding:4px;border-radius:99px;background:#ffffffee;box-shadow:0 6px 22px #0f172a40;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:bottom .18s}
+#appMenu>button{display:flex;align-items:center;gap:6px;height:44px;border:0;border-radius:99px;padding:0 18px;background:#0f172a;color:#fff;
+  font:800 .92rem/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;white-space:nowrap}
 #appMenu>button .mch{opacity:.7;transition:transform .15s}
 #appMenu.abierto>button .mch{transform:rotate(180deg)}
-#appMenu ul{display:none;position:absolute;right:0;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;min-width:240px;
+#appMenu ul{display:none;position:absolute;right:0;bottom:calc(100% + 8px);margin:0;padding:6px;list-style:none;width:max-content;min-width:230px;
+  max-width:calc(100vw - 24px);max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;
   background:#fff;border-radius:16px;box-shadow:0 10px 30px #0f172a40}
 #appMenu.abierto ul{display:block}
-#appMenu a{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:11px;color:#0f172a;text-decoration:none;font:600 14px/1.2 inherit}
+#appMenu a{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:11px;color:#0f172a;text-decoration:none;
+  font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap}
 #appMenu a:hover,#appMenu a:focus-visible{background:#e2e8f0;outline:none}
 #appMenu a.on{background:#0f172a;color:#fff}
 #appMenu li.ini{border-top:1px solid #0f172a1a;margin-top:4px;padding-top:4px}
+@media (max-width:560px){#appMenu .mact{display:none}}
+@media (prefers-color-scheme:dark){#appMenu{background:#1e293bee}#appMenu>button{background:#38bdf8;color:#0f172a}
+  #appMenu ul{background:#1e293b}#appMenu a{color:#e2e8f0}#appMenu a:hover,#appMenu a:focus-visible{background:#334155}#appMenu a.on{background:#38bdf8;color:#0f172a}}
 </style>
 <div id="appMenu">
-  <button type="button" aria-haspopup="true" aria-expanded="false" title="Ir a otra aplicación">☰ Menú · Swing gate<span class="mch">▴</span></button>
+  <button type="button" aria-haspopup="true" aria-expanded="false" title="Ir a otra aplicación">☰ Menú<span class="mact"> · Swing gate</span><span class="mch">▴</span></button>
   <ul role="menu">
     <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/restricciones/">⚠️ Restricciones</a></li>
     <li><a role="menuitem" href="https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/ocupacion/">🛩️ Ocupación</a></li>
@@ -1890,6 +1898,26 @@ details.sec.fueraVen{display:none!important}
   b.addEventListener('click',function(e){e.stopPropagation();abre(!m.classList.contains('abierto'));});
   document.addEventListener('pointerdown',function(e){if(!m.contains(e.target))abre(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')abre(false);});
+  /* si una barra o panel fijo ocupa la esquina de abajo a la derecha, el botón se sube por encima */
+  var ult=-1;
+  function fijo(e){for(;e&&e!==document.body;e=e.parentElement){var p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky')return e;}return null;}
+  function sube(){
+    var alto=0,W=innerWidth,H=innerHeight,vistos=[];
+    var pts=[[W-20,H-14],[W-90,H-14],[W-160,H-14],[W-20,H-40],[W-160,H-40]];
+    for(var i=0;i<pts.length;i++){
+      var els=document.elementsFromPoint(pts[i][0],pts[i][1]);
+      for(var j=0;j<els.length;j++){
+        var e=els[j];if(m.contains(e))continue;
+        var f=fijo(e);if(!f||vistos.indexOf(f)>=0)continue;vistos.push(f);
+        var r=f.getBoundingClientRect();
+        if(r.height<2||r.height>H*.45)continue; /* algo muy alto: mejor quedarse abajo */
+        alto=Math.max(alto,H-r.top+6);
+      }
+    }
+    alto=Math.round(alto);
+    if(alto!==ult){ult=alto;document.documentElement.style.setProperty('--menu-bajo',alto+'px');}
+  }
+  setInterval(sube,450);addEventListener('resize',function(){setTimeout(sube,60);});setTimeout(sube,300);
 })();
 </script>
 </body>
