@@ -45,9 +45,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><button type="button" class="btn suave" id="temaBtn" aria-label="Cambiar a modo claro" title="Modo claro u oscuro">☀️ Claro</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Opciones</button><div class="menu" id="menu" hidden><b>Opciones</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
-  </div>
-  <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: embarque o desembarque en bus</span><span style="color:var(--bad)">⚠ Error: no puede operar normal</span><span class="avT">△ Alerta: para revisar</span></div></details>
+    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><button type="button" class="btn suave" id="temaBtn" aria-label="Cambiar a modo claro" title="Modo claro u oscuro"><span class="tIco">☀️</span><span class="tTxt"> Claro</span></button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Opciones</button><div class="menu" id="menu" hidden><b>Opciones</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
+  <div class="ley leyFija" id="leyD" role="note" aria-label="Qué significa cada color"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto en bus</span><span style="color:var(--bad)">⚠ Error</span><span class="avT">△ Alerta</span></div></div>
+
 </section>
 
 <style>
@@ -148,6 +148,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section id="secSim">
   <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir si hay embarque o desembarque. El simulador dice si cada flujo alcanza su destino y si se mezclan.</p>
   <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
+  <div class="simPre"><label for="simPre">Configuraciones listas</label><select id="simPre"><option value="">Elige una configuración…</option></select><span class="mut" id="simPreNota"></span></div>
   <div class="alertas" id="alSim" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
   <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
 </section>
@@ -1261,6 +1262,38 @@ $('simCopia').onclick=()=>{SIM.ab=new Set(rutear(st.t).abiertas);renderSim()};
 $('simCerrar').onclick=()=>{SIM.ab=new Set();renderSim()};
 $('simCopiaF').onclick=()=>{SIM.fl={};for(const a of st.acc)if(activa(a)&&!a.bus&&en470(a))SIM.fl[a.psn]=(a.acc==='des'?'d':'e')+a.tipo;renderSim()};
 $('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
+/* configuraciones listas: todas las combinaciones de vuelos que pueden operar a la vez en el 4.70 sin mezclar flujos,
+   con las puertas que les sirven. Se quedan las de más vuelos para cada mezcla de llegadas y salidas. */
+let _pre=null;
+function simPresets(){if(_pre)return _pre;
+  const op=p=>SIMCIC(p).filter(v=>!v||PSN[p][v.slice(1)]),pos=ORDEN,res=new Map();
+  const rec=(i,cur)=>{if(i===pos.length){const ops=Object.entries(cur).filter(([,v])=>v).map(([psn,v])=>({psn,acc:v[0]==='d'?'des':'emb',tipo:v.slice(1)}));if(!ops.length)return;
+      const c={ln:0,sn:0,li:0,si:0};for(const o of ops)c[(o.acc==='des'?'l':'s')+(o.tipo==='nal'?'n':'i')]++;
+      const k=`${c.ln}${c.sn}${c.li}${c.si}`;if(res.has(k))return;
+      const {R,probs}=calcReco(ops);if(probs.length)return;res.set(k,{c,fl:{...cur},ab:[...R.abiertas]});return}
+    for(const v of op(pos[i])){cur[pos[i]]=v;rec(i+1,cur)}delete cur[pos[i]]};
+  rec(0,{});
+  const L=[...res.values()],tot=x=>x.c.ln+x.c.sn+x.c.li+x.c.si,dom=(a,b)=>a!==b&&a.c.ln>=b.c.ln&&a.c.sn>=b.c.sn&&a.c.li>=b.c.li&&a.c.si>=b.c.si;
+  /* óptimas: ninguna otra del mismo grupo hace lo mismo y algo más */
+  const opt=G=>G.filter(x=>!G.some(y=>dom(y,x)));
+  const nal=opt(L.filter(x=>!x.c.li&&!x.c.si)),int=opt(L.filter(x=>!x.c.ln&&!x.c.sn));
+  /* mixtas: para cada cantidad de llegadas y salidas nacionales, la que más internacionales deja operar */
+  const porN=new Map();for(const x of opt(L.filter(x=>(x.c.ln||x.c.sn)&&(x.c.li||x.c.si)))){const k=x.c.ln+','+x.c.sn,o=porN.get(k);
+    if(!o||x.c.li+x.c.si>o.c.li+o.c.si||(x.c.li+x.c.si===o.c.li+o.c.si&&x.c.li>o.c.li))porN.set(k,x)}
+  const mix=[...porN.values()];
+  const ord=(a,b)=>b.c.ln+b.c.sn-a.c.ln-a.c.sn||b.c.ln-a.c.ln||tot(b)-tot(a);
+  _pre={nal:nal.sort(ord),int:int.sort(ord),mix:mix.sort(ord)};return _pre}
+{const sel=$('simPre'),n=(k,a,b)=>k===1?`1 ${a}`:`${k} ${b}`,
+  txt=c=>[c.ln||c.sn?`nacionales: ${n(c.ln,'llegada','llegadas')} y ${n(c.sn,'salida','salidas')}`:'',c.li||c.si?`internacionales: ${n(c.li,'llegada','llegadas')} y ${n(c.si,'salida','salidas')}`:''].filter(Boolean).join(' · ');
+  const llena=()=>{if(sel.options.length>1)return;const P=simPresets();let h='';
+    const grupo=(t,L,pre)=>{if(!L.length)return;h+=`<optgroup label="${t}">`+L.map((x,i)=>`<option value="${pre}${i}">${pre==='m'?'Mixta':pre==='n'?'Todo nacional':'Todo internacional'} · ${txt(x.c)}</option>`).join('')+'</optgroup>'};
+    grupo('Totalmente nacional',P.nal,'n');grupo('Totalmente internacional',P.int,'i');grupo('Mixtas',P.mix,'m');sel.insertAdjacentHTML('beforeend',h)};
+  sel.addEventListener('focus',llena);sel.addEventListener('pointerdown',llena);
+  sel.onchange=()=>{const v=sel.value;if(!v){$('simPreNota').textContent='';return}const P=simPresets(),x=(v[0]==='n'?P.nal:v[0]==='i'?P.int:P.mix)[+v.slice(1)];if(!x)return;
+    SIM.fl={...x.fl};SIM.ab=new Set(x.ab);renderSim();
+    const q=ORDEN.filter(p=>x.fl[p]).map(p=>`${p} ${x.fl[p][0]==='d'?'llega':'sale'} ${x.fl[p].slice(1)==='nal'?'nacional':'internacional'}`).join(' · ');
+    $('simPreNota').textContent=`${q}. Puertas abiertas: ${x.ab.length?[...x.ab].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).join(', '):'ninguna'}.`};
+  window.__simPresets=simPresets}
 /* ---------- personalizar la vista (ventana aparte) ---------- */
 {const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si',ori:'auto'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
   const rt=document.documentElement,w=document.getElementById('perso');
@@ -1270,7 +1303,7 @@ $('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)w.hidden=true});
   /* botón junto a Opciones: cambia entre oscuro y claro (si estaba en automático, parte del que se ve) */
   const tb=document.getElementById('temaBtn'),oscuro=()=>P.tema==='dark'||(P.tema==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const pintaTb=()=>{const o=oscuro();tb.textContent=o?'☀️ Claro':'🌙 Oscuro';tb.setAttribute('aria-label',o?'Cambiar a modo claro':'Cambiar a modo oscuro');
+  const pintaTb=()=>{const o=oscuro();tb.innerHTML=o?'<span class="tIco">☀️</span><span class="tTxt"> Claro</span>':'<span class="tIco">🌙</span><span class="tTxt"> Oscuro</span>';tb.setAttribute('aria-label',o?'Cambiar a modo claro':'Cambiar a modo oscuro');
     const m=document.querySelector('meta[name=theme-color]');if(m)m.content=o?'#0f172a':'#eef2f7'};
   const aplica0=aplica;aplica=()=>{aplica0();pintaTb()};
   tb.onclick=()=>{P.tema=oscuro()?'light':'dark';aplica()};
@@ -1631,7 +1664,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ['#nivSel','Escoge qué ver',`${B('4.70','suave')} ${B('8.70','suave')} ${B('Tablero','suave')} ${B('Todo')} · El tablero resume los dos niveles en tarjetas, una por posición.`],
   ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
   ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = error, no puede operar normal · ${B('△','avisoD')} = alerta, se puede operar pero hay que revisar. Toca un avión para agregar un embarque o desembarque.`,'p470'],
-  ['#leyD','Los colores',`Toca ${B('🎨 Colores','suave')} cuando quieras repasarlos.${COLS}`],
+  ['#leyD','Los colores',`Quedan fijos arriba, con la hora, para que siempre sepas qué significa cada color.${COLS}`],
   ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
   ['#menuBtn','El menú',`En ${B('☰ Opciones','suave')} eliges qué ver dentro de cada ventana. En ${B('⚙ Ajustes','suave')} están la velocidad, ${B('⚙ Personalizar la vista','suave')} y esta guía.`],
   [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está en ☰ Opciones → ⚙ Ajustes → ⓘ Cómo usar la app)':''}.`]];
@@ -1811,6 +1844,11 @@ details.sec .cuerpo h2.oculto{display:none}
 .menuRol{margin:0 0 6px;font-size:13.5px;color:var(--mut);line-height:1.35}
 .menuPasos{display:block;width:100%;margin-top:10px;min-height:42px;border:1px dashed var(--line);border-radius:9px;background:transparent;cursor:pointer;font-size:14px;text-align:left;padding:0 10px}
 .menuAcc button{white-space:normal}
+.leyFija{flex-basis:100%;order:9;gap:2px 14px;font-size:12.5px;line-height:1.3;padding-top:2px}.leyFija span{white-space:nowrap}
+.leyFija span{flex:none}
+@media(max-width:700px){#temaBtn .tTxt{display:none}#temaBtn{padding:0 10px}}
+@media(max-width:700px),(max-height:500px){.leyFija{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;font-size:12px;padding-bottom:2px}.leyFija::-webkit-scrollbar{display:none}}
+.simPre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}.simPre label{font-weight:700;font-size:15px}.simPre select{min-height:44px;max-width:100%;flex:1 1 320px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}.simPre .mut{flex-basis:100%;font-size:14px}
 .ventanas{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding:4px 2px;scrollbar-width:none}
 .ventanas::-webkit-scrollbar{display:none}
 .ventanas button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px;font-weight:500}
