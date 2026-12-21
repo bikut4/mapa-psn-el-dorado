@@ -489,6 +489,10 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 .pasosCaja li.rel{font-weight:700}
 .pasosCaja li.rel::marker{color:var(--acc)}
 </style>
+<section class="informe" id="secInf">
+  <div class="infBar"><span class="mut" id="infSub"></span><button type="button" class="btn" id="infPrint">🖨 Imprimir o guardar PDF</button></div>
+  <div id="infCuerpo"></div>
+</section>
 <div class="guia" id="pasosDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pasosTit">
   <div class="guiaCaja pasosCaja"><h3 id="pasosTit" style="margin:0 0 4px;font-size:20px">Qué se hace en cada cambio de sala</h3><p class="pasosRol" id="pasosRol"></p>
   <ol>
@@ -546,7 +550,8 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['gantt','Línea de tiempo por posición',[q('section.gantt')]],
     ['sim','Cómo debieron estar las salas y puertas',[q('section.sim')],'simTit'],
     ['lectura','Lo que salió de los planos',[q('section.lectura')]],
-    ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]]];
+    ['fuentes','Lapsos sugeridos y fuentes',[q('section.fuentes')]],
+    ['inf','Informe del día para reuniones',[q('#secInf')],'infSub']];
   /* ventanas: cada una agrupa las secciones de un mismo uso; solo se ve una a la vez.
      [clave, nombre corto, título, para quién, secciones, pasos del cambio de sala que más le tocan, nota de esos pasos] */
   const V=[
@@ -554,6 +559,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['oper','Operación','Operación del día','Para quien programa el día, revisa los choques y atiende a los pasajeros.',['semana','avisos','carga','pant'],[1,5],'La lista de vuelos dice cuándo termina una operación (paso 1) y cuándo empieza la siguiente (paso 5).'],
     ['herr','Herramientas','Herramientas','Para probar recorridos y resolver puertas dañadas antes de mover algo.',['simu','reco','danos'],[2,3,4],'Úsalas para saber qué cerrar, qué tramos esterilizar y qué abrir (pasos 2 a 4).'],
     ['anal','Análisis','Análisis del día','Para supervisión: cómo debieron estar las salas y las puertas, hora por hora.',['tl','gantt','sim'],[3],'Las líneas de tiempo muestran cuánto tiempo queda para esterilizar entre un vuelo y el siguiente (paso 3).'],
+    ['inf','Informe','Informe para reuniones','Todo el swing gate del día en una vista para presentar: afectaciones, uso, horarios clave y tiempos.',['inf'],[1,2,3,4,5],'El informe muestra cuándo conviene hacer cada cambio de sala y si alcanzó el tiempo para todos los pasos.'],
     ['ref','Referencia','Referencia','Lapsos entre vuelos, fuentes y lo que se leyó de los planos.',['lectura','fuentes'],[3],'Los lapsos sugeridos son el tiempo que hay para el cambio de sala, sobre todo para esterilizar (paso 3).']];
   const VDE={};for(const v of V)for(const k of v[4])VDE[k]=v[0];
   let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
@@ -1667,6 +1673,7 @@ function pintar(){
   const e8=orden.filter(a=>a.acc==='emb'&&!en470(a));
   $('tab870').innerHTML=e8.length?e8.map(a=>`<tr><td>PSN ${esc(a.psn)}</td><td>${esc(sala(a))} · ${NOM[a.tipo]}${a.bus?' · bus':''}</td><td>${hhmm(a.ini)}–${hhmm(fin(a))}</td></tr>`).join(''):'<tr><td colspan="3" class="mut">Ningún embarque por 8.70.</td></tr>';
   gantt(rev);
+  renderInforme(rev);
   pintarSim();
   lineaSalasPuertas();
   $('t').value=st.t;
@@ -1674,6 +1681,106 @@ function pintar(){
   try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
   VISTA.resumen();
 }
+
+/* ---------- informe para reuniones: todo el día resumido ---------- */
+let _infK='';
+function renderInforme(rev,forzar){
+  const sec=document.querySelector('details.sec[data-k=inf]');
+  const k=_cadK+'|'+JSON.stringify(st.lap)+'|'+st.dia+'|'+st.acc.length;
+  if(!forzar&&(!sec||!sec.open||sec.classList.contains('fueraVen')||sec.hidden)){return}
+  if(!forzar&&k===_infK)return;_infK=k;
+  const L=st.acc,dia=st.semana&&!st.ej?st.semana[st.dia].n:'día de muestra';
+  $('infSub').textContent=L.length?`${dia} · ${L.length} vuelos`:'Sin vuelos';
+  if(!L.length){$('infCuerpo').innerHTML='<p class="mut">Carga o elige un día para ver el informe.</p>';return}
+  const pct=(a,b)=>b?Math.round(a*100/b):0,nn=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const nal=L.filter(a=>a.tipo==='nal').length,int=L.length-nal,emb=L.filter(a=>a.acc==='emb').length,des=L.length-emb,bus=L.filter(a=>a.bus).length;
+  /* configuración de cada paso de 5 min: solo nacional, solo internacional o mixta */
+  const t0=Math.floor(Math.min(...L.map(a=>a.ini))/5)*5,t1=Math.ceil(Math.max(...L.map(fin))/5)*5;
+  let pN=0,pI=0,pM=0,pL=0;const movH=new Array(24).fill(0),actH=new Array(24).fill(0);
+  let prev=null,mov=0;
+  for(let t=t0;t<t1;t+=5){const act=L.filter(a=>t>=a.ini&&t<fin(a)&&!a.bus),n=act.some(a=>a.tipo==='nal'),i=act.some(a=>a.tipo==='int');
+    if(n&&i)pM++;else if(n)pN++;else if(i)pI++;else pL++;
+    const h=Math.floor(((t%1440)+1440)%1440/60);actH[h]+=act.length;
+    const R=rutear(t),cur=new Set([...R.abiertas,...R.esc]);
+    if(prev){let c=0;for(const x of cur)if(!prev.has(x))c++;for(const x of prev)if(!cur.has(x))c++;mov+=c;movH[h]+=c}prev=cur}
+  const pasos=pN+pI+pM+pL;
+  /* uso por posición */
+  const filas=ORDEN.map(p=>{const A=L.filter(a=>a.psn===p&&!a.bus).sort((a,b)=>a.ini-b.ini),mn=A.filter(a=>a.tipo==='nal').reduce((s,a)=>s+a.dur,0),mi=A.filter(a=>a.tipo==='int').reduce((s,a)=>s+a.dur,0);
+    let camb=0;for(let j=1;j<A.length;j++)if(A[j].tipo!==A[j-1].tipo)camb++;
+    const uso=mn&&mi?'Mixta':mn?'Nacional':mi?'Internacional':'Sin uso';return {p,n:A.length,mn,mi,camb,uso}});
+  const usadas=filas.filter(f=>f.n),cU=u=>usadas.filter(f=>f.uso===u).length;
+  /* cambios de sala: vuelos seguidos en la misma posición (o en la sala C7/B7) que cambian de tipo */
+  const cambios=[];const usos={};
+  L.forEach(a=>{if(a.bus)return;const ks=['PSN '+a.psn];if(SALA_PUNTA.includes(a.psn)&&a.acc==='emb')ks.push('Sala C7/B7');for(const q of ks)(usos[q]=usos[q]||[]).push(a)});
+  for(const q in usos){const A=usos[q].sort((a,b)=>a.ini-b.ini);for(let j=1;j<A.length;j++){const a=A[j-1],b=A[j];if(a.tipo===b.tipo||solapan(a,b))continue;
+    const hueco=b.ini-fin(a),req=lapso(a,b);cambios.push({q,a,b,desde:fin(a),hasta:b.ini,hueco,req,ok:hueco>=req,min:hueco>=st.lap.min})}}
+  cambios.sort((x,y)=>x.desde-y.desde);
+  const okC=cambios.filter(c=>c.ok).length,cortos=cambios.filter(c=>!c.min).length,huecos=cambios.map(c=>c.hueco).sort((a,b)=>a-b),med=huecos.length?huecos[Math.floor(huecos.length/2)]:0;
+  /* ventanas tranquilas: sin vuelos en el swing gate durante 30 min o más */
+  const vent=[];let iv=null;
+  for(let t=t0;t<=t1;t+=5){const libre=t<t1&&!L.some(a=>!a.bus&&t>=a.ini&&t<fin(a));if(libre){if(iv===null)iv=t}else if(iv!==null){if(t-iv>=30)vent.push([iv,t]);iv=null}}
+  /* afectaciones */
+  const err=rev.out.filter(x=>x.n==='err'),avi=rev.out.filter(x=>x.n==='avi');
+  const grupo={};for(const x of err){const g=/dos vuelos/.test(x.t)?'Dos vuelos en la misma posición':/C7\/B7/.test(x.t)?'Sala C7/B7 con los dos tipos a la vez':/camino/.test(x.t)?'Recorridos sin camino':/Esclusa/.test(x.t)?'Esclusas dañadas o en conflicto':/Mezcla/.test(x.t)?'Mezcla de pasajeros':'Otros';grupo[g]=(grupo[g]||0)+1}
+  const dn=st.danos||{},dan=Object.entries(dn).filter(([,v])=>v);
+  const horasTop=movH.map((m,h)=>[h,m]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxM=Math.max(1,...movH),maxA=Math.max(1,...actH);
+  /* semana */
+  let sem='';if(st.semana&&!st.ej){if(!resumen)resumen=resumirSemana();
+    sem=`<div class="infC"><h3>La semana</h3><div class="infW"><table class="infT"><thead><tr><th>Día</th><th>Embarques</th><th>Desembarques</th><th>Internacionales</th><th>Cambios de sala C7/B7</th><th>Choques</th></tr></thead><tbody>${st.semana.map((d,j)=>{const r=resumen[j],ii=d.acc.filter(a=>a.tipo==='int').length;return `<tr class="${j===st.dia?'on':''}"><td>${esc(d.n)}</td><td>${r.sal}</td><td>${r.lle}</td><td>${pct(ii,d.acc.length)} %</td><td>${r.cam}</td><td>${r.err?`<b class="malT">${r.err}</b>`:'0'}</td></tr>`}).join('')}</tbody></table></div></div>`}
+  const tablaC=C=>C.length?`<div class="infW"><table class="infT"><thead><tr><th>Dónde</th><th>Ventana</th><th>Cambio</th><th>Tiempo libre</th><th>Sugerido</th><th></th></tr></thead><tbody>${C.map(c=>`<tr class="${c.ok?'':c.min?'avT':'malT'}"><td>${esc(c.q)}</td><td>${hhmm(c.desde)}–${hhmm(c.hasta)}</td><td>${NOM[c.a.tipo]} → ${NOM[c.b.tipo]}</td><td>${c.hueco} min</td><td>${c.req} min</td><td>${c.ok?'✓ alcanza':c.min?'△ justo':'⚠ corto'}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const kpi=(v,t,c='')=>`<div class="kpi ${c}"><b>${v}</b><span>${t}</span></div>`;
+  const barra3=(a,b,c,d)=>{const T=a+b+c+d||1;return `<div class="b3"><i style="width:${a*100/T}%;background:var(--nalD)"></i><i style="width:${b*100/T}%;background:var(--intD)"></i><i style="width:${c*100/T}%;background:repeating-linear-gradient(45deg,var(--nalD) 0 6px,var(--intD) 6px 12px)"></i><i style="width:${d*100/T}%;background:var(--line)"></i></div>`};
+  const h=`
+  <div class="kpis">
+    ${kpi(L.length,`vuelos · ${emb} embarques y ${des} desembarques${bus?` · ${bus} en bus`:''}`)}
+    ${kpi(pct(nal,L.length)+' %','nacionales ('+nal+')','kn')}
+    ${kpi(pct(int,L.length)+' %','internacionales ('+int+')','ki')}
+    ${kpi(mov,'movimientos de puertas y esclusas')}
+    ${kpi(cambios.length,`cambios de sala · ${okC} con el tiempo sugerido`)}
+    ${kpi(err.length,`choques · ${avi.length} avisos`,err.length?'kb':'')}
+    ${kpi(dan.length,'puertas o esclusas dañadas',dan.length?'kb':'')}
+  </div>
+  <div class="infG">
+  <div class="infC"><h3>Uso nacional, internacional y mixto</h3>
+    <p>Del tiempo con operación en el swing gate: <b>${pct(pN,pN+pI+pM)} %</b> solo nacional, <b>${pct(pI,pN+pI+pM)} %</b> solo internacional y <b>${pct(pM,pN+pI+pM)} %</b> mixto (los dos tipos a la vez, separados por puertas).</p>
+    ${barra3(pN,pI,pM,pL)}
+    <div class="ley infLey"><span><i style="background:var(--nalD)"></i>Solo nacional</span><span><i style="background:var(--intD)"></i>Solo internacional</span><span><i style="background:repeating-linear-gradient(45deg,var(--nalD) 0 4px,var(--intD) 4px 8px)"></i>Mixto</span><span><i style="background:var(--line)"></i>Sin vuelos</span></div>
+    <p>Posiciones del día: ${cU('Nacional')} solo nacionales, ${cU('Internacional')} solo internacionales y ${cU('Mixta')} mixtas.</p>
+    <div class="infW"><table class="infT"><thead><tr><th>PSN</th><th>Vuelos</th><th>Nacional</th><th>Internacional</th><th>Cambios de tipo</th><th>Uso</th></tr></thead><tbody>
+    ${filas.map(f=>`<tr><td><b>${f.p}</b></td><td>${f.n}</td><td>${pct(f.mn,f.mn+f.mi)} %</td><td>${pct(f.mi,f.mn+f.mi)} %</td><td>${f.camb}</td><td>${f.uso}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="infC"><h3>Afectaciones</h3>
+    ${err.length?`<ul class="infL">${Object.entries(grupo).map(([g,n])=>`<li><b>${n}</b> ${esc(g)}</li>`).join('')}</ul>`:'<p>Ningún choque en el día.</p>'}
+    ${avi.length?`<p>${nn(avi.length,'aviso','avisos')} de lapsos cortos: ${nn(cortos,'cambio de sala','cambios de sala')} quedaron por debajo del mínimo de ${st.lap.min} min.</p>`:''}
+    ${err.slice(0,6).map(x=>`<p class="infE"><b>${esc(x.t)}</b><br><small>${esc(x.d)}</small></p>`).join('')}${err.length>6?`<p class="mut">y ${err.length-6} más en Operación → Vuelos, choques y avisos.</p>`:''}
+    <h3>Puertas dañadas</h3>
+    ${dan.length?`<ul class="infL">${dan.map(([id,v])=>{const n=rev.out.filter(x=>x.n==='err'&&(x.t+x.d).includes(id)).length;return `<li><b>${esc(id)}</b> ${v==='c'?'dañada cerrada':'dañada abierta'}${n?` · afecta ${nn(n,'operación','operaciones')}`:' · no afectó la operación del día'}</li>`}).join('')}</ul>`:'<p class="mut">Ninguna marcada. Se marcan en Herramientas → Estado de las puertas.</p>'}
+  </div>
+  </div>
+  <div class="infC"><h3>Horarios clave para cambios de puertas</h3>
+    <p>${horasTop.length?`Las horas con más movimientos son ${horasTop.map(([h,m])=>`<b>${String(h).padStart(2,'0')}:00</b> (${m})`).join(', ')}. Conviene tener personal en las puertas en esas horas.`:'No hubo movimientos de puertas.'}</p>
+    <div class="horas" role="img" aria-label="Movimientos de puertas por hora">${movH.map((m,h)=>`<div title="${String(h).padStart(2,'0')}:00 · ${m} movimientos · ${Math.round(actH[h]/12)} vuelos en promedio"><i style="height:${m*100/maxM}%"></i><s style="height:${actH[h]*100/maxA}%"></s><span>${h%3?'':String(h).padStart(2,'0')}</span></div>`).join('')}</div>
+    <div class="ley infLey"><span><i style="background:var(--acc)"></i>Movimientos de puertas y esclusas</span><span><i style="background:color-mix(in srgb,var(--mut) 35%,transparent)"></i>Vuelos en operación</span></div>
+    <h3>Cambios de sala del día</h3>
+    ${cambios.length?`<p>${nn(cambios.length,'cambio','cambios')} de tipo en las posiciones y la sala C7/B7: <b>${okC}</b> con el tiempo sugerido, <b>${cambios.length-okC-cortos}</b> justos y <b>${cortos}</b> por debajo del mínimo.</p>`+tablaC(cambios.filter(c=>!c.ok))+`<details class="infMas"><summary>Ver los ${cambios.length} cambios del día</summary>${tablaC(cambios)}</details>`:'<p class="mut">No hubo cambios de tipo en ninguna posición.</p>'}
+  </div>
+  <div class="infC"><h3>Tiempos óptimos para la operación</h3>
+    <ul class="infL">
+      <li>Cambio de sala (de nacional a internacional o al revés): <b>${st.lap.int} min</b> entre el último pasajero de un vuelo y el primero del siguiente. Alcanza para cerrar, esterilizar y abrir.</li>
+      <li>Entre dos nacionales seguidos: <b>${st.lap.nal} min</b>. Mínimo absoluto: <b>${st.lap.min} min</b>.</li>
+      <li>La sala se usa desde 40 min antes de la salida y el desembarque dura unos 20 min.</li>
+      <li>Hoy ${cambios.length?`<b>${pct(okC,cambios.length)} %</b> de los cambios de sala tuvo el tiempo sugerido; la mitad tuvo ${med} min o menos.`:'no hubo cambios de sala.'}</li>
+    </ul>
+    <p><b>Ventanas sin vuelos en el swing gate</b> (30 min o más), buenas para cambios grandes, limpieza o revisar puertas dañadas:</p>
+    <p>${vent.length?vent.map(([a,b])=>`<span class="chipV">${hhmm(a)}–${hhmm(b)} · ${b-a} min</span>`).join(' '):'Ninguna: el swing gate tuvo vuelos todo el tiempo.'}</p>
+    <p class="nota">Los tiempos se cambian en Referencia → Lapsos sugeridos. Los cálculos usan el día cargado y los supuestos de la app; valídalos con el procedimiento de OPAIN.</p>
+  </div>
+  ${sem}`;
+  $('infCuerpo').innerHTML=h;
+}
+$('infPrint').onclick=()=>{renderInforme(revisar(),true);document.body.classList.add('imprimeInf');setTimeout(()=>{window.print()},50)};
+addEventListener('afterprint',()=>document.body.classList.remove('imprimeInf'));
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.sec[data-k=inf]')&&e.target.open)renderInforme(revisar())},true);
 function gantt(rev){
   if(!st.acc.length){$('gantt').innerHTML='<p class="mut">Sin vuelos.</p>';$('eje').innerHTML='';$('t').min=0;$('t').max=1440;return}
   let a0=Math.min(...st.acc.map(a=>a.ini)),a1=Math.max(...st.acc.map(a=>fin(a)+(a.tipo==='nal'?st.lap.nal:st.lap.int)));
@@ -1945,6 +2052,29 @@ details.sec .cuerpo h2.oculto{display:none}
 .menuRol{margin:0 0 6px;font-size:13.5px;color:var(--mut);line-height:1.35}
 .menuPasos{display:block;width:100%;margin-top:10px;min-height:42px;border:1px dashed var(--line);border-radius:9px;background:transparent;cursor:pointer;font-size:14px;text-align:left;padding:0 10px}
 .menuAcc button{white-space:normal}
+.informe .infBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--bg);border-radius:14px;padding:10px 12px}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13.5px;color:var(--mut);line-height:1.3;display:block}
+.kpi.kn b{color:var(--nalD)}.kpi.ki b{color:var(--intD)}.kpi.kb b{color:var(--bad)}
+.infG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.infC{background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:12px}.infC h3{margin:4px 0 8px;font-size:17px}.infC p{margin:6px 0}
+.informe h3{font-size:17px}
+.b3{display:flex;height:18px;border-radius:6px;overflow:hidden;margin:8px 0}.b3 i{display:block;height:100%}
+.infLey{font-size:12.5px;margin:4px 0 8px}
+.infT{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.infT th{text-align:left;font-weight:500;color:var(--mut);font-size:12.5px;padding:4px 6px;border-bottom:1px solid var(--line)}.infT td{padding:5px 6px;border-bottom:1px solid var(--line)}
+.infT tr.on td{font-weight:700}.infT tr.malT td{color:var(--bad)}.infT tr.avT td:last-child{color:var(--warnT)}b.malT{color:var(--bad)}
+.infW{overflow-x:auto;max-width:100%}.infMas>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--acc);font-weight:500}
+@media print{.infMas>*{display:block!important}}
+.infL{margin:4px 0;padding-left:20px}.infL li{margin:4px 0}
+.infE{font-size:14px;border-left:3px solid var(--bad);padding-left:8px}
+.horas{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:120px;align-items:end;margin:8px 0 18px}
+.horas div{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.horas i{position:relative;z-index:1;display:block;width:60%;background:var(--acc);border-radius:3px 3px 0 0}
+.horas s{position:absolute;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--mut) 14%,transparent);border-radius:3px 3px 0 0}
+.horas span{position:absolute;bottom:-17px;font-size:11px;color:var(--mut)}
+.chipV{display:inline-block;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--ok) 15%,var(--card));font-size:14px;margin:2px 0}
+@media(max-width:700px){.infT{font-size:12.5px}.infT th,.infT td{padding:4px 3px}.kpi b{font-size:23px}}
+@media print{body.imprimeInf main>*:not(details.sec[data-k=inf]){display:none!important}body.imprimeInf details.sec[data-k=inf]{display:block!important;border:0;box-shadow:none}body.imprimeInf .infBar button,body.imprimeInf details.sec[data-k=inf]>summary::after{display:none}body.imprimeInf .infC,body.imprimeInf .kpi{break-inside:avoid}body.imprimeInf #appMenu{display:none!important}}
 .leyFija{flex-basis:100%;order:9;gap:2px 14px;font-size:12.5px;line-height:1.3;padding-top:2px}.leyFija span{white-space:nowrap}
 .leyFija span{flex:none}
 @media(max-width:700px){#temaBtn .tTxt{display:none}#temaBtn{padding:0 10px}}
