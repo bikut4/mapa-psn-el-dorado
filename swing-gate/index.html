@@ -45,8 +45,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
     <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Mostrar</button><div class="menu" id="menu" hidden><b>Qué mostrar</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
+    <div class="leyD fija" id="leyD" role="note" aria-label="Qué significa cada color"><button type="button" class="leyTog" id="leyTog" aria-label="Mostrar solo los colores" title="Mostrar solo los colores">🎨</button><div class="ley"><span><i style="background:var(--nalD)"></i><em data-c="Desemb. nal">Desembarque nacional</em></span><span><i style="background:var(--nalE)"></i><em data-c="Emb. nal">Embarque nacional</em></span><span><i style="background:var(--intD)"></i><em data-c="Desemb. int">Desembarque internacional</em></span><span><i style="background:var(--intE)"></i><em data-c="Emb. int">Embarque internacional</em></span><span><s style="background:var(--ok)"></s><em data-c="Abierta">Puerta abierta</em></span><span><s style="background:var(--line)"></s><em data-c="Cerrada">Puerta cerrada</em></span><span><b class="lsim">🚌</b><em data-c="Bus">Remoto en bus</em></span><span style="color:var(--bad)"><b class="lsim">⚠</b><em data-c="Error">Error: no opera normal</em></span><span class="avT"><b class="lsim">△</b><em data-c="Alerta">Alerta: revisar</em></span></div></div>
   </div>
-  <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: embarque o desembarque en bus</span><span style="color:var(--bad)">⚠ Error: no puede operar normal</span><span class="avT">△ Alerta: para revisar</span></div></details>
 </section>
 
 <style>
@@ -295,7 +295,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   <p class="res" id="res"></p>
 </section>
 
-<section class="sim">
+<section class="lsim">
   <h2 id="simTit">Cómo debieron estar las salas y puertas</h2>
   <p class="mut" style="margin:0 0 10px">Cada fila es un tramo del día con la misma configuración. Resulta de repetir, cada 5 minutos, la búsqueda de recorridos y puertas del plano.</p>
   <div class="scroll"><table><thead><tr><th>Desde</th><th>Hasta</th><th>Sala C7/B7</th><th>Puertas abiertas</th><th>Cambio</th></tr></thead><tbody id="simTab"></tbody></table></div>
@@ -1623,7 +1623,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ['#nivSel','Escoge qué ver',`${B('4.70','suave')} ${B('8.70','suave')} ${B('Tablero','suave')} ${B('Todo')} · El tablero resume los dos niveles en tarjetas, una por posición.`],
   ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
   ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = error, no puede operar normal · ${B('△','avisoD')} = alerta, se puede operar pero hay que revisar. Toca un avión para agregar un embarque o desembarque.`,'p470'],
-  ['#leyD','Los colores',`Toca ${B('🎨 Colores','suave')} cuando quieras repasarlos.${COLS}`],
+  ['#leyD','Los colores',`Esta franja se queda siempre a la vista, pegada a la hora, y dice qué significa cada color. Toca ${B('🎨','suave')} para dejar solo los colores y otra vez para ver los nombres.${COLS}`],
   ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
   ['#menuBtn','El menú',`En ${B('☰ Mostrar','suave')} eliges qué ver dentro de cada ventana. En ${B('⚙ Ajustes','suave')} están la velocidad, ${B('⚙ Personalizar la vista','suave')} y esta guía.`],
   [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está en ☰ Mostrar → ⓘ Cómo usar la app)':''}.`]];
@@ -1860,6 +1860,16 @@ details.sec.fueraVen{display:none!important}
 #appMenu a:hover,#appMenu a:focus-visible{background:#e2e8f0;outline:none}
 #appMenu a.on{background:#0f172a;color:#fff}
 #appMenu li.ini{border-top:1px solid #0f172a1a;margin-top:4px;padding-top:4px}
+/* ===== leyenda de colores siempre visible, pegada a la barra de la hora ===== */
+.leyD.fija{flex:1 0 100%;display:flex;align-items:center;gap:6px;min-width:0}
+.leyD.fija .ley{flex:1;min-width:0;flex-wrap:wrap;gap:4px 6px;font-size:12px;line-height:1.2}
+.leyD.fija .ley span{flex:none;display:inline-flex;align-items:center;padding:2px 8px;white-space:nowrap}.reloj .leyD.fija .ley b.lsim{font-size:12px;line-height:1}
+.leyD.fija .ley i{width:16px;height:4px;margin-inline-end:5px}
+.leyD.fija .ley s{width:10px;height:10px;margin-inline-end:5px}
+.leyTog{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:26px;padding:0 7px;font-size:13px;cursor:pointer;align-self:flex-start}
+.leyD.fija.min .ley em{display:none}.leyD.fija.min .ley span{padding:3px 6px;cursor:pointer}.leyD.fija .ley em{font-style:normal}.leyD.fija .ley b.lsim{font-weight:700;margin-inline-end:4px}.leyD.fija.min .ley b.lsim{margin:0}
+.leyD.fija.min .ley span i,.leyD.fija.min .ley span s{margin:0}
+@media(max-width:700px){.leyD.fija{order:7}.leyD.fija .ley{gap:3px 4px;font-size:11px}.leyD.fija .ley span{padding:1px 6px}.leyD.fija .ley em{font-size:0}.leyD.fija .ley em::after{content:attr(data-c);font-size:11px}}
 </style>
 <div id="appMenu">
   <button type="button" aria-haspopup="true" aria-expanded="false" title="Ir a otra aplicación">☰ Menú · Swing gate<span class="mch">▴</span></button>
@@ -1881,6 +1891,14 @@ details.sec.fueraVen{display:none!important}
   document.addEventListener('pointerdown',function(e){if(!m.contains(e.target))abre(false);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')abre(false);});
 })();
+</script>
+<script>
+/* leyenda de colores: 🎨 la pliega a solo los colores (se recuerda) */
+{const L=document.getElementById('leyD'),T=document.getElementById('leyTog'),K='sg_ley_min';
+ const pon=m=>{L.classList.toggle('min',m);T.setAttribute('aria-label',m?'Mostrar los nombres de los colores':'Mostrar solo los colores');T.title=T.getAttribute('aria-label');try{localStorage.setItem(K,m?'1':'')}catch(e){}};
+ let m=false;try{m=localStorage.getItem(K)==='1'}catch(e){}pon(m);
+ T.onclick=()=>pon(!L.classList.contains('min'));
+ L.querySelector('.ley').onclick=()=>{if(L.classList.contains('min'))pon(false)};}
 </script>
 </body>
 </html>

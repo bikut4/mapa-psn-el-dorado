@@ -1,5 +1,11 @@
 # Historial
 
+## Swing gate: leyenda de colores siempre a la vista
+- Los colores (desembarque y embarque nacional e internacional, puerta abierta y cerrada, bus,
+  error y alerta) ya no se esconden detrás de «🎨 Colores»: van en una franja pequeña pegada a la
+  barra de la hora, así que se ven siempre, también al bajar por la página. En el teléfono usan
+  nombres cortos. Tocar 🎨 deja solo los colores; otra vez, o tocar un color, muestra los nombres.
+
 ## Módulo swing gate (carpeta `swing-gate/`)
 
 - Página aparte, independiente del mapa: flujo de pasajeros nacionales e internacionales por los niveles 4.70 y 8.70 del muelle internacional, puertas de control, esclusas y cambios de sala.
