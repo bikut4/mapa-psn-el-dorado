@@ -1916,8 +1916,9 @@ details.sec.fueraVen{display:none!important}
 #appMenu a.on{background:#0f172a;color:#fff}
 #appMenu li.ini{border-top:1px solid #0f172a1a;margin-top:4px;padding-top:4px}
 @media (max-width:560px){#appMenu .mact{display:none}}
-@media (prefers-color-scheme:dark){#appMenu{background:#1e293bee}#appMenu>button{background:#38bdf8;color:#0f172a}
-  #appMenu ul{background:#1e293b}#appMenu a{color:#e2e8f0}#appMenu a:hover,#appMenu a:focus-visible{background:#334155}#appMenu a.on{background:#38bdf8;color:#0f172a}}
+/* oscuro: lo pone el botón de tema (clase am-dark en <html>) */
+html.am-dark #appMenu{background:#1e293bee}html.am-dark #appMenu>button{background:#38bdf8;color:#0f172a}
+html.am-dark #appMenu ul{background:#1e293b}html.am-dark #appMenu a{color:#e2e8f0}html.am-dark #appMenu a:hover,html.am-dark #appMenu a:focus-visible{background:#334155}html.am-dark #appMenu a.on{background:#38bdf8;color:#0f172a}
 </style>
 <div id="appMenu">
   <button type="button" aria-haspopup="true" aria-expanded="false" title="Ir a otra aplicación">☰ Menú<span class="mact"> · Swing gate</span><span class="mch">▴</span></button>
@@ -1958,6 +1959,36 @@ details.sec.fueraVen{display:none!important}
     if(alto!==ult){ult=alto;document.documentElement.style.setProperty('--menu-bajo',alto+'px');}
   }
   setInterval(sube,450);addEventListener('resize',function(){setTimeout(sube,60);});setTimeout(sube,300);
+})();
+</script>
+<!-- Tema claro / oscuro: botón fijo y pequeño arriba a la izquierda, igual en todas las apps.
+     Se recuerda entre páginas con la clave psn_theme_eldorado_v27. -->
+<style>
+.tema-fab{position:fixed;z-index:2147482999;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  width:32px;height:32px;padding:0;border:1px solid #cbd5e1;border-radius:50%;background:#ffffffeb;color:#0f172a;
+  font-size:.9rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px #0f172a26;display:flex;align-items:center;justify-content:center}
+.tema-fab:hover{background:#fff}
+html.am-dark .tema-fab{background:#1e293beb;border-color:#334155;color:#f1f5f9;box-shadow:0 2px 8px #0006}
+/* el botón de tema de la barra y el del panel Personalizar ya no hacen falta */
+#temaBtn{display:none!important}
+#perso .pf:has(>[data-p="tema"]){display:none}
+/* dejarle su esquina: la barra del reloj y el título se corren un poco */
+.reloj{padding-left:50px!important}
+main>h1:first-child,main>.top:first-child h1,main h1:first-of-type{padding-left:44px}
+</style>
+<button class="tema-fab" id="temaFab" type="button">🌙</button>
+<script>
+(function(){
+  var K='psn_theme_eldorado_v27',rt=document.documentElement,tb=document.getElementById('temaBtn'),f=document.getElementById('temaFab');
+  var mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+  function osc(){var t=rt.dataset.theme;return t?t==='dark':!!(mq&&mq.matches);}
+  function pinta(){var d=osc();rt.classList.toggle('am-dark',d);f.textContent=d?'☀️':'🌙';
+    f.title=d?'Cambiar a versión clara':'Cambiar a versión oscura';f.setAttribute('aria-label',d?'Versión clara':'Versión oscura');}
+  var v=null;try{v=localStorage.getItem(K);}catch(e){}
+  if(v!==null&&tb&&(v==='1')!==osc())tb.click();
+  pinta();
+  f.onclick=function(){if(tb)tb.click();try{localStorage.setItem(K,osc()?'1':'0');}catch(e){}pinta();};
+  if(mq&&mq.addEventListener)mq.addEventListener('change',pinta);
 })();
 </script>
 </body>
