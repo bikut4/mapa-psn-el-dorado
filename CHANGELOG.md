@@ -1,5 +1,9 @@
 # Historial
 
+## Swing gate: en el teléfono se ven todos los colores sin deslizar
+- La franja de colores pegada a la hora ahora se reparte en dos líneas en el teléfono, con nombres
+  cortos (Desemb. nal, Emb. int, Abierta, Bus…), para que todos los colores queden a la vista.
+
 ## Módulo swing gate (carpeta `swing-gate/`)
 
 - Página aparte, independiente del mapa: flujo de pasajeros nacionales e internacionales por los niveles 4.70 y 8.70 del muelle internacional, puertas de control, esclusas y cambios de sala.
