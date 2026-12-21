@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
 <title>Swing gate: flujo de pasajeros</title>
 <meta name="claude:search" content="Plano interactivo del nivel de desembarque de la punta de un muelle de aeropuerto, con sus pasillos, una sala swing y puertas de control. Se toca una posición, se elige si el vuelo embarca o desembarca, nacional o internacional, y la hora de ingreso; el plano traza el recorrido de los pasajeros, dice qué puertas abrir y cerrar a cada hora y avisa cuando dos tipos de pasajero se mezclarían. Incluye línea de tiempo, lapsos sugeridos entre vuelos y fuentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--emb);outline-of
     <button class="btn" id="play" type="button" aria-label="Reproducir el día">▶ Reproducir</button>
     <span>Ver a las <b id="hora">10:00</b></span>
     <input type="range" id="t" min="0" max="1440" step="5" value="600" aria-label="Hora a mostrar">
-    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Opciones</button><div class="menu" id="menu" hidden><b>Opciones</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
+    <div class="seg niv" id="nivSel" role="group" aria-label="Nivel que se ve"><button type="button" data-n="470">4.70</button><button type="button" data-n="870">8.70</button><button type="button" data-n="conj">Tablero</button><button type="button" data-n="todo" class="on">Todo</button></div><button type="button" class="btn suave" id="guiaBtn" aria-label="Cómo usar la app" title="Cómo usar la app">ⓘ Guía</button><button type="button" class="btn suave" id="temaBtn" aria-label="Cambiar a modo claro" title="Modo claro u oscuro">☀️ Claro</button><div class="menuW"><button type="button" class="btn suave" id="menuBtn" aria-expanded="false" aria-controls="menu">☰ Opciones</button><div class="menu" id="menu" hidden><b>Opciones</b><div class="menuTabs" id="menuTabs" role="tablist" aria-label="Ventanas"></div><div id="menuLista"></div><div id="menuAjus" hidden><b class="mg">Velocidad al reproducir</b><div class="seg vel" id="vel" role="group" aria-label="Velocidad"><button type="button" data-v="700">Lento</button><button type="button" data-v="350" class="on">Normal</button><button type="button" data-v="120">Rápido</button></div><div class="menuAcc"><button type="button" data-m="todo">Mostrar todo</button><button type="button" data-m="abrir">Abrir todo</button><button type="button" data-m="cerrar">Cerrar todo</button><button type="button" data-m="perso" style="grid-column:1/-1">⚙ Personalizar la vista</button><button type="button" data-m="guia">ⓘ Cómo usar la app</button></div></div></div></div>
   </div>
   <details class="leyD" id="leyD"><summary>🎨 Colores</summary><div class="ley"><span><i style="background:var(--nalD)"></i>Desembarque nacional</span><span><i style="background:var(--nalE)"></i>Embarque nacional</span><span><i style="background:var(--intD)"></i>Desembarque internacional</span><span><i style="background:var(--intE)"></i>Embarque internacional</span><span><s style="background:var(--ok)"></s>Puerta abierta</span><span><s style="background:var(--line)"></s>Puerta cerrada</span><span>🚌 Remoto: embarque o desembarque en bus</span><span style="color:var(--bad)">⚠ Error: no puede operar normal</span><span class="avT">△ Alerta: para revisar</span></div></details>
 </section>
@@ -384,7 +385,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 .pasosCaja li{margin:6px 0}
 .pasosRol{margin:0 0 6px;color:var(--mut);font-size:15px}
 .pasosCaja li.rel{font-weight:700}
-.pasosCaja li.rel::marker{color:var(--emb)}
+.pasosCaja li.rel::marker{color:var(--acc)}
 </style>
 <div class="guia" id="pasosDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pasosTit">
   <div class="guiaCaja pasosCaja"><h3 id="pasosTit" style="margin:0 0 4px;font-size:20px">Qué se hace en cada cambio de sala</h3><p class="pasosRol" id="pasosRol"></p>
@@ -1263,10 +1264,17 @@ $('simQuitar').onclick=()=>{SIM.fl={};renderSim()};
 /* ---------- personalizar la vista (ventana aparte) ---------- */
 {const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si',ori:'auto'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
   const rt=document.documentElement,w=document.getElementById('perso');
-  const aplica=()=>{if(P.tema==='auto')delete rt.dataset.theme;else rt.dataset.theme=P.tema;rt.style.setProperty('--zoomUI',P.letra);rt.dataset.pal=P.pal;rt.dataset.anim=P.anim;rt.dataset.rec=P.rec;
+  let aplica=()=>{if(P.tema==='auto')delete rt.dataset.theme;else rt.dataset.theme=P.tema;rt.style.setProperty('--zoomUI',P.letra);rt.dataset.pal=P.pal;rt.dataset.anim=P.anim;rt.dataset.rec=P.rec;
     for(const g of w.querySelectorAll('[data-p]'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===P[g.dataset.p]);try{localStorage.setItem('swingPerso',JSON.stringify(P))}catch(_){}};
   w.addEventListener('click',e=>{const b=e.target.closest('[data-p] button');if(b){P[b.parentElement.dataset.p]=b.dataset.v;aplica();if(b.parentElement.dataset.p==='ori')pintar()}if(e.target===w||e.target.id==='persoOk')w.hidden=true;if(e.target.id==='persoRes'){P={...DEF};aplica()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!w.hidden)w.hidden=true});
+  /* botón junto a Opciones: cambia entre oscuro y claro (si estaba en automático, parte del que se ve) */
+  const tb=document.getElementById('temaBtn'),oscuro=()=>P.tema==='dark'||(P.tema==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const pintaTb=()=>{const o=oscuro();tb.textContent=o?'☀️ Claro':'🌙 Oscuro';tb.setAttribute('aria-label',o?'Cambiar a modo claro':'Cambiar a modo oscuro');
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content=o?'#0f172a':'#eef2f7'};
+  const aplica0=aplica;aplica=()=>{aplica0();pintaTb()};
+  tb.onclick=()=>{P.tema=oscuro()?'light':'dark';aplica()};
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',pintaTb);
   window.__perso=()=>{w.hidden=false;w.querySelector('button').focus()};aplica();
   /* vertical: automático en teléfono parado; el usuario lo puede fijar */
   const mq=matchMedia('(max-width:760px) and (orientation:portrait)');
@@ -1737,7 +1745,9 @@ details.lado h3{margin:0;font-size:16px}
 @media(min-width:980px){.plan{grid-template-columns:minmax(0,1fr) 260px}}
 @media(max-width:700px){.niv{order:4;flex:1 1 0}.niv button{min-width:0;flex:1 1 auto;padding:0 6px;font-size:14px}#guiaBtn{display:none}.estado{gap:4px 12px}.fila3>b{min-width:0}}
 /* ===== aspecto más claro ===== */
-:root{--bg:light-dark(#eef1f5,#121417);--card:light-dark(#fff,#1b1e22);--line:light-dark(#d9dde3,#2f3338);--edif:light-dark(#f6f7f9,#20242a);--mut:light-dark(#5f6670,#9aa1aa)}
+/* paleta de las otras aplicaciones del sitio (azul pizarra en oscuro) y su versión clara */
+:root{--bg:light-dark(#eef2f7,#0f172a);--card:light-dark(#fff,#1e293b);--ink:light-dark(#0f172a,#e2e8f0);--line:light-dark(#d5dce6,#334155);--edif:light-dark(#f4f7fb,#243247);--mut:light-dark(#5b6678,#94a3b8);--acc:light-dark(#2563eb,#60a5fa)}
+:root[data-theme=dark] .guia{background:rgba(2,6,23,.6)}
 h1{font-size:clamp(22px,3.2vw,34px);letter-spacing:-.01em}
 .intro{margin:0 0 4px!important;font-size:15px}
 figure,.puertas,details.sec:not(.sinCaja){border:0!important;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06);border-radius:18px}
@@ -1789,7 +1799,7 @@ details.sec .cuerpo>section{margin-top:0}
 details.sec .cuerpo>.semana,details.sec .cuerpo>.tl,details.sec .cuerpo>.carga,details.sec .cuerpo>.gantt{border:0;background:none;padding:0}
 details.sec .cuerpo h2.oculto{display:none}
 .menuW{position:relative}
-#menuBtn{min-height:44px;white-space:nowrap}
+#menuBtn,#temaBtn{min-height:44px;white-space:nowrap}
 .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:8;width:340px;max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:12px}
 .menu[hidden]{display:none}
 .menu>b{display:block;font-size:15px;margin-bottom:4px}
@@ -1804,8 +1814,8 @@ details.sec .cuerpo h2.oculto{display:none}
 .ventanas{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding:4px 2px;scrollbar-width:none}
 .ventanas::-webkit-scrollbar{display:none}
 .ventanas button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px;font-weight:500}
-.ventanas button.on{background:var(--emb);border-color:var(--emb);color:#fff;font-weight:700}
-.venCab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 2px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--emb) 7%,var(--card))}
+.ventanas button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0f172a);font-weight:700}
+.venCab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:12px 0 2px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--acc) 9%,var(--card))}
 .venCab[hidden]{display:none}
 .venCab h2{margin:0;font-size:20px}.venCab p{margin:2px 0 0;color:var(--mut);font-size:14.5px}
 .venCab .pasosBtn{flex:none}
@@ -1826,7 +1836,7 @@ details.sec.fueraVen{display:none!important}
   .reloj input[type=range]{order:3;flex-basis:100%;min-width:0}
   #play{min-width:0;flex:none;white-space:nowrap;padding:0 14px}
   .reloj>span{margin-left:auto}
-  #guiaBtn{order:5}.reloj .menuW{order:6}.reloj .vel button{flex:1;padding:0 4px;min-height:38px;font-size:14px}
+  #guiaBtn{order:5}#temaBtn{order:5;padding:0 12px}.reloj .menuW{order:6}.reloj .vel button{flex:1;padding:0 4px;min-height:38px;font-size:14px}
   .ley{font-size:12px;gap:4px 12px}
   .dias{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
   .dia{flex:none;scroll-snap-align:start}
