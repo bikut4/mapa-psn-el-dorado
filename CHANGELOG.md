@@ -1,5 +1,8 @@
 # Historial
 
+## Swing gate: textos editables
+- **☰ Menú → 🔤 Editar textos**: tocas un texto y lo cambias. También sale en el Editor de textos del menú principal.
+
 ## Swing gate: en el teléfono se ven todos los colores sin deslizar
 - La franja de colores pegada a la hora ahora se reparte en dos líneas en el teléfono, con nombres
   cortos (Desemb. nal, Emb. int, Abierta, Bus…), para que todos los colores queden a la vista.
