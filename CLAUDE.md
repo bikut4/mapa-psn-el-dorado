@@ -39,6 +39,12 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
   siempre** después de tocar `data/reglas.json` o `data/geo_mapa.json`, o las PSN del mapa real
   quedan donde estaban antes de que él las acomodara (127 de ellas).
 
+## Clave de edición
+
+- `src/clave.js` es **copia idéntica** de la de `bikut4/mapa-psn-el-dorado-ocupacion`, y va también dentro de
+  `swing-gate/index.html`. **La clave nunca se escribe en el repositorio** (es público): solo su huella, que cambia
+  `tools/clave.py` de allá. Lo protegido: `src/js/24-clave.js` (v1) y el final de `swing-gate/index.html`.
+
 ## Reglas de trabajo (así se ahorra)
 
 1. **No leas `mapa/index.html`.** Es un archivo **generado** de 600 KB. Está en el repositorio solo

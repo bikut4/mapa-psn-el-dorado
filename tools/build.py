@@ -21,7 +21,7 @@ def datos(txt):
 js=''.join(leer('src/js/'+os.path.basename(f)) for f in sorted(glob.glob(R+'src/js/*.js')))
 # cada parte ya termina en salto de línea; se pegan tal cual
 out=(leer('src/head.html')+'<style>\n'+leer('src/styles.css')+'</style>\n'+
-     leer('src/body.html')+'<script>\n'+datos(js)+'</script>\n'+leer('src/tail.html'))
+     leer('src/body.html')+'<script>\n'+leer('src/clave.js')+datos(js)+'</script>\n'+leer('src/tail.html'))
 if '--check' in sys.argv:
     viejo=leer('mapa/index.html')
     print('IGUAL' if viejo==out else 'DISTINTO: %d vs %d bytes'%(len(viejo),len(out)))
