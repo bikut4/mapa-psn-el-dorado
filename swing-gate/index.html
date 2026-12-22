@@ -2648,6 +2648,7 @@ TXT.inicia('https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/');
 document.getElementById('edTextos').addEventListener('click',function(e){e.preventDefault();document.getElementById('appMenu').classList.remove('abierto');TXT.tocar(true);});
 /* v140: clave de edición (CLAVE, copia de src/clave.js de mapa-psn-el-dorado-ocupacion). Los vuelos, las puertas y el simulador son libres. */
 CLAVE.protege('#lapMin,#lapNal,#lapInt','Los lapsos cambian los avisos y las horas sugeridas.','#edTextos');
+CLAVE.protege('#secDan [data-dan] button,#danTodo','Marcar una puerta como dañada la cierra o la deja abierta.');
 document.getElementById('claveBot').addEventListener('click',function(){document.getElementById('appMenu').classList.remove('abierto');});CLAVE.boton(document.getElementById('claveBot'));
 </script>
 </body>
