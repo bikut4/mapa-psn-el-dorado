@@ -14,12 +14,11 @@ abre con doble clic y funciona sin internet (salvo la capa satélite y el botón
 - **Idioma:** todo en español, de Colombia, sin tecnicismos innecesarios. El usuario trabaja en la
   operación del aeropuerto, no programa.
 
-## La raíz es solo el menú
+## La raíz solo lleva al menú
 
-- `index.html` de la raíz es el **menú de aplicaciones** (escrito a mano, pequeño): enlaza a las partes de
-  `bikut4/mapa-psn-el-dorado-ocupacion` (restricciones, ocupación, línea del tiempo, edición), a `swing-gate/`
-  y al estudio de restricciones.
-- La v1 completa se arma ahora en **`mapa/index.html`** (`tools/build.py` y las pruebas ya apuntan ahí).
+- `index.html` de la raíz **redirige** a `https://bikut4.github.io/mapa-psn-el-dorado-ocupacion/`, donde vive el único
+  menú principal (con tiempo real e instalar). No vuelvas a poner aquí una copia del menú: se separan.
+- La v1 completa se arma en **`mapa/index.html`** (`tools/build.py` y las pruebas apuntan ahí).
 
 ## Hay dos versiones
 
