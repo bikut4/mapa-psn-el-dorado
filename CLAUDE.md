@@ -206,3 +206,10 @@ o se dejan como están.
   oscuro; «Personalizar la vista» ya no trae tema, letra ni colores (los colores del plano se eligen en el
   menú de inicio y se guardan en `swingPerso.pal`). Las variables `--bg`, `--card`, `--ink`, `--mut`,
   `--line` apuntan a las del manual al final del archivo. Si cambias `estilo.js`, cámbialo en los tres.
+
+## Textos editables (v129)
+
+- `swing-gate/index.html` lleva en el `<head>` una **copia idéntica** de `src/textos.js` de `bikut4/mapa-psn-el-dorado-ocupacion`
+  (`TXT`): cambia los textos al mostrarlos según lo guardado en el editor de ese repositorio (`textos/`). La guía pasa por
+  `TXT.paso('swing',…)`. Después de cambiar esta página, cópiala allá a `src/vendor/swing-gate.html` y ármalo: de ahí salen
+  la lista de textos y la copia que se ve en tiempo real.
