@@ -666,7 +666,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 8.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="estado" id="est870"><div class="fila3"><b>Salas</b><div class="chips" id="s8Salas"></div></div><div class="fila3"><b>Esclusas</b><div class="chips" id="s8Esc"></div></div></div><div class="alertas" id="al870" hidden role="status"></div><div class="lienzo"><svg id="plano870" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 8.70 con las salas habilitadas"></svg></div>
-    <figcaption>Aquí embarcan todas las posiciones menos la 19 y la 20. No usan los pasillos del 4.70: dependen de qué sala y qué esclusas estén habilitadas.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</p></details></figcaption>
+    <figcaption>Aquí embarcan todas las posiciones menos la 19 y la 20. No usan los pasillos del 4.70: dependen de qué sala y qué esclusas estén habilitadas.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 8.70, en la misma orientación que el 4.70. Cada posición muestra su sala; en las swing gate (17, 22 y 24) se marca cuál de las dos está habilitada. La 19 y la 20 embarcan desde la sala C7/B7 del 4.70. Esclusas: A23 abre la C6 nacional y se cierra para internacional (B8); A22 abre la C7A/C7B; A16 y A17 se abren juntas para la C8 o la B6; A13 abre la C9 nacional y, con A10, la lleva a B5 internacional. A la C8 y la C9 nacional se llega por A22 y A17, así que también quedan abiertas. Cada una queda como está mientras ningún embarque pida cambiarla. A7/A8 y A14/A15 son de emergencia y no se usan en operación.</p></details></figcaption>
   </figure>
   <aside class="puertas"><details class="lado"><summary><h3 id="s8Tit">Detalle de salas</h3></summary>
     <ul class="rutas" id="s8Lista"></ul>
@@ -1392,7 +1392,7 @@ function rutear0(t,ya=new Set()){
 }
 /* esclusas del 8.70 (información de OPAIN):
    A23 abre la sala C6 nacional y se cierra para el flujo internacional (B8) · A22 abre la sala C7A/C7B ·
-   A16 y A17 se abren juntas para la sala C8 o la B6 (confirmado) · A13 abre la C9 nacional · A13 y A10 juntas
+   A16 y A17 se abren juntas para la sala C8 o la B6 (confirmado) · la C8 y la C9 nacional piden además A22 y A17, por donde se llega (confirmado) · A13 abre la C9 nacional · A13 y A10 juntas
    llevan la C9 a B5 internacional, así que A10 se cierra para nacional. */
 /* posiciones leídas de la foto del plano del 8.70 */
 const ESC=[{id:'A23',x:349,y:333},{id:'A22',x:384,y:313},{id:'A17',x:388,y:284},{id:'A16',x:350,y:262},{id:'A13',x:448,y:241},{id:'A10',x:657,y:250}];
@@ -1400,8 +1400,8 @@ function reglaEsc(a){
   const p=a.psn,k=a.tipo;
   if(p==='17')return k==='nal'?{ab:['A23'],ce:[]}:{ab:[],ce:['A23']};
   if(p==='19'||p==='20')return {ab:['A22'],ce:[]};
-  if(p==='22')return {ab:['A16','A17'],ce:[]};
-  if(p==='24')return k==='nal'?{ab:['A13'],ce:['A10']}:{ab:['A13','A10'],ce:[]};
+  if(p==='22')return k==='nal'?{ab:['A22','A17','A16'],ce:[]}:{ab:['A16','A17'],ce:[]};
+  if(p==='24')return k==='nal'?{ab:['A22','A17','A13'],ce:['A10']}:{ab:['A13','A10'],ce:[]};
   return {ab:[],ce:[]};
 }
 /* igual que en 4.70: una esclusa sigue como estaba mientras ningún embarque pida cambiarla */

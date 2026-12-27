@@ -102,9 +102,6 @@ function crea(caja,api){
     /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */
     const pu=api.puntaSala(t),enRev=F.R.find(r=>r.k==='P'&&t>=r.t0&&t<r.listo),cE=colores[pu.tipo+'E'];
     for(const [id,l] of [['PA','A'],['PB','B']]){const ab=pu.abre[l],n=(pu.tipo==='nal'?'C7':'B7')+l;luz(id,ab,cE);E.ponSala(id,enRev?'EN REVISIÓN':n,enRev?'#b45309':null);E.ponRot(id,n,ab?cE:'#ffffff',ab?'#fff':'#1f2937')}
-    const pasa=id=>F.enEscena(t).some(v=>v.tr&&v.tr.some(x=>x.ok&&x.t<=t&&x.pasos.includes(id)));
-    const ab=p=>R.rutas.some(x=>x.a.acc==='emb'&&x.ok&&!x.bus&&!x.espera&&x.a.psn===p),cB=ab('20'),cA=ab('19'),cruceT=pasa('pt'); /* un embarque en bus no cierra el paso */
-    luz('PS1',!cB&&pasa('B6'));luz('PS2',!cB&&cruceT);luz('PS3',!cA&&!cB&&cruceT);
     for(const k in E.zonas){const z=E.zonas[k];let c=null;if(k[0]==='S'){const v=act.find(v=>v.a.psn===k.slice(1));if(v)c=colores[v.c]}else c=deVar(R.color[k]);z.visible=!!c&&vista!=='real';if(c)z.material.color.set(c)}
     for(const k in SALA){const L=act.filter(v=>k==='P'?['19','20'].includes(v.a.psn):v.a.psn===k),n=[...new Set(L.map(v=>api.sala(v.a)))],P=api.PSN[k],libre=k==='P'?'Sala C7 / B7':[P.nal,P.int].filter(Boolean).join(' / '),txt=n.length?k==='P'?'Sala '+n[0].slice(0,2):(n.length>1?n.map(x=>x.slice(0,3)).join(' '):n[0]):libre;
       const rk=F.R.find(r=>r.k===k&&t>=r.t0&&t<Math.max(r.listo+2,r.t1));if(rk){const ya=t>=rk.listo;E.ponSala(k,ya?rk.pasa:'EN REVISIÓN',ya?null:'#b45309');E.ponRot('S'+k,ya?rk.pasa+' ✓ lista':'En revisión',ya?colores.ok:'#b45309','#fff',undefined,1)}

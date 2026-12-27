@@ -32,11 +32,11 @@ export const LIBRES={A24:{x:47.3,z:5.8,e:'z',a:2.4},A20:{x:95,z:5.8,e:'z',a:2.4}
   A12:{x:49.5,z:-4.75,e:'x',a:2.2},A28:{x:82,z:5.8,e:'z',a:2.4}};
 /* de emergencia: siempre cerradas */
 export const EMER8={A14:{x:33.8,z:-12.9,e:'x',a:1.8},A15:{x:33.8,z:-7.2,e:'x',a:1.8},A7:{x:88.6,z:-7.6,e:'x',a:1.8},A8:{x:88.6,z:-12.9,e:'x',a:1.8}};
-/* sala C7/B7: cada puerta de embarque da a un portal de vidrio que cruza el pasillo de la punta (plano del 4.70). PA va a la 19 y
-   PB a la 20. PS son las mamparas de los costados de los portales: cerradas mientras se aborda, para que nadie tome otra ruta. */
+/* sala C7/B7: cada puerta de embarque da a un portal de vidrio dentro de la sala (plano del 4.70). PA va a la 19 y
+   PB a la 20. En el
+   pasillo de la punta solo hay dos puertas, B6 y B7 (confirmado por el usuario): no poner otras entre ellas. */
 export const PORTAL={x:5.1,A:[4.9,7.6],B:[-1.35,1.35]};
 export const PSALA={PA:{x:5.1,z:6.25,e:'x',a:2.6},PB:{x:5.1,z:0,e:'x',a:2.6}};
-export const PLADO={PS1:{x:1.6,z:-1.35,e:'z',a:3.2},PS2:{x:1.6,z:1.35,e:'z',a:3.2},PS3:{x:1.6,z:4.9,e:'z',a:3.2}};
 
 /* piso de cada tramo del 4.70, con los mismos nombres del grafo de la app */
 export const TRAMO={

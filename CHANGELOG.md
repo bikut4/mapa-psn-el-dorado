@@ -3,6 +3,8 @@
 ## Swing gate: puertas y salas revisadas contra los planos
 - **Sala C7/B7 con sus dos puertas de embarque**, en el 3D y en el plano del 4.70: la A (C7A o B7A) va a la 19 y la B (C7B o B7B) a la 20. Cada una abre cuando embarca su vuelo, las dos pueden estar abiertas a la vez y cambian de nombre juntas entre nacional e internacional.
 - **Puertas que se montaban:** en el 3D, B7, A16, A17, A20 y A22 quedaron donde las muestra el plano, y los letreros ya no se tapan entre sí. En el plano del 8.70 se corrigió el lugar de A17.
+- **C8 y C9 nacional** piden ahora también A22 y A17, que es por donde se llega a ellas: salen en la lista de esclusas, en la línea de tiempo y en los avisos de daños.
+- En el pasillo de la punta solo quedan B6 y B7: se quitaron las tres puertas intermedias que no existen.
 - Se agregaron al 3D las puertas A12 y A28 y las de emergencia A7, A8, A14 y A15, que siguen cerradas.
 
 ## Swing gate: personas reales, cambios de sala con inspector y vuelos simulados en el 3D

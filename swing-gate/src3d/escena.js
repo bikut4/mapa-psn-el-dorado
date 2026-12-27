@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {hazAvion} from './avion.js';
-import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PLADO,TRAMO,SALA,PASO_BANCA} from './geo.js';
+import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
@@ -186,7 +186,7 @@ export function creaEscena(render){
     const caja=new T.Mesh(new T.BoxGeometry(d.a,3.4,1.4),new T.MeshBasicMaterial({toneMapped:false,visible:false}));caja.position.y=1.7;caja.userData.puerta=id;g.add(caja);
     puertas[id]={g,hojas,tira,caja,ab:0,quiere:0,G}}
   for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);for(const id in EMER8)puerta(G87,id,EMER8[id],1);
-  for(const id in PSALA)puerta(G47,id,PSALA[id],1,1);for(const id in PLADO)puerta(G47,id,PLADO[id],0,1);
+  for(const id in PSALA)puerta(G47,id,PSALA[id],1,1);
   function mueve(dt){let vivo=false;for(const id in puertas){const p=puertas[id];if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.02?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*1.6);vivo=true;for(const h of p.hojas)h.e.rotation.y=h.s*-1.45*p.ab}}return vivo}
 
   /* ---- letreros de sala: cambian de C a B según cómo esté la sala ---- */

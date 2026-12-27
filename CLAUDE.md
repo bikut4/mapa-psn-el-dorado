@@ -231,9 +231,9 @@ o se dejan como están.
   para la 20 y B8 para la 19) y sin desembarques por T, P o L0. Antes de abordar (`abordaIni`, mitad del tiempo de sala:
   supuesto) los pasajeros solo ocupan la sala y se puede desembarcar.
 - **Puertas de la sala C7/B7**: `puntaSala(t)` en la página dice la configuración y cuál está abierta (A = 19, B = 20; cada una
-  abre solo con su vuelo, decisión del usuario). En `geo.js`: `PSALA` (puertas), `PORTAL` (portales de vidrio), `PLADO`
-  (costados, cerrados al abordar). `EMER8` = puertas de emergencia. A17 y A22 abren en el 3D si la sala C8 o C9 nacional se
-  llena por ahí, aunque la app no las pida (por confirmar). `acomoda()` en `main.js` separa los rótulos que se montan.
+  abre solo con su vuelo, decisión del usuario). En `geo.js`: `PSALA` (puertas), `PORTAL` (portales de vidrio
+  dentro de la sala). En el pasillo de la punta solo existen B6 y B7: no poner otras puertas entre ellas. `EMER8` = puertas de emergencia. La C8 y la C9 nacional piden también A22 y A17
+  (`reglaEsc`, confirmado por el usuario); el 3D las abre unos minutos antes, cuando llegan los primeros pasajeros. `acomoda()` en `main.js` separa los rótulos que se montan.
 - **Vuelos simulados** (`STL`, clave `swingSimTl`): `entrarSim()` cambia `st.acc` por la secuencia y guarda los del día en
   `SIMU`; mientras `SIMU` exista no se guarda nada en `swingSemana3`. Quien cambie de día debe llamar `salirSim(true)`.
 - Supuestos escritos en pantalla: 150 y 240 pasajeros por avión, paso de 72 m/min, rampas de ida y vuelta y camino del
