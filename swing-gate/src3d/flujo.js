@@ -1,7 +1,7 @@
 /* Pasajeros de cada vuelo en función de la hora. No guarda estado: a la misma hora, siempre la misma escena.
    Por eso se puede mover la barra de la hora hacia atrás y hacia adelante. */
-import {revision} from './revision.js';
-import {rutaDes,rutaSala,rutaAbordo,camino,en,SALA,lugares,ESCL,cruza} from './geo.js';
+import {Equipo} from './equipo.js';
+import {rutaDes,rutaSala,rutaAbordo,camino,en,SALA,lugares,ESCL,PTA,PSALA,cruza} from './geo.js';
 const VEL=72;               /* metros por minuto: paso normal con maleta */
 const LUG={};for(const k in SALA)LUG[k]=lugares(SALA[k]);
 export {LUG};
@@ -12,22 +12,40 @@ export class Flujos{
   constructor(api){this.api=api;this.k='';this.V=[];this.R=[];this.lista={}}
   /* arma los vuelos cuando cambian los datos, las puertas a mano o los daños */
   arma(){const {api}=this,st=api.st(),k=api.firma();if(k===this.k)return false;this.k=k;
-    /* cambios de sala: la revisión termina antes de que entren los pasajeros del vuelo siguiente */
-    this.R=api.cambios().map(revision);this.lista={};for(const r of this.R)this.lista[r.b.i]=r.listo;
+    /* el inspector ordena sus cambios de puerta y las revisiones; los pasajeros esperan a que él habilite su camino */
+    this.eq=new Equipo(this.cambios(),api.procesos(),[]);this.R=this.eq.R;this.lista={};for(const r of this.R)if(!r.nodos)this.lista[r.b.i]=r.listo;
     this.V=st.acc.map((a,i)=>this.vuelo(a,i)).filter(Boolean);return true}
-  revisiones(t){return this.R.filter(r=>t>=r.ini&&t<r.fin)}
+  /* todos los cambios de puerta del día: cuándo se necesita cada uno y entre qué horas se puede hacer */
+  cambios(){const {api}=this,[t0,t1]=api.dia(),out=[],emb=api.st().acc.filter(a=>a.acc==='emb');
+    /* mientras se revisa una sala, su puerta queda cerrada, si ningún otro embarque la necesita a esa hora */
+    const cerr=api.procesos().filter(c=>!c.nodos).map(c=>({id:api.PRSALA[c.k],t0:c.t0,t1:c.t1})).filter(c=>!emb.some(a=>a.ini<c.t1&&a.ini+a.dur>c.t0&&api.reglaEsc(a).ab.includes(c.id)));
+    const esta=t=>{const R=api.rutear(t),A=new Set();if(t>=t0&&t<t1){for(const id of R.abiertas)if(PTA[id])A.add(id);for(const id of R.esc)if(ESCL[id])A.add(id);const pu=api.puntaSala(t);if(pu.abre.A)A.add('PA');if(pu.abre.B)A.add('PB');for(const c of cerr)if(t>=c.t0&&t+4.9<c.t1)A.delete(c.id)}return A};
+    let A=new Set(),Ra=null;const uso={};for(let t=t0;t<=t1;t+=5){const B=esta(t),R=api.rutear(t);
+      for(const id of A)if(!B.has(id))out.push({id,ab:0,t,lo:t,lo0:uso[id],hi:t+3});
+      for(const id of B)if(!A.has(id)){const d=api.PUERTA[id],choca=PSALA[id]||Ra&&((Ra.cierre||{})[id]||d&&[d.a,d.b].some(n=>Ra.dueno[n]&&R.dueno[n]&&Ra.dueno[n]!==R.dueno[n])||ESCL[id]&&api.st().acc.some(a=>a.acc==='emb'&&a.ini<t&&a.ini+a.dur>=t&&(api.reglaEsc(a).ce||[]).includes(id)));out.push({id,ab:1,t,lo:choca?t:t-4,hi:t})}
+      /* hasta cuándo la usa de verdad algún vuelo: desde ahí ya se puede cerrar */
+      for(const x of R.rutas)if(x.ok)for(const id of x.puertas)uso[id]=t+5;for(const a of emb)if(a.ini<=t&&a.ini+a.dur>t)for(const id of api.reglaEsc(a).ab)uso[id]=t+5;
+      A=B;Ra=R}
+    return out}
+  /* desde cuándo está habilitado un camino: abiertas sus puertas y cerradas las que dan a sus pasillos */
+  habil(puertas,nodos,t){let h=-1e9;for(const id of puertas){const j=this.ult(id,t);if(j&&j.ab)h=Math.max(h,j.h)}
+    if(nodos)for(const j of this.eq.J)if(!j.ab&&j.t<=t&&j.t>t-5){const d=this.api.PUERTA[j.id];if(d&&(nodos.includes(d.a)||nodos.includes(d.b)))h=Math.max(h,j.h)}return h}
+  ult(id,t){let u=null;for(const j of this.eq.J)if(j.id===id&&j.t<=t)u=j;return u}
+  revisiones(t){return this.R.filter(r=>t>=r.desde&&t<r.hasta+.4)}
   vuelo(a,i){const {api}=this,m=(a.v||'').match(/^([A-Z0-9?]{1,3}) ?([\d?]*)/),ancho=ANCHO.test(a.v||''),N=ancho?240:150,fin=a.ini+a.dur,llega=a.acc==='des';
     const v={a,i,ancho,N,fin,llega,c:a.tipo+(llega?'D':'E'),nom:(a.v||'').split(' · ')[0].replace('?','').trim()||'sin número',al:m?m[1]:'',semilla:i*37%997};
     if(llega&&a.bus){v.N=0;v.remoto=true;return v} /* llega remoto: no pasa por los pasillos del 4.70 */
     const pasos=[];for(let t=Math.floor(a.ini/5)*5;t<fin;t+=5)pasos.push(t);
     if(llega){
-      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false,aun:!r};const kk=r.pasos.join();return {t,ok:true,puertas:r.puertas,pasos:r.pasos,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
+      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false,aun:!r};const kk=r.pasos.join();return {t,ok:true,hab:this.habil(r.puertas,r.nodos,t),puertas:r.puertas,pasos:r.pasos,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
       const base=v.tr.find(x=>x.ok);v.base=base?base.c:this.des(a,ancho,{nodos:['R3'],pasos:[]});
       const walk=v.base.c.L/VEL,vent=Math.max(2,Math.min(N/14,a.dur-walk-1.5));v.T0=k=>a.ini+.6+vent*(k+azar(v.semilla,k)*.6)/N;
       /* si no hay camino, la gente espera en el puente hasta que lo haya */
-      let bloq=0;v.pax=[];
+      let bloq=0;v.cola=0;v.pax=[];
       for(let k=0;k<N;k++){const t0=v.T0(k),j=Math.max(0,Math.min(v.tr.length-1,Math.floor((t0-pasos[0])/5)));
-        if(v.tr[j]?.ok){v.pax.push({t0,c:v.tr[j].c.c});continue}
+        if(v.tr[j]?.ok){const x=v.tr[j],al=Math.max(1,x.c.tope-1-v.cola*.55);
+          /* el inspector todavía no ha habilitado el camino: esperan al final del puente */
+          if(x.hab>t0+al/(VEL*(.86+.3*azar(v.semilla+3,k)))){v.pax.push({t0,c:x.c.c,alto:al,sale:x.hab+v.cola++*.04});v.hab=Math.max(v.hab||0,x.hab)}else v.pax.push({t0,c:x.c.c});continue}
         const sig=v.tr.slice(j).find(x=>x.ok),q=bloq++;v.pax.push({t0,c:(sig?sig.c:v.base).c,alto:Math.max(1,(sig?sig.c:v.base).tope-1-q*.55),sale:sig?sig.t+q*.05:Infinity})}
       v.espera=bloq;
     }else{
@@ -35,7 +53,8 @@ export class Flujos{
       v.ab={};for(const b of S.bl)v.ab[b.a]=camino(rutaAbordo(p,ancho,a.bus,b.a));
       const D=a.dur,w=Object.values(v.ab)[0].L/VEL;
       /* entran a la sala en la primera parte y abordan en la última; el último entra al avión 2 min antes de salir */
-      const iniAb=api.abordaIni(a),finAb=Math.max(fin-2-w,iniAb+1.5),libre=this.lista[i],iA=Math.max(a.ini-Math.min(v.ing.L/VEL,6),libre===undefined?-Infinity:libre+.3-(v.ing.L-14)/(VEL*1.16)),fA=Math.max(iA+2,iniAb+(finAb-iniAb)*.35-v.ing.L/VEL*.6);
+      let iniAb=api.abordaIni(a);if(punta){const q=Math.floor(iniAb/5)*5,h=Math.max(...[q,q+5].map(t=>this.habil([p==='19'?'PA':'PB',...(p==='19'?['B7']:[])],['H','T','P','L0'],t)));if(h>iniAb&&h<iniAb+30)iniAb=h+.1}
+      const finAb=Math.max(fin-2-w,iniAb+1.5),libre=this.lista[i],iA=Math.max(a.ini-Math.min(v.ing.L/VEL,6),libre===undefined?-Infinity:libre+.3-(v.ing.L-14)/(VEL*1.16),...api.reglaEsc(a).ab.map(id=>{const j=this.ult(id,Math.floor(a.ini/5)*5),d=ESCL[id],i2=d&&j&&j.ab?v.ing.P.findIndex(q=>Math.hypot(q[0]-d.x,q[1]-d.z)<.4):-1;return i2>0?j.h+.1-v.ing.S[i2]/(VEL*1.16):-Infinity})),fA=Math.max(iA+2,iniAb+(finAb-iniAb)*.35-v.ing.L/VEL*.6);
       v.iniAb=iniAb;
       /* esclusa que necesita y está cerrada por daño: se hace fila frente a ella */
       const R=api.reglaEsc(a).ab,roto=R.find(id=>(api.st().danos||{})[id]==='c');let alto=Infinity;

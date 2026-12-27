@@ -1,5 +1,10 @@
 # Historial
 
+## Swing gate: ventana Esterilización, con un solo inspector
+- Ventana nueva **Esterilización**: solo los cambios de salas y pasillos entre nacional e internacional. Cada proceso trae sus cinco pasos con la hora (sale el último pasajero, se cierra, se revisa, se abre y entra el primero), si alcanza el tiempo o cuántos minutos se atrasa, y un botón para verlo en 3D. El modelo muestra únicamente al equipo y salta de un proceso al siguiente.
+- **Un solo inspector, acompañado de seguridad**, hace el recorrido y todos los cambios de puertas; ya no se abren solas. Los pasajeros esperan hasta que él habilita su camino. Lo puedes acompañar en el 3D.
+- **Ronda completa del inspector**: la lista de todas las puertas que abre y cierra en el día, a qué hora se necesitan y cuánto se atrasa.
+
 ## Swing gate: puertas y salas revisadas contra los planos
 - **Sala C7/B7 con sus dos puertas de embarque**, en el 3D y en el plano del 4.70: la A (C7A o B7A) va a la 19 y la B (C7B o B7B) a la 20. Cada una abre cuando embarca su vuelo, las dos pueden estar abiertas a la vez y cambian de nombre juntas entre nacional e internacional.
 - **Puertas que se montaban:** en el 3D, B7, A16, A17, A20 y A22 quedaron donde las muestra el plano, y los letreros ya no se tapan entre sí. En el plano del 8.70 se corrigió el lugar de A17.

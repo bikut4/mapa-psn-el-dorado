@@ -884,12 +884,23 @@ th{font-size:13px;color:var(--mut);font-weight:500}
   <div class="v3" id="v3"><p class="v3c">Cargando el modelo 3D…</p></div>
   <details class="info"><summary>ⓘ Cómo se usa y qué es supuesto</summary>
     <p><b>Moverse:</b> con un dedo se desplaza; con dos se acerca y se gira. En el computador, clic izquierdo desplaza, clic derecho gira y la rueda acerca. <b>Toca un vuelo o un pasajero</b> para acompañarlo; <b>toca una puerta del 4.70</b> para abrirla o cerrarla, igual que en el plano.</p>
-    <p><b>Cambio de sala:</b> cuando una sala pasa de nacional a internacional, o al revés, un inspector con seguridad y una guía con canino la recorren vacía entre las filas de sillas y el mostrador; los pasajeros del vuelo siguiente entran cuando queda lista. Toca <b>🦮 Cambio de sala</b> para acompañarlos, o elige uno en la lista de cambios del día, debajo del modelo.</p>
+    <p><b>Cambio de sala:</b> cuando una sala pasa de nacional a internacional, o al revés, un inspector con seguridad y una guía con canino la recorren vacía entre las filas de sillas y el mostrador; los pasajeros del vuelo siguiente entran cuando queda lista. Un solo inspector, con seguridad, hace todos los cambios de puertas: toca <b>🦮 Inspector y seguridad</b> para acompañarlos. En la ventana <b>Esterilización</b> se ven solo estos procesos.</p>
     <p><b>Embarque por la 19 o la 20:</b> mientras embarcan, B6 queda cerrada y también la puerta que sigue en su camino (B7 para la 20, B8 para la 19), y no se desembarca por la punta. Mientras los pasajeros solo esperan en la sala, sí se puede desembarcar.</p>
     <p><b>Vuelos simulados:</b> en Herramientas → Simulador de rutas armas una línea de tiempo y la ves aquí.</p>
     <p><b>Sale de tus planos y de la app:</b> la distribución de los dos niveles, las puertas y esclusas, los puentes, las bandas, los vuelos, las horas, los recorridos del 4.70 y las alertas.</p>
-    <p><b>Es supuesto:</b> que se empieza a embarcar a la mitad del tiempo de sala; el orden, la ropa y la velocidad del equipo de revisión, que tarda unos 5 minutos por sala; 150 pasajeros por avión de un pasillo y 240 por avión de dos; paso de 72 m por minuto; las rampas de ida y vuelta entre el 8.70 y el 4.70 (deducidas de las franjas junto a la fachada); el camino desde el filtro hasta cada sala del 8.70; las medidas, tomadas de las fotos con un ancho de muelle de 28,6 m, y el lugar de sillas, mostradores y locales.</p>
+    <p><b>Es supuesto:</b> que se empieza a embarcar a la mitad del tiempo de sala; el orden, la ropa y la velocidad del equipo de revisión; 150 pasajeros por avión de un pasillo y 240 por avión de dos; paso de 72 m por minuto; las rampas de ida y vuelta entre el 8.70 y el 4.70 (deducidas de las franjas junto a la fachada); el camino desde el filtro hasta cada sala del 8.70; las medidas, tomadas de las fotos con un ancho de muelle de 28,6 m, y el lugar de sillas, mostradores y locales.</p>
     <p><b>Acabados:</b> cielo raso gris con franjas de madera, piso claro, columnas, vidrios y sillas negras se copiaron de fotos del terminal que publica Hunter Douglas; las fotos no dicen de qué muelle son. Las personas son modelos libres de MakeHuman y el canino, de Quaternius; ninguna es una persona real.</p>
+  </details>
+</section>
+<section id="secEst">
+  <div id="estRes"></div>
+  <div id="estV3"></div>
+  <div id="estLista"></div>
+  <details class="info"><summary>ⓘ Cómo se calcula y qué es supuesto</summary>
+    <p><b>Un solo inspector:</b> acompañado de seguridad y de la guía con el canino, hace todo el recorrido y todos los cambios: cierra las puertas del vuelo anterior, revisa la sala o el pasillo y abre las del vuelo siguiente. Nadie más mueve puertas. Los pasajeros esperan hasta que él habilita su camino.</p>
+    <p><b>Orden del recorrido:</b> atiende primero lo que se necesita más pronto y, de paso, lo que le queda cerca. Si dos cambios se necesitan a la vez en lugares distintos, el segundo se atrasa y aquí se ve cuántos minutos.</p>
+    <p><b>Sale de tus vuelos:</b> cuándo termina una operación, cuándo empieza la siguiente y qué puertas necesita cada una. Las puertas que fuerces a mano o marques dañadas también cuentan.</p>
+    <p><b>Es supuesto:</b> que el equipo camina a 78 m por minuto, que mover una puerta toma unos 7 segundos, que revisar una sala tarda entre 2 y 5 minutos según su tamaño y un pasillo menos de 3, y que las puertas de paso A1, A12, A20, A24 y A28 se quedan abiertas. Valídalo contra el procedimiento vigente de OPAIN.</p>
   </details>
 </section>
 <section class="informe" id="secInf">
@@ -943,6 +954,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['conj','Tablero de los dos niveles',[q('#secTab')],null,1],
     ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
     ['m3d','Modelo 3D del muelle',[q('#sec3D')],null,1],
+    ['est','Procesos de esterilización',[q('#secEst')],null,1],
     ['semana','Semana y día',[q('.semana')],'semTit'],
     ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
     ['carga','Cargar la operación del día',[q('section.carga')]],
@@ -961,13 +973,14 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
   const V=[
     ['planos','Planos','Planos de los dos niveles','Para quien abre y cierra puertas y esclusas en el turno.',['p470','p870','conj','corte'],[2,4],'El plano marca qué puertas cerrar (paso 2) y cuáles abrir (paso 4).'],
     ['v3d','3D','Modelo 3D con pasajeros','Para ver cómo se mueve la gente por el muelle a la hora elegida, con las mismas puertas, salas y vuelos de los planos.',['m3d'],[1,2,3,4,5],'En el 3D se ve salir al último pasajero (paso 1), cerrarse y abrirse las puertas (pasos 2 y 4) y entrar al primero del vuelo siguiente (paso 5).'],
+    ['est','Esterilización','Procesos de esterilización','Solo los cambios de salas y pasillos entre nacional e internacional: qué hace el inspector, acompañado de seguridad, y a qué hora.',['est'],[1,2,3,4,5],'Aquí están los cinco pasos con su hora: un solo inspector cierra (paso 2), revisa (paso 3) y abre (paso 4) antes de que entre el vuelo siguiente.'],
     ['oper','Operación','Operación del día','Para quien programa el día, revisa los choques y atiende a los pasajeros.',['semana','avisos','carga','pant'],[1,5],'La lista de vuelos dice cuándo termina una operación (paso 1) y cuándo empieza la siguiente (paso 5).'],
     ['herr','Herramientas','Herramientas','Para probar recorridos y resolver puertas dañadas antes de mover algo.',['simu','reco','danos'],[2,3,4],'Úsalas para saber qué cerrar, qué tramos esterilizar y qué abrir (pasos 2 a 4).'],
     ['anal','Análisis','Análisis del día','Para supervisión: cómo debieron estar las salas y las puertas, hora por hora.',['tl','gantt','sim'],[3],'Las líneas de tiempo muestran cuánto tiempo queda para esterilizar entre un vuelo y el siguiente (paso 3).'],
     ['inf','Informe','Informe para reuniones','Todo el swing gate del día en una vista para presentar: afectaciones, uso, horarios clave y tiempos.',['inf'],[1,2,3,4,5],'El informe muestra cuándo conviene hacer cada cambio de sala y si alcanzó el tiempo para todos los pasos.'],
     ['ref','Referencia','Referencia','Lapsos entre vuelos, fuentes y lo que se leyó de los planos.',['lectura','fuentes'],[3],'Los lapsos sugeridos son el tiempo que hay para el cambio de sala, sobre todo para esterilizar (paso 3).']];
   const VDE={};for(const v of V)for(const k of v[4])VDE[k]=v[0];
-  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.open.m3d===undefined)pref.open.m3d=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
+  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.open.m3d===undefined)pref.open.m3d=true;if(pref.open.est===undefined)pref.open.est=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
   const guarda=()=>{try{localStorage.setItem('swingVista',JSON.stringify(pref))}catch(_){}};
   const main=q('main'),secs={};
   /* barra de ventanas, antes de la primera sección */
@@ -1482,6 +1495,19 @@ function cambiosSala(){
   const g={},out=[];st.acc.forEach((a,i)=>{if(a.acc!=='emb')return;const k=SALA_PUNTA.includes(a.psn)?'P':a.psn;(g[k]=g[k]||[]).push({...a,i})});
   for(const k in g){let f=-1e9,u=null;for(const b of g[k].sort((a,b)=>a.ini-b.ini)){if(u&&u.tipo!==b.tipo&&b.ini>=f)out.push({k,a:u,b,t0:f,t1:b.ini,de:sala(u),pasa:sala(b)});if(fin(b)>f){f=fin(b)}u=b}}
   return out.sort((x,y)=>x.t0-y.t0)}
+
+/* puerta por donde se entra a cada sala que cambia de tipo */
+const PRSALA={22:'A16',24:'A13',17:'A23',P:'A22'};
+/* tramos de pasillo que pasan de nacionales a internacionales o al revés. Se agrupan los que se necesitan a la misma hora y quedan juntos. */
+const ANILLO=['R2','R1','R0','T','P','L0','L1','L2'],TRAMO={R2:'22–27 hacia migración',R1:'22–27, centro',R0:'22–27, punta',T:'punta, puente 20',P:'punta, puente 19',L0:'19–11, punta',L1:'19–11, centro',L2:'19–11 hacia llegadas'};
+function cambiosTramo(){
+  const c=cadena(),u={},g={},out=[];
+  for(let t=c.t0;t<c.t1;t+=5){const R=c.m.get(t);if(!R)continue;for(const n of ANILLO){const d=R.dueno[n];if(!d)continue;if(u[n]&&u[n].d!==d){const k=t+d;(g[k]=g[k]||{t1:t,d,n:[]}).n.push([n,u[n].t+5])}u[n]={d,t}}}
+  for(const k in g){const {t1,d,n}=g[k],M=new Map(n);let run=[];const cierra=()=>{if(run.length)out.push({nodos:run,t0:Math.max(...run.map(x=>M.get(x))),t1,de:NOM[d==='nal'?'int':'nal'],pasa:NOM[d],tipo:d,que:run.length>1?TRAMO[run[0]]+' a '+TRAMO[run[run.length-1]]:TRAMO[run[0]],puertas:DD.filter(x=>!ESPASO.has(x.id)&&!FUERA.has(x.id)&&(run.includes(x.a)||run.includes(x.b))).map(x=>x.id)});run=[]};
+    for(const x of ANILLO)if(M.has(x))run.push(x);else cierra();cierra()}
+  return out}
+/* todos los procesos de esterilización del día: salas y pasillos */
+function procesos(){return [...cambiosSala().map(c=>({...c,id:'S'+c.k+c.b.i,tipo:c.b.tipo,puertas:[...new Set([PRSALA[c.k],...reglaEsc(c.a).ab,...reglaEsc(c.a).ce,...reglaEsc(c.b).ab,...reglaEsc(c.b).ce,...(c.k==='P'?['PA','PB']:[])])]})),...cambiosTramo().map(c=>({...c,id:c.nodos.join('')+c.t1}))].sort((a,b)=>a.t0-b.t0||a.t1-b.t1)}
 
 /* primera hora de ingreso que respeta lapsos y deja un recorrido libre */
 function sugerir(n,todos){
@@ -2059,7 +2085,7 @@ document.querySelector('.tl').addEventListener('click',e=>{
 let reloj=null,paso=350,V3=null;
 function parar(){clearInterval(reloj);reloj=null;$('play').textContent='▶ Reproducir'}
 $('play').onclick=()=>{
-  if(V3&&VISTA.ven()==='v3d'){V3.play();return}
+  if(V3&&['v3d','est'].includes(VISTA.ven())){V3.play();return}
   if(reloj){parar();return}
   if(!st.acc.length)return;
   const t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5-10,t1=Math.max(...st.acc.map(fin))+10;
@@ -2163,6 +2189,7 @@ function pintar(){
   $('t').value=st.t;
   if(st.semana&&!st.ej&&!SIMU)st.semana[st.dia].acc=st.acc;
   if(V3)V3.sync();
+  if(VISTA.ven()==='est')pintaEst();
   if(!SIMU)try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
   VISTA.resumen();
 }
@@ -2358,7 +2385,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
   ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = error, no puede operar normal · ${B('△','avisoD')} = alerta, se puede operar pero hay que revisar. Toca un avión para agregar un embarque o desembarque.`,'p470'],
   ['#leyD','Los colores',`Quedan fijos arriba, con la hora, para que siempre sepas qué significa cada color.${COLS}`],
-  ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('3D','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
+  ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('3D','suave')} ${B('Esterilización','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
   ['#menuBtn','El menú',`En ${B('☰ Opciones','suave')} eliges qué ver dentro de cada ventana. En ${B('⚙ Ajustes','suave')} están la velocidad, ${B('⚙ Personalizar la vista','suave')} y esta guía.`],
   [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está en ☰ Opciones → ⚙ Ajustes → ⓘ Cómo usar la app)':''}.`]];
  let k=0,nivAntes=null,venAntes=null;const g=document.getElementById('guia'),q=id=>document.getElementById(id),foco=q('guiaFoco'),caja=q('guiaCaja');
@@ -2383,8 +2410,28 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
  addEventListener('resize',()=>{if(!g.hidden)ubica()});addEventListener('scroll',()=>{if(!g.hidden)ubica()},{passive:true});
  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(visto!=='2')setTimeout(abre,500);}
+/* ---------- ventana Esterilización: solo los cambios de salas y pasillos, con el recorrido del único inspector ---------- */
+let estFil='todos',estK='';
+const nomPu=(id,t)=>{if(id!=='PA'&&id!=='PB')return id;return (puntaSala(t).tipo==='nal'?'C7':'B7')+id[1]};
+function pintaEst(){
+  const P=procesos(),Q=V3?V3.orden():null,R=new Map((Q?Q.R:[]).map(r=>[r.id,r])),hora=t=>hhmm(Math.floor(t+.01)),min=n=>`${n} ${n===1?'minuto':'minutos'}`;
+  const L=P.map(c=>{const r=R.get(c.id),tarde=r?Math.ceil(r.tarde-.5):0,n=!r?'esp':tarde>0?'mal':c.t1-r.listo<5?'jus':'ok';return {c,r,tarde,n}});
+  const kk=JSON.stringify([!!Q,estFil,st.dia,!!SIMU,L.map(x=>[x.c.id,x.c.t0,x.c.t1,x.r&&x.r.hasta])]);if(kk===estK)return;estK=kk;
+  const cta=n=>L.filter(x=>x.n===n).length,mov=Q?Q.J.length:0,peor=Math.max(0,...L.map(x=>x.tarde)),K=(b,t,c)=>`<div class="v3k" style="--c:var(--${c})"><b>${b}</b><span>${t}</span></div>`;
+  $('estRes').innerHTML=P.length?`<div class="v3ks">${K(P.length,`procesos: ${L.filter(x=>!x.c.nodos).length} de sala y ${L.filter(x=>x.c.nodos).length} de pasillo`,'acc')}${Q?K(mov,'cambios de puerta que hace el inspector en el día','acc')+K(cta('ok')+cta('jus'),'procesos listos a tiempo','ok')+K(cta('mal'),peor?`no alcanzan a tiempo; el peor, ${min(peor)} tarde`:'procesos tarde',peor?'bad':'ok'):''}</div>`:'<p class="mut">Con estos vuelos ninguna sala ni pasillo cambia entre nacional e internacional.</p>';
+  const F=[['todos','Todos',P.length],['sala','Salas',L.filter(x=>!x.c.nodos).length],['pas','Pasillos',L.filter(x=>x.c.nodos).length],['mal','Tarde',cta('mal')]];
+  const ver=L.filter(x=>estFil==='todos'||(estFil==='sala'?!x.c.nodos:estFil==='pas'?x.c.nodos:x.n==='mal'));
+  const pu=(A)=>A.map((x,i)=>`<b>${nomPu(x.id,x.h)}</b>${i?' '+hora(x.h):''}`).join(' · ');
+  const tar=({c,r,tarde,n})=>{const disp=c.t1-c.t0,v=a=>a&&a.v?` (${esc(a.v.split(' · ')[0])})`:'';
+    return `<li class="esP ${n}"><div class="estC"><div><h3>${c.nodos?'Pasillo':'Sala '+esc(c.de)} <span class="tag ${c.tipo==='nal'?'int':'nal'}">${c.tipo==='nal'?'internacional':'nacional'}</span> → ${c.nodos?'':esc(c.pasa)} <span class="tag ${c.tipo}">${NOM[c.tipo]}</span></h3>${c.nodos?`<p>Lado ${esc(c.que)}</p>`:''}<p>Tiempo entre vuelos: <b>${disp>0?min(disp):'ninguno'}</b> (${hhmm(c.t0)} a ${hhmm(c.t1)})</p></div>
+     <strong class="estE">${n==='esp'?'Calculando…':n==='mal'?`${min(tarde)} tarde`:n==='jus'?'Justo a tiempo':'A tiempo'}</strong></div>
+     ${r?`<ol><li><i>${hora(c.t0)}</i> Sale el último pasajero${c.nodos?'':v(c.a)}</li><li><i>${r.cierra.length?hora(r.cierra[0].h):'—'}</i> ${r.cierra.length?'El inspector cierra '+pu(r.cierra):'No hay puertas por cerrar'}</li><li><i>${hora(r.ini)}</i> El inspector y seguridad revisan ${c.nodos?'el pasillo':'la sala'} con el canino, hasta las ${hora(r.listo)}</li><li><i>${r.abre.length?hora(r.abre[0].h):'—'}</i> ${r.abre.length?'El inspector abre '+pu(r.abre):'No hay puertas por abrir'}</li><li class="${tarde>0?'mal':''}"><i>${hora(Math.max(c.t1,r.hasta))}</i> Entra el primer pasajero${c.nodos?'':v(c.b)}${tarde>0?`; debía entrar a las ${hhmm(c.t1)}`:''}</li></ol><button type="button" class="btn" data-id="${c.id}">▶ Ver en 3D</button>`:''}</li>`};
+  const ronda=Q?[...Q.J].sort((a,b)=>a.h-b.h).map(j=>{const d=Math.ceil(j.h-j.t-(j.ab?.5:3));return `<tr><td>${hora(j.h)}</td><td>${j.ab?'Abre':'Cierra'} <b>${nomPu(j.id,j.t)}</b></td><td>${hhmm(j.t)}</td><td>${d>0?`<b class="estT">${d} min</b>`:'—'}</td></tr>`}).join(''):'';
+  const ab=$('estLista').querySelector('details')?.open;
+  $('estLista').innerHTML=P.length?`<div class="seg estF">${F.map(f=>`<button type="button" data-f="${f[0]}" class="${f[0]===estFil?'on':''}">${f[1]} ${f[2]}</button>`).join('')}</div><ul class="estU">${ver.map(tar).join('')||'<li class="mut">Ninguno en este grupo.</li>'}</ul>${ronda?`<details class="info"${ab?' open':''}><summary>Ronda completa del inspector: ${mov} cambios de puerta</summary><div class="estTab"><table><thead><tr><th>Lo hace</th><th>Puerta</th><th>Se necesita</th><th>Atraso</th></tr></thead><tbody>${ronda}</tbody></table></div></details>`:''}`:''}
+$('estLista').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){estFil=b.dataset.f;pintaEst();return}if(b.dataset.id&&V3){V3.proceso(b.dataset.id);$('v3').scrollIntoView({block:'center',behavior:'smooth'})}};
 /* ---------- ventana 3D: el modelo vive en sg3d.js (se arma desde src3d/) y solo se carga al abrirla ---------- */
-{const api={st:()=>st,rutear,puntaSala,reglaEsc,abordaIni,cambios:cambiosSala,simulando:()=>!!SIMU,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
+{const api={st:()=>st,rutear,puntaSala,reglaEsc,abordaIni,procesos,PRSALA,PUERTA,dia:()=>{const c=cadena();return [c.t0,c.t1]},simulando:()=>!!SIMU,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
   firma:()=>st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')+(a.v||'')).join(';')+JSON.stringify(st.man)+JSON.stringify(st.danos||{}),
   rango(){if(!st.acc.length)return [0,1440];return [Math.min(...st.acc.map(a=>a.ini))-10,Math.max(...st.acc.map(fin))+10]},
   /* mueve la hora de la página; completo = repinta todo, si no, solo el reloj */
@@ -2403,12 +2450,15 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
  let pide=0;
  const carga=()=>{if(V3||pide)return;pide=1;const caja=$('v3');
    const falla=t=>{caja.innerHTML=`<p class="v3c">${t}</p>`;pide=0};
-   const crea=()=>{try{V3=window.SG3D.crea(caja,api);window.__v3=V3;if(api.arranca){api.arranca=0;V3.play()}}catch(e){console.warn(e);falla('Este navegador no pudo abrir el modelo 3D (necesita WebGL). Las demás ventanas funcionan igual.')}};
+   const crea=()=>{try{V3=window.SG3D.crea(caja,api);window.__v3=V3;mira();if(api.arranca){api.arranca=0;V3.play()}}catch(e){console.warn(e);falla('Este navegador no pudo abrir el modelo 3D (necesita WebGL). Las demás ventanas funcionan igual.')}};
    if(window.SG3D&&window.SG3DG){crea();return}
    /* primero el archivo de al lado; si esta página es una copia suelta, el publicado */
    const L=['','https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/'],trae=(f,i=0)=>new Promise((si,no)=>{const s=document.createElement('script');s.src=L[i]+f;s.onload=si;s.onerror=()=>{s.remove();i+1<L.length?trae(f,i+1).then(si,no):no()};document.head.append(s)});
    Promise.all([window.SG3DG||trae('sg3d-gente.js'),trae('sg3d.js')]).then(crea,()=>falla('No se pudo cargar el modelo 3D. Revisa la conexión y vuelve a abrir esta ventana.'))};
- const mira=()=>{const on=VISTA.ven()==='v3d';if(on){if(reloj)parar();const d=$('sec3D').closest('details');if(!d.hidden)d.open=true;carga()}if(V3)V3.ver(on)};
+ /* el mismo modelo sirve a las dos ventanas: cambia de lugar y, en Esterilización, muestra solo al equipo */
+ const mira=()=>{const w=VISTA.ven(),on=w==='v3d'||w==='est',caja=$('v3');
+   if(on){if(reloj)parar();if(w==='est')$('estV3').append(caja);else $('sec3D').prepend(caja);const d=$(w==='est'?'secEst':'sec3D').closest('details');if(!d.hidden)d.open=true;carga()}
+   if(V3){if(on)V3.modo(w==='est'?'est':'todo');V3.ver(on)}if(w==='est')pintaEst()};
  document.addEventListener('swven',mira);document.addEventListener('estilo',()=>setTimeout(()=>V3&&V3.tema(),50));setTimeout(mira,0)}
 window.claude?.hot?.snapshot?.(()=>SIMU?{...st,...SIMU}:st);
 window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
@@ -2596,7 +2646,12 @@ details.sec .cuerpo h2.oculto{display:none}
 @media(max-width:700px),(max-height:500px){.leyFija{flex-wrap:wrap;gap:2px 10px;font-size:12px;padding-bottom:2px}.leyFija i{width:14px}.leyFija em{font-size:0}.leyFija em::after{content:attr(data-c);font-size:12px}}
 .simPre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}.simPre label{font-weight:700;font-size:15px}.simPre select{min-height:44px;max-width:100%;flex:1 1 320px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}.simPre .mut{flex-basis:100%;font-size:14px}
 /* ===== ventana 3D ===== */
-body[data-ven=v3d] #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary{display:none}
+body:is([data-ven=v3d],[data-ven=est]) #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary,body[data-ven=est] details.sec[data-k=est]>summary{display:none}
+#estRes{margin-top:8px}.estF{margin:14px 0 8px}.estF button{white-space:nowrap}@media(max-width:700px){.estF button{font-size:13px;padding:0 2px}}#estV3 .v3n{flex:none;white-space:nowrap}.estU{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:10px}
+.esP{background:var(--card);border-radius:16px;border-left:6px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:8px}.esP.ok{border-color:var(--ok)}.esP.jus{border-color:var(--warn)}.esP.mal{border-color:var(--bad)}
+.estC{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}.esP h3{margin:0;font-size:17px;line-height:1.6}.esP p{margin:2px 0 0;font-size:14px;color:var(--mut)}.estE{flex:none;font-size:14px;white-space:nowrap}.esP.ok .estE{color:var(--ok)}.esP.mal .estE,.esP li.mal,.estT{color:var(--bad)}
+.esP ol{margin:0;padding:0 0 0 20px;font-size:14.5px;line-height:1.45;display:grid;gap:3px}.esP ol i{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}.esP .btn{align-self:flex-start;margin-top:auto}
+.estTab{max-height:420px;overflow:auto}.estTab table{width:100%;border-collapse:collapse;font-size:14.5px}.estTab :is(td,th){padding:6px 8px;text-align:left;border-bottom:1px solid var(--line)}.estTab td{font-variant-numeric:tabular-nums}
 .stl{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.stl h3{margin:0 0 4px;font-size:18px}.stl p{margin:0 0 10px}.stl .fila{margin:10px 0}.stl .btn:disabled{opacity:.45}
 .stlEje{position:relative;height:20px;margin-left:106px;font-size:12px;color:var(--mut)}.stlEje span{position:absolute;white-space:nowrap}
 .stl .gr{min-height:52px}.stl .pista{height:48px}.stl .bar{border:0;font:600 12px/1 system-ui,sans-serif;text-align:left;min-width:20px;cursor:grab;touch-action:pan-y;padding:0 5px}.stl .bar.arr{top:2px;bottom:25px}.stl .bar.aba{top:25px;bottom:2px}
@@ -2631,7 +2686,8 @@ body[data-ven=v3d] #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary{di
 .v3ley{display:none;flex-wrap:wrap;gap:3px 12px;justify-self:start;background:var(--card);border-radius:11px;padding:5px 11px;font-size:12.5px}.v3ley i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px}
 .v3m:fullscreen .v3ley,.v3m.v3todo .v3ley{display:flex}
 /* en el teléfono la hora ya está dentro del modelo: arriba solo queda fija la franja de colores */
-@media(max-width:700px){body[data-ven=v3d] .reloj>:not(.leyFija){display:none}body[data-ven=v3d] .venCab p{display:none}}
+@media(max-width:700px){body:is([data-ven=v3d],[data-ven=est]) .reloj>:not(.leyFija){display:none}body[data-ven=v3d] .venCab p{display:none}}
+body[data-ven=est] .leyFija{display:none}
 @media print{.v3{display:none}}
 .ventanas{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding:4px 2px;scrollbar-width:none}
 .ventanas::-webkit-scrollbar{display:none}

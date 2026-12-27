@@ -225,6 +225,11 @@ o se dejan como están.
   `src3d/gente_arma.py` con datos libres CC0: MakeHuman (paquete npm `ara3d-data` 1.4.0, solo sus datos) y un perro de Quaternius
   (repositorio `mintdotgg/free-low-poly-models`). `gente.js` los dibuja repetidos; las poses las dobla la tarjeta gráfica (28
   poses: 0–11 camina, 12–23 con maleta, 24 de pie, 25 con celular, 26–27 sentado). `avion.js`: aviones y equipos de plataforma.
+- **Esterilización** (ventana `est`, `pintaEst`): `procesos()` = `cambiosSala()` + `cambiosTramo()` (pasillos que cambian de tipo).
+  **Un solo inspector, con seguridad, hace todos los cambios de puertas** (decisión del usuario; no poner inspectores por puerta):
+  `src3d/equipo.js` ordena su día (tareas con desde / plazo, `J` = cambios de puerta con su hora real `h`, `R` = procesos) y
+  `Flujos.cambios()` dice qué puertas y cuándo. La puerta se ve abierta según `eq.abierta`, no según `rutear`; los pasajeros
+  esperan con `habil()`. El mismo modelo (`#v3`) se pasa de ventana y `V3.modo('est')` esconde pasajeros y aviones.
 - **Cambio de sala**: `cambiosSala()` en la página dice cuándo; `src3d/revision.js` mueve al inspector, seguridad, guía y
   canino, y la hora en que la sala queda lista retrasa la entrada del vuelo siguiente (`Flujos.lista`).
 - **Regla de la punta** (del usuario, en `rutear0`): mientras aborda la 19 o la 20, B6 cerrada, sin rutas alternas (también B7
