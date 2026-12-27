@@ -87,7 +87,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api}=c,M=new Caminar(E),R=ne
       const s=Math.sin(yo.mira),k=Math.cos(yo.mira),v=(corre||T('ShiftLeft')||T('ShiftRight')?CORRE:VA)*dt,dx=(s*ad-k*la)*v,dz=(k*ad+s*la)*v,h=M.anda(yo,dx,dz);
       const g=Math.atan2(dx,dz),d=Math.atan2(Math.sin(g-yo.g),Math.cos(g-yo.g));yo.g+=d*(1-Math.exp(-dt*11));yo.s+=h;yo.m=h>v*.12;
       if(yo.m){const H=yo.huella;if(!H.length||yo.s-H[H.length-1].s>.15)H.push({x:yo.x,y:yo.y,z:yo.z,s:yo.s});if(H.length>20)H.shift()}
-      if(yo.tope&&!abre(yo.tope))dice(rol==='ins'?`${mayus(nomP(yo.tope))} está cerrada. Puedes abrirla.`:`${mayus(nomP(yo.tope))} está cerrada: por aquí no puedes pasar.`,1);if(charla&&Math.hypot(charla.o.x-yo.x,charla.o.z-yo.z)>3.6)finCharla();c.ensucia()}
+      if(yo.tope&&!abre(yo.tope))dice(rol==='ins'?`${mayus(nomP(yo.tope))} está dañada y no abre.`:`${mayus(nomP(yo.tope))} está cerrada: por aquí no puedes pasar.`,1);if(charla&&Math.hypot(charla.o.x-yo.x,charla.o.z-yo.z)>3.6)finCharla();c.ensucia()}
     if(Math.abs(yo.cy-yo.y)>.002){yo.cy+=(yo.y-yo.cy)*(1-Math.exp(-dt*12));c.ensucia()}
     /* los que se quedaron hablando o esperando aprietan el paso hasta alcanzar a su grupo */
     const t=c.t(),dT=t-tU;tU=t;if(Math.abs(dT)>2)dem.clear();else if(dT>0)for(const [k,d] of dem){if(d.q)d.d+=dT;else if((d.d-=dT*.35)<=0)dem.delete(k)}
@@ -138,9 +138,10 @@ export function creaAndar(c){const {marco,E,G,F,cam,api}=c,M=new Caminar(E),R=ne
   /* ---- la línea del piso ---- */
   const color=()=>bano?'#38a3ff':rol==='ins'?AMA:c.color(rol+(viaV()?.llega?'D':'E'));
   const viaV=()=>via&&F.V[via.i];
-  /* al inspector se le abre una puerta cerrada mientras pasa, como al equipo del plan; las de emergencia no */
-  const abre=id=>on&&rol==='ins'&&!EMER8[id]&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<1.7})();
-  const pasa=id=>rol==='ins'?EMER8[id]?Infinity:esta(id)?0:SERV[id]?60:3:esta(id)?0:Infinity;
+  /* el inspector pasa libremente por todas las puertas (decisión del usuario): se abren a su paso y vuelven a cerrar; solo lo detiene una dañada */
+  const abre=id=>on&&rol==='ins'&&(api.st().danos||{})[id]!=='c'&&yo&&(()=>{const d=TODAS[id],e=d.e==='x',u=Math.max(0,Math.abs(e?yo.z-d.z:yo.x-d.x)-d.a/2+.4),v=Math.abs(e?yo.x-d.x:yo.z-d.z);return Math.abs(yo.y-(ALTA(id)?Y8:Y47))<1&&u<.5&&v<(yo.m?corre||tec.has('ShiftLeft')||tec.has('ShiftRight')?3.4:2.2:1.2)})();
+  M.libre=abre;
+  const pasa=id=>rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
   function adonde(){const t=c.t(),v=viaV();
     if(tur){const q=tur.pend()[0];if(!q)return null;if(q.rev){const i=q.v.findIndex(x=>!x),p=q.P[i<0?0:i];return {P:[[p[0],p[2]?Y8:Y47,p[1]]],n:'Revisa aquí',cl:'r'+q.rev.id+i}}return {P:[[q.m.x,q.m.f?Y8:Y47,q.m.z]],n:'',cl:'p'+q.id+q.h}}
     if(!v)return null;if(v.llega){const x=[...v.tr].reverse().find(x=>x.ok&&x.t<=t+.01)||v.tr.find(x=>x.ok);return {P:[[147.5,Y47,v.a.tipo==='int'?-11:11.4]],n:v.a.tipo==='int'?'Migración':'Llegadas nacionales',g:x?x.c.c.P:v.base.c.P,cl:'l'}}

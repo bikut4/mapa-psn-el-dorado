@@ -38,7 +38,7 @@ export class Caminar{
     if(m!==null)this.n=n;return m}
   cerrada(id){return this.E.puertas[id].ab<.55}
   /* ¿algo ocupa ese lugar a la altura del cuerpo? Devuelve la puerta si es una puerta cerrada */
-  choca(x,z,y,r=R){if(this.muro(x,z,y,r))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&!this.cerrada(q)?0:q}
+  choca(x,z,y,r=R){if(this.muro(x,z,y,r))return 1;const q=this.fijo(x,z,y,r,true);return q&&q!==1&&(!this.cerrada(q)||this.libre&&this.libre(q))?0:q}
   muro(x,z,y,r){const L=this.C.get(Math.floor(x/2)*1000+Math.floor(z/2));if(L)for(const m of L)if(x>m[0]-r&&x<m[1]+r&&z>m[2]-r&&z<m[3]+r&&y+.32<m[5]&&y+1.6>m[4])return true;return false}
   /* 1 = pared o tabique; el nombre de la puerta si el punto queda en su paso; 0 = libre */
   fijo(x,z,y,r=R,ya){if(!ya&&this.muro(x,z,y,r))return 1;

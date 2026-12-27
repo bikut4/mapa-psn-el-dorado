@@ -240,7 +240,7 @@ o se dejan como están.
   el equipo simulado: solo hay un inspector. En pantallas táctiles entra en pantalla completa.
 - **Bloque interno** (`interior.js`): baños, ascensores, escaleras, cuartos y locales leídos de los dos planos. `BANOS` = a dónde lleva el
   botón Baño, `SERV` = puertas de servicio. `PPU` en `geo.js` = puertas de los puentes (D = 4.70, E = 8.70); abren con el vuelo (`puente()`
-  en `main.js`, supuesto: las maneja la aerolínea, no el inspector).
+  en `main.js`): las abre la aerolínea (confirmado). El inspector pasa libremente por **todas** las puertas (`abre()` en `andar.js`, `M.libre`).
 - **Variedad de los pasajeros** (`flujo.js`): grupos (`junto`), paso y lado que varían, pausas (`pau`) y paseos por la sala o al baño
   (`ps`). Todo sale de la semilla de cada persona: a la misma hora, siempre la misma escena.
 - **Esterilización** (ventana `est`, `pintaEst`): `procesos()` = `cambiosSala()` + `cambiosTramo()` (pasillos que cambian de tipo).

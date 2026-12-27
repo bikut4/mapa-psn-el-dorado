@@ -83,7 +83,7 @@ function crea(caja,api){
     sigue={i,k,p:null};vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;botOjo();sucio=true;pintaHud(true)}
   /* caminar: entra y sale una persona que maneja el usuario (andar.js) */
   let velA=null,llena=false; /* con el dedo se camina en pantalla completa: en la página, el botón del menú tapa los controles */
-  /* puertas de los puentes: se abren con el vuelo (supuesto: las maneja el personal de la aerolínea, no el inspector) */
+  /* puertas de los puentes: se abren con el vuelo (las abre la aerolínea, confirmado por el usuario) */
   const puente=id=>{const {p,f}=PPU[id];return F.V.some(v=>v&&v.a.psn===p&&!v.remoto&&(v.llega?!f&&t>=v.a.ini+.5&&t<v.fin+2&&(()=>{const x=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor((t-v.tr[0].t)/5)))];return x.ok&&!(x.hab>t)})():(f||!PUENTE[p].r)&&!v.sinCam&&t>=v.iniAb-.2&&t<v.fin+.3))};
   const AN=creaAndar({marco,cv,E,G,F,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
     entra(ya){if(ya)return;dejar(true);llena=AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},
@@ -125,7 +125,7 @@ function crea(caja,api){
     const dano=id=>dn[id]==='c'||dn[id]==='a',ver=(id,d,f)=>OP.abierta(id,t)||!dano(id)&&pasan.some(p=>Math.abs(p[2]-f)<.1&&Math.hypot(p[0]-d.x,p[1]-d.z)<1.5);
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=OP.abierta(id,t);luz(id,ver(id,PTA[id],0));E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=OP.abierta(id,t),mal=R.escMal.includes(id),us=act.find(v=>v.cruza.includes(id)),c=deVar(R.escPor[id])||(us?colores[us.c]:colores.ok);luz(id,ver(id,ESCL[id],1),c);E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?c:'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
-    for(const id in PPU)luz(id,puente(id),colores.ok);for(const id in SERV)luz(id,false);for(const id in EMER8)E.puertas[id].quiere=AN.mias[id]?1:0;
+    for(const id in PPU)luz(id,puente(id),colores.ok);for(const id in SERV)luz(id,false);for(const id in EMER8)E.puertas[id].quiere=AN.mias[id]||AN.abre(id)?1:0;
     for(const id in LIBRES)luz(id,true); /* puertas de paso que la app no maneja */
     for(const r of rv)if(!r.nodos&&r.fase(t)<2){const id=api.PRSALA[r.k];luz(id,ver(id,ESCL[id],1),colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
     /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */

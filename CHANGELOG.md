@@ -1,6 +1,7 @@
 # Historial
 
 ## Swing gate en 3D: ruta en el piso, turno del inspector, baños y pasajeros con los que se habla
+- **El inspector pasa libremente por todas las puertas** al caminar, también las de los puentes, las de servicio y las de emergencia: se abren a su paso y se cierran detrás. Solo lo detiene una puerta marcada como dañada.
 - **Ruta en el piso** al caminar: flechas hasta tu sala, tu avión, migración o llegadas nacionales. Como pasajero eliges un vuelo de la programación; si hay una puerta cerrada en tu camino, dice cuál.
 - **Turno del inspector**: los cambios que siguen, en el orden del plan y con su hora límite. Cada puerta lleva su número y las flechas llevan a la primera. Las puertas y los pasajeros esperan a que tú hagas el cambio, y te dice si fue a tiempo o cuántos minutos tarde. Un botón adelanta la hora hasta el siguiente cambio.
 - **Puertas en los puentes de abordaje**, en los dos niveles según los planos. Abren con cada vuelo.
