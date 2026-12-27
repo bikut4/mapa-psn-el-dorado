@@ -223,6 +223,8 @@ o se dejan como están.
   Una puerta nueva o una regla nueva se cambia en la página; en `geo.js` solo va su lugar.
 - Supuestos escritos en pantalla: 150 y 240 pasajeros por avión, paso de 72 m/min, rampas de ida y vuelta y camino del
   filtro a cada sala del 8.70.
+- Acabados tomados de las fotos de «Aeropuerto Internacional El Dorado» en architectural.hunterdouglas.com.co (solo como
+  referencia: las fotos no se copian al repositorio).
 
 ## Textos editables (v129)
 

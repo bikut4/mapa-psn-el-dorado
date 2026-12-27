@@ -9,16 +9,25 @@ const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
 const az=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
 
 function texturas(){
-  /* piso de baldosa grande, gris claro y pulido */
-  const piso=rep(lienzo(512,512,(g,w)=>{g.fillStyle='#c9ccce';g.fillRect(0,0,w,w);
-    for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=200+az()*10|0;g.fillStyle=`rgb(${v},${v+2},${v+4})`;g.fillRect(i*128+1,j*128+1,126,126)}
-    for(let i=0;i<5200;i++){const v=az()>.5?245:150;g.fillStyle=`rgba(${v},${v},${v},.28)`;g.fillRect(az()*w,az()*w,1.6,1.6)}}));
-  /* cielo raso de bandejas metálicas (Tile Lay-In) con líneas de luz */
-  const cielo=rep(lienzo(256,256,(g,w)=>{g.fillStyle='#e9ecee';g.fillRect(0,0,w,w);g.strokeStyle='#b9bfc4';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*64,0);g.lineTo(i*64,w);g.moveTo(0,i*64);g.lineTo(w,i*64);g.stroke()}
-    g.fillStyle='#fff';g.fillRect(0,104,w,48)}));
-  const luz=rep(lienzo(256,256,(g,w)=>{g.fillStyle='#6e7276';g.fillRect(0,0,w,w);g.fillStyle='#fff';g.fillRect(0,108,w,40)}));
+  /* piso de porcelanato claro, cálido y muy pulido */
+  const piso=rep(lienzo(512,512,(g,w)=>{g.fillStyle='#b5b0a2';g.fillRect(0,0,w,w);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=212+az()*9|0;g.fillStyle=`rgb(${v},${v-4},${v-15})`;g.fillRect(i*128+1,j*128+1,126,126)}
+    for(let i=0;i<5200;i++){const v=az()>.5?245:165;g.fillStyle=`rgba(${v},${v-3},${v-12},.22)`;g.fillRect(az()*w,az()*w,1.6,1.6)}}));
+  /* cielo raso: bandejas metálicas gris oscuro de 1,2 m y luces redondas (fotos de Hunter Douglas) */
+  const LUCES=[[64,64],[320,192],[192,448]];
+  const cielo=rep(lienzo(512,512,(g,w)=>{g.fillStyle='#63625f';g.fillRect(0,0,w,w);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=92+az()*9|0;g.fillStyle=`rgb(${v},${v-1},${v-4})`;g.fillRect(i*128+3,j*128+3,122,122)}
+    g.strokeStyle='#8b8a86';g.lineWidth=2;for(let i=0;i<=4;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,w);g.moveTo(0,i*128);g.lineTo(w,i*128);g.stroke()}
+    for(const [x,y] of LUCES){g.fillStyle='#d8d6d0';g.beginPath();g.arc(x,y,17,0,7);g.fill()}}));
+  const luz=rep(lienzo(512,512,(g,w)=>{g.fillStyle='#2b2a28';g.fillRect(0,0,w,w);for(const [x,y] of LUCES){const q=g.createRadialGradient(x,y,8,x,y,44);q.addColorStop(0,'rgba(255,240,214,.55)');q.addColorStop(1,'rgba(255,240,214,0)');g.fillStyle=q;g.fillRect(x-44,y-44,88,88);g.fillStyle='#fff6e6';g.beginPath();g.arc(x,y,14,0,7);g.fill()}}));
+  /* franja de madera clara que une las columnas */
+  const veta=rep(lienzo(256,256,(g,w)=>{g.fillStyle='#c9a566';g.fillRect(0,0,w,w);for(let i=0;i<420;i++){g.fillStyle=az()>.5?'rgba(238,208,150,.25)':'rgba(140,102,48,.2)';g.fillRect(az()*w,az()*w,1.5,20+az()*60)}
+    g.strokeStyle='#7d5f30';g.lineWidth=4;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,w);g.moveTo(0,i*128);g.lineTo(w,i*128);g.stroke()}}));
+  /* tapete de cuadros grises debajo de las sillas */
+  const tapete=rep(lienzo(256,256,(g,w)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=((i+j)%2?88:118)+az()*10|0;g.fillStyle=`rgb(${v},${v-1},${v-4})`;g.fillRect(i*64,j*64,64,64)}for(let i=0;i<2600;i++){const v=70+az()*80|0;g.fillStyle=`rgba(${v},${v},${v},.3)`;g.fillRect(az()*w,az()*w,2,2)}}));
+  /* columna de concreto de grano fino */
+  const grano=rep(lienzo(128,128,(g,w)=>{g.fillStyle='#a3a39e';g.fillRect(0,0,w,w);for(let i=0;i<2600;i++){const v=110+az()*110|0;g.fillStyle=`rgba(${v},${v},${v-4},.4)`;g.fillRect(az()*w,az()*w,1.4,1.4)}}));
   const concreto=rep(lienzo(256,256,(g,w)=>{g.fillStyle='#74797e';g.fillRect(0,0,w,w);for(let i=0;i<2600;i++){const v=95+az()*50|0;g.fillStyle=`rgba(${v},${v},${v},.35)`;g.fillRect(az()*w,az()*w,2,2)}g.strokeStyle='#666b70';g.lineWidth=2;g.strokeRect(0,0,w,w)}));
-  return {piso,cielo,luz,concreto}}
+  return {piso,cielo,luz,concreto,veta,tapete,grano}}
 
 /* letrero: letra blanca sobre el color de la sala, como la señalización del aeropuerto (B azul, C naranja) */
 export function letrero(txt,fondo,color='#fff',w=256,h=128,sub){return lienzo(w,h,(g)=>{g.fillStyle=fondo;g.fillRect(0,0,w,h);g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';
@@ -37,9 +46,9 @@ class Lote{constructor(){this.m=new Map()}
 export function creaEscena(render){
   const S=new T.Scene(),tx=texturas(),std=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.7,metalness:0,...o});
   const pm=new T.PMREMGenerator(render);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.45;pm.dispose();
-  const M={piso:std('#b3b7bb',{map:tx.piso,roughness:.2,metalness:.05}),cielo:std('#ffffff',{map:tx.cielo,emissive:'#ffffff',emissiveMap:tx.luz,emissiveIntensity:.9,roughness:.5}),
-    losa:std('#79828b'),muro:std('#bcc2c7'),tapa:std('#7f8b97'),aluminio:std('#8e99a3',{metalness:.7,roughness:.35}),oscuro:std('#30363c',{metalness:.4,roughness:.5}),
-    col:std('#d3d7da',{roughness:.45}),silla:std('#23282e',{roughness:.55}),madera:std('#33465f',{roughness:.4}),
+  const M={piso:std('#c4c2ba',{map:tx.piso,roughness:.16,metalness:.05}),cielo:std('#ffffff',{map:tx.cielo,emissive:'#ffffff',emissiveMap:tx.luz,emissiveIntensity:.9,roughness:.5}),
+    losa:std('#79828b'),muro:std('#d2d0c8'),tapa:std('#7f8b97'),aluminio:std('#8e99a3',{metalness:.7,roughness:.35}),oscuro:std('#30363c',{metalness:.4,roughness:.5}),
+    col:std('#ffffff',{map:tx.grano,roughness:.7}),base:std('#e4e3de',{roughness:.4}),veta:std('#ffffff',{map:tx.veta,emissive:'#c9a566',emissiveIntensity:.16,roughness:.55}),lampara:new T.MeshBasicMaterial({color:'#fff3dc',toneMapped:false}),tapete:std('#ffffff',{map:tx.tapete,roughness:.95}),silla:std('#23282e',{roughness:.55}),madera:std('#33465f',{roughness:.4}),
     vidrio:new T.MeshStandardMaterial({color:'#b9d8e6',transparent:true,opacity:.17,roughness:.06,metalness:.1,depthWrite:false,side:T.DoubleSide}),
     vsala:new T.MeshStandardMaterial({color:'#d7eaf2',transparent:true,opacity:.26,roughness:.08,depthWrite:false,side:T.DoubleSide}),
     concreto:std('#ffffff',{map:tx.concreto,roughness:.95}),raya:std('#e8c21b',{roughness:.8}),puente:std('#d5dade',{metalness:.25,roughness:.5}),alfombra:std('#46525e',{roughness:.95}),
@@ -57,7 +66,7 @@ export function creaEscena(render){
   /* ---- 4.70 ---- */
   const H4=3.1;
   {const L=new Lote(),v=H4;
-    L.caja(M.losa,0,LARGO,-.5,-.02,-MED,MED);L.losa(M.piso,0,LARGO,-MED,MED,0);L.losa(M.cielo,0,LARGO,-MED,MED,v,2.4,true);
+    L.caja(M.losa,0,LARGO,-.5,-.02,-MED,MED);L.losa(M.piso,0,LARGO,-MED,MED,0);L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
     const solido=(x0,x1,z0,z1)=>{L.caja(M.muro,x0,x1,0,v-.04,z0,z1);L.losa(M.tapa,x0,x1,z0,z1,v-.02)};
     solido(36.1,48.2,-9.6,-1.8);solido(36.1,48.2,3.2,10);solido(39.2,48.2,-1.8,3.2); /* servicios */
     solido(53.5,92,-8,8.3);                                                            /* núcleo y ductos */
@@ -84,7 +93,7 @@ export function creaEscena(render){
     const losas=[[22,LARGO,-MED,MED],[0,22,-MED,-1.2]]; /* la punta tiene un vacío sobre la sala C7/B7 */
     for(const [a,b,c,d] of losas){if(a===22){L.caja(M.losa,31.8,b,-.5,-.02,c,d);L.losa(M.piso,31.8,b,c,d,0);for(const q of [[c,-.3],[2.4,d]]){L.caja(M.losa,22,31.8,-.5,-.02,q[0],q[1]);L.losa(M.piso,22,31.8,q[0],q[1],0)}}
       else{L.caja(M.losa,a,b,-.5,-.02,c,d);L.losa(M.piso,a,b,c,d,0)}}
-    L.losa(M.cielo,0,LARGO,-MED,MED,v,2.4,true);
+    L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
     const vid=(x0,x1,z0,z1,alto=p)=>{L.caja(M.vsala,x0,x1,.05,alto,z0,z1);L.caja(M.aluminio,x0,x1,0,.1,z0-.03,z1+.03);L.caja(M.aluminio,x0,x1,alto-.08,alto+.04,z0-.03,z1+.03)};
     const zz=(x0,x1,z,huecos=[])=>{let a=x0;for(const [h,w] of [...huecos].sort((m,n)=>m[0]-n[0])){vid(a,h-w/2,z-.05,z+.05);a=h+w/2}vid(a,x1,z-.05,z+.05)};
     const xx=(x,z0,z1,huecos=[])=>{let a=z0;for(const [h,w] of [...huecos].sort((m,n)=>m[0]-n[0])){vid(x-.05,x+.05,a,h-w/2);a=h+w/2}vid(x-.05,x+.05,a,z1)};
@@ -112,11 +121,15 @@ export function creaEscena(render){
   function fachada(L,M,v,n47){
     const hu=Object.values(PUENTE).filter(b=>n47||b.r);
     for(const s of [-1,1]){let a=0;for(const b of hu.filter(b=>b.s===s).sort((p,q)=>p.x-q.x)){pan(a,b.x-1.3,s);a=b.x+1.3;L.caja(M.aluminio,b.x-1.35,b.x+1.35,2.5,2.62,s*MED-.08,s*MED+.08)}pan(a,LARGO,s)}
-    function pan(x0,x1,s){L.caja(M.vidrio,x0,x1,.1,v,s*MED-.03,s*MED+.03);for(let x=Math.ceil(x0/1.9)*1.9;x<x1;x+=1.9)L.caja(M.aluminio,x-.035,x+.035,0,v,s*MED-.06,s*MED+.06);for(const y of [.08,1.1,v-.06])L.caja(M.aluminio,x0,x1,y-.035,y+.035,s*MED-.05,s*MED+.05)}
+    function pan(x0,x1,s){L.caja(M.vidrio,x0,x1,.1,v,s*MED-.03,s*MED+.03);for(let x=Math.ceil(x0/1.9)*1.9;x<x1;x+=1.9)L.caja(M.aluminio,x-.035,x+.035,0,v,s*MED-.06,s*MED+.06);for(const y of [.08,1.1,...(v>4?[1.95,2.8,3.65]:[2.1]),v-.06])L.caja(M.aluminio,x0,x1,y-.035,y+.035,s*MED-.05,s*MED+.05)}
     const z=n47?[[-MED,-.5],[1.9,MED]]:[[-MED,MED]];for(const [a,b] of z){L.caja(M.vidrio,-.03,.03,.1,v,a,b);for(let q=a;q<=b;q+=1.9)L.caja(M.aluminio,-.06,.06,0,v,q-.035,q+.035);L.caja(M.aluminio,-.05,.05,1.07,1.13,a,b)}}
-  /* columnas redondas y apoyos en V de la fachada, cada 8,9 m como en el plano */
-  function columnas(L,M,v){for(let x=8.9;x<LARGO;x+=8.9)for(const s of [-1,1]){L.cil(M.col,x,s*(MED-.55),.2,0,v,12);for(const d of [-1,1]){const g=new T.CylinderGeometry(.06,.06,Math.hypot(v,1.3),6);g.rotateZ(d*Math.atan2(1.3,v));g.translate(x+d*.65*-1,v/2,s*(MED-.3));L.pon(M.col,g)}}}
-  function bancas(L,M,S){for(const b of S.bl)for(let x=b.x0;x<=b.x1+.01;x+=PASO_BANCA){L.caja(M.aluminio,x-.04,x+.04,.3,.38,b.z0-.3,b.z1+.3);
+  /* franjas de madera con luces, de lado a lado, sobre cada par de columnas */
+  function franjas(L,M,v){for(let x=8.9;x<LARGO;x+=8.9){L.losa(M.veta,x-.6,x+.6,-MED,MED,v-.015,1.2,true);for(let z=-MED+1.6;z<MED-1.6;z+=2.6)L.losa(M.lampara,x+.18,x+.42,z,z+1.25,v-.03,1,true)}}
+  /* columnas gruesas de concreto con base blanca, cada 8,9 m, y los tensores en V que sostienen el vidrio */
+  function columnas(L,M,v){const z0=MED-.65;for(let x=8.9;x<LARGO;x+=8.9)for(const s of [-1,1]){if(Object.values(PUENTE).some(b=>b.s===s&&Math.abs(b.x-x)<1.75))continue; /* no tapa la puerta de un puente */
+    L.cil(M.col,x,s*z0,.36,1.1,v,16);L.cil(M.base,x,s*z0,.39,0,1.1,16);
+    for(let y=1.75;y<v-.3;y+=1.15)for(const d of [-1,1]){const dx=1.5,dz=.6,g=new T.CylinderGeometry(.03,.03,Math.hypot(dx,dz),6);g.rotateZ(Math.PI/2);g.rotateY(-Math.atan2(s*dz,d*dx));g.translate(x+d*dx/2,y,s*(z0+dz/2));L.pon(M.aluminio,g)}}}
+  function bancas(L,M,S){for(const b of S.bl)L.losa(M.tapete,b.x0-1.1,b.x1+1.1,b.z0-.7,b.z1+.7,.012,2.4);for(const b of S.bl)for(let x=b.x0;x<=b.x1+.01;x+=PASO_BANCA){L.caja(M.aluminio,x-.04,x+.04,.3,.38,b.z0-.3,b.z1+.3);
     for(let z=b.z0;z<=b.z1+.01;z+=.62)for(const l of [-1,1]){L.caja(M.silla,x+l*.17,x+l*.63,.4,.46,z-.26,z+.26);const g=new T.BoxGeometry(.05,.5,.52);g.rotateZ(l*.16);g.translate(x+l*.12,.7,z);L.pon(M.silla,g)}
     for(const z of [b.z0,(b.z0+b.z1)/2,b.z1])L.caja(M.aluminio,x-.35,x+.35,0,.05,z-.04,z+.04),L.caja(M.aluminio,x-.03,x+.03,0,.35,z-.03,z+.03)}}
 
@@ -172,7 +185,7 @@ export function creaEscena(render){
 
   /* ---- letreros de sala: cambian de C a B según cómo esté la sala ---- */
   const tls={};const cSala=n=>n[0]==='B'?'#1457b8':'#e8710a';
-  function letSala(k,G,x,y,z,ry,w=2.4,h=1.2){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({toneMapped:false,side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;G.add(m);(tls[k]=tls[k]||{l:[],t:null}).l.push(m)}
+  function letSala(k,G,x,y,z,ry,w=2.4,h=1.2){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry;G.add(m);const n=new T.Mesh(m.geometry,m.material);n.position.set(x-Math.sin(ry)*.03,y,z-Math.cos(ry)*.03);n.rotation.y=ry+Math.PI;G.add(n);/* se lee por los dos lados */(tls[k]=tls[k]||{l:[],t:null}).l.push(m)}
   for(const k in SALA)if(k!=='P'){const s=PUENTE[k].s;letSala(k,G87,SALA[k].g,3.25,s*11.6,s<0?0:Math.PI)}
   letSala('P',G47,3.35,2.55,.7,Math.PI/2,2,.8);letSala('P',G47,20.5,2.6,.4,Math.PI/2,2,.8);
   function ponSala(k,txt){const q=tls[k];if(!q||q.t===txt)return;q.t=txt;const t=letrero(txt||'—',txt?(txt.includes('/')?'#4b5563':cSala(txt)):'#4b5563','#fff',256,128);for(const m of q.l){m.material.map?.dispose();m.material.map=t;m.material.needsUpdate=true}}
