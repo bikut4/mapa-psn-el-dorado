@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 import {creaEscena} from './escena.js';
+import {EQUIPO} from './revision.js';
 import {Gente} from './gente.js';
 import {Flujos} from './flujo.js';
 import {Y47,DY,PTA,ESCL,PUENTE,SALA} from './geo.js';
@@ -25,7 +26,7 @@ function crea(caja,api){
   const cv=$('canvas'),marco=$('.v3m'),movil=matchMedia('(pointer:coarse)').matches;
   const render=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
   render.toneMapping=T.NeutralToneMapping;render.toneMappingExposure=.92;let pr=Math.min(devicePixelRatio||1,movil?1.6:2);render.setPixelRatio(pr);
-  const E=creaEscena(render),G=new Gente(E.S,2000),F=new Flujos(api),cam=new T.PerspectiveCamera(48,1,.12,700),ctl=new OrbitControls(cam,cv);
+  const E=creaEscena(render),G=new Gente(E.S,2000,movil?26:70),F=new Flujos(api),cam=new T.PerspectiveCamera(48,1,.12,700),ctl=new OrbitControls(cam,cv);
   ctl.screenSpacePanning=false;ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.566;ctl.minDistance=1.5;ctl.maxDistance=260;ctl.zoomToCursor=!movil;ctl.touches={ONE:T.TOUCH.PAN,TWO:T.TOUCH.DOLLY_ROTATE};ctl.mouseButtons={LEFT:T.MOUSE.PAN,MIDDLE:T.MOUSE.DOLLY,RIGHT:T.MOUSE.ROTATE};
   let t=api.st().t,vel=15,anda=false,vista='todo',off=0,sucio=true,W=1,H=1,sigue=null,ojo=false,colores={},visible=true,ult=0,pasoU=-1,camK='gen',vuelo=null,hud=0;
   try{const g=JSON.parse(localStorage.getItem('swing3D')||'null');if(g){if(VISTAS.some(v=>v[0]===g.vista))vista=g.vista;if(VELS.some(v=>v[0]===g.vel))vel=g.vel}}catch(_){}
@@ -63,17 +64,19 @@ function crea(caja,api){
 
   /* ---- acompañar a un pasajero ---- */
   const o={};
+  /* acompañar al inspector en un cambio de sala */
+  function seguirRev(j){const r=F.R[j];if(!r)return;if(t<r.ini||t>=r.fin){t=r.t0-.3;api.ponT(t,true)}sigue={rev:r,i:'r'+j,p:null};vuelo=null;ojo=false;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;sucio=true;pintaHud(true)}
   function seguir(i,k){const v=F.V.find(x=>x.i===i);if(!v||!v.N)return;if(k===undefined){k=-1;const mejor=[];for(let j=0;j<v.N;j++)if(F.pos(v,j,t,o))mejor.push([o.m?0:1,o.s||0,j]);if(!mejor.length)return;mejor.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);k=mejor[Math.floor(Math.random()*Math.min(mejor.length,25))][2]}
     sigue={i,k,p:null};vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;sucio=true;pintaHud(true)}
   function dejar(callada){if(!sigue)return;sigue=null;ctl.enabled=true;$('.v3seg').hidden=true;cam.fov=48;cam.updateProjectionMatrix();if(!callada){ponVista('todo',true);camara('gen',true)}pintaHud(true)}
-  $('.v3seg').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='sale')dejar();if(a==='otro')seguir(sigue.i);if(a==='ojo'){ojo=!ojo;e.target.textContent=ojo?'🧍 Desde atrás':'👁 Sus ojos';sigue.p=null;sucio=true}};
+  $('.v3seg').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='sale')dejar();if(a==='otro'){if(sigue.rev){sigue.q=((sigue.q||0)+1)%4;sigue.p=null;sucio=true;pintaHud(true)}else seguir(sigue.i)}if(a==='ojo'){ojo=!ojo;e.target.textContent=ojo?'🧍 Desde atrás':'👁 Sus ojos';sigue.p=null;sucio=true}};
   const pv=new T.Vector3(),mv=new T.Vector3();
-  function camSigue(dt){const v=F.V.find(x=>x.i===sigue.i),ok=v&&F.pos(v,sigue.k,t,o);
+  function camSigue(dt){const rv=sigue.rev,v=rv?null:F.V.find(x=>x.i===sigue.i),ok=rv?F.R.includes(rv)&&rv.pos(sigue.q||0,t,o):v&&F.pos(v,sigue.k,t,o);
     if(!ok){const vivos=v&&t<v.fin&&t>v.a.ini-6;if(vivos){let j=-1;for(let k=0;k<v.N;k++)if(F.pos(v,(k+sigue.k)%v.N,t,o)){j=(k+sigue.k)%v.N;break}if(j>=0){sigue.k=j;sigue.p=null;return}}dejar();return}
     const y=Y47+o.h+o.f*(DY+off),rap=anda?Math.max(1,vel*.8):1;
     if(!sigue.p)sigue.g=o.g;else{const d=Math.atan2(Math.sin(o.g-sigue.g),Math.cos(o.g-sigue.g));sigue.g+=d*(1-Math.exp(-dt*2.4*rap))}
     const g=sigue.g,s=Math.sin(g),c=Math.cos(g);
-    if(ojo){pv.set(o.x+s*.15,y+(o.sent?1.2:1.62),o.z+c*.15);mv.set(o.x+s*8,y+(o.sent?1:1.35),o.z+c*8)}else{const r=o.sent?-2.7:3.1;pv.set(o.x-s*r+c*.7,y+2.25,o.z-c*r-s*.7);if(o.sent){pv.y=y+1.75;mv.set(o.x,y+.85,o.z)}else mv.set(o.x+s*2.5,y+1.25,o.z+c*2.5)}
+    if(ojo){pv.set(o.x+s*.15,y+(o.sent?1.2:1.62),o.z+c*.15);mv.set(o.x+s*8,y+(o.sent?1:1.35),o.z+c*8)}else{const r=o.sent?-2.7:rv?3.9:3.1;pv.set(o.x-s*r+c*.7,y+2.25,o.z-c*r-s*.7);if(o.sent){pv.y=y+1.75;mv.set(o.x,y+.85,o.z)}else mv.set(o.x+s*2.5,y+1.25,o.z+c*2.5)}
     const q=sigue.p?1-Math.exp(-dt*14*rap):1;cam.position.lerp(pv,q);ctl.target.lerp(mv,q);sigue.p=1;cam.lookAt(ctl.target);sucio=true}
 
   /* ---- hora ---- */
@@ -89,44 +92,53 @@ function crea(caja,api){
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=R.abiertas.has(id);luz(id,ab);E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=R.esc.has(id),mal=R.escMal.includes(id);luz(id,ab,deVar(R.escPor[id]));E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?(deVar(R.escPor[id])||colores.ok):'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
     /* las que no maneja la app se abren cuando su sala está en uso */
+    const rv=F.revisiones(t),PR={22:['A17','A16'],24:['A13'],17:['A23'],P:['A22']};
+    /* en revisión, las puertas de la sala solo abren para el equipo */
+    for(const r of rv)if(r.fase(t)<2)for(const id of PR[r.k]){let cerca=false;for(let q=0;q<4;q++)if(r.pos(q,t,o)&&o.f>.9&&Math.hypot(o.x-ESCL[id].x,o.z-ESCL[id].z)<2.6)cerca=true;luz(id,cerca,colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
     const act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),usa=(p,k)=>act.some(v=>v.a.psn===p&&(!k||v.a.tipo===k));
     luz('A24',usa('17','int'));luz('A20',usa('15'));luz('A1',usa('27'));
     for(const k in E.zonas){const z=E.zonas[k];let c=null;if(k[0]==='S'){const v=act.find(v=>v.a.psn===k.slice(1));if(v)c=colores[v.c]}else c=deVar(R.color[k]);z.visible=!!c&&vista!=='real';if(c)z.material.color.set(c)}
     for(const k in SALA){const L=act.filter(v=>k==='P'?['19','20'].includes(v.a.psn):v.a.psn===k),n=[...new Set(L.map(v=>api.sala(v.a)))],P=api.PSN[k],libre=k==='P'?'C7 / B7':[P.nal,P.int].filter(Boolean).join(' / '),txt=n.length?(n.length>1?n.map(x=>x.slice(0,3)).join(' '):n[0]):libre;
-      E.ponSala(k,n.length?n[0]:libre);E.ponRot('S'+k,txt,n.length?colores[L[0].c]:'#ffffff',n.length?'#fff':'#475569',undefined,n.length?1.1:.72)}
+      const rk=F.R.find(r=>r.k===k&&t>=r.t0&&t<Math.max(r.listo+2,r.t1));if(rk){const ya=t>=rk.listo;E.ponSala(k,ya?rk.pasa:'EN REVISIÓN',ya?null:'#b45309');E.ponRot('S'+k,ya?rk.pasa+' ✓ lista':'En revisión',ya?colores.ok:'#b45309','#fff',undefined,1)}
+      else E.ponSala(k,n.length?n[0]:libre);if(!rk)E.ponRot('S'+k,txt,n.length?colores[L[0].c]:'#ffffff',n.length?'#fff':'#475569',undefined,n.length?1.1:.72)}
     /* avión en cada posición */
     for(const p in PUENTE){const v=api.avion(p,t);const x=v&&F.V.find(q=>q.i===v.i);E.ponAvion(p,x?{ancho:x.ancho,al:x.al}:null,v?v.entra:0);E.ponRot('P'+p,p,x?'#0f172a':'#ffffff',x?'#fff':'#64748b',x?x.nom:'libre');
       E.buses[p].visible=act.some(q=>q.a.bus&&q.a.psn===p)}
     pasoU=paso}
 
   /* ---- gente ---- */
-  function gente(){const lim=vista==='470'?.55:vista==='870'?.45:-1;G.empieza(off,vista==='470'?f=>f<lim:vista==='870'?f=>f>lim:()=>true);
-    for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&!(ojo&&sigue&&sigue.i===v.i&&sigue.k===k))G.pon(o,v.semilla,k,col,v.i,vista==='real')}G.ms.opacity=vista==='real'?.6:.25;G.termina()}
+  function gente(){const lim=vista==='470'?.55:vista==='870'?.45:-1;G.empieza(off,vista==='470'?f=>f<lim:vista==='870'?f=>f>lim:()=>true,cam);
+    for(const r of F.revisiones(t)){const id=1e7+F.R.indexOf(r)*10;let g=null;for(let q=0;q<4;q++)if(r.pos(q,t,o)&&!(ojo&&sigue&&sigue.rev===r&&(sigue.q||0)===q)){G.ponE(EQUIPO[q][0],o,{...EQUIPO[q][1],baja:r.fase(t)===1&&q===3,q:id+q});if(q===2)g=[o.x,o.z,o.f,o.g];if(q===3&&g)E.ponCorrea(F.R.indexOf(r)%2,g,[o.x,o.z,o.f,o.g],off)}}
+    for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&!(ojo&&sigue&&sigue.i===v.i&&sigue.k===k))G.pon(o,v.semilla,k,col,v.i,vista==='real')}E.correas(F.revisiones(t).length);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
 
   /* ---- textos ---- */
   function pintaHud(ya){$('.v3h').textContent=api.hhmm(Math.floor(t));const ra=$('.v3ra');if(document.activeElement!==ra||anda)ra.value=t;const n=performance.now();if(!ya&&n-hud<400)return;hud=n;
     const r=api.rango();ra.min=r[0];ra.max=r[1];const R=api.rutear(t),L=F.enEscena(t).filter(v=>v.remoto?t<v.fin:true);
-    const S=L.map(v=>({v,...(v.remoto?{ya:0,va:0}:F.cuenta(v,t))})).filter(x=>x.v.remoto||x.va||t<x.v.fin);
-    const quepasa=x=>{const v=x.v;if(v.remoto)return 'llega remoto, en bus';if(v.llega){const q=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor(t/5)-Math.floor(v.a.ini/5)))];if(q&&!q.ok&&t<v.fin)return 'sin camino: esperan en el puente';return `${x.ya} de ${v.N} ya salieron`}
+    const RV=F.revisiones(t),S=L.map(v=>({v,...(v.remoto?{ya:0,va:0}:F.cuenta(v,t))})).filter(x=>x.v.remoto||x.va||t<x.v.fin);
+    const quepasa=x=>{const v=x.v;if(v.remoto)return 'llega remoto, en bus';if(v.llega){const q=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor(t/5)-Math.floor(v.a.ini/5)))];if(q&&!q.ok&&t<v.fin)return q.aun?'esperan a que abran las puertas':'sin camino: esperan en el puente';return `${x.ya} de ${v.N} ya salieron`}
       if(v.roto)return `detenidos en ${v.roto} dañada`;if(v.sinCam)return 'sin camino al puente';return t<v.iniAb?`${x.va} de ${v.N} en la sala`:`${x.ya} de ${v.N} a bordo${v.a.bus?' del bus':''}`};
     const f=$('.v3f');
     /* los botones se conservan entre un cuadro y otro: si se rehicieran, el toque del dedo se perdería */
-    const hay=new Set(S.map(x=>String(x.v.i)));for(const b of [...f.children])if(!hay.has(b.dataset.i))b.remove();
-    if(!S.length)f.innerHTML='<span class="v3n">No hay vuelos a esta hora</span>';
+    const hay=new Set([...S.map(x=>String(x.v.i)),...RV.map(r=>'r'+F.R.indexOf(r))]);for(const b of [...f.children])if(!hay.has(b.dataset.i))b.remove();
+    for(const e of [...f.querySelectorAll('.v3n')])e.remove();
+    for(const r of RV){const id='r'+F.R.indexOf(r),q=r.fase(t),tx=q===0?'el equipo va hacia la sala':q===1?`en revisión · lista a las ${api.hhmm(Math.ceil(r.listo))}`:'sala lista, sin novedad';let b=[...f.children].find(e=>e.dataset.i===id);if(!b){b=document.createElement('button');b.type='button';b.dataset.i=id;b.title='Acompañar al inspector';b.style.setProperty('--c','var(--warn)');b.innerHTML=`<b>🦮 Cambio de sala</b> ${esc(r.de)} → ${esc(r.pasa)}<small></small>`;f.prepend(b)}if(b.lastChild.textContent!==tx)b.lastChild.textContent=tx;b.classList.toggle('on',!!sigue&&sigue.i===id)}
+    if(!S.length&&!RV.length)f.innerHTML='<span class="v3n">No hay vuelos a esta hora</span>';
     S.forEach((x,k)=>{const a=x.v.a,q=quepasa(x),id=[x.v.i,x.v.c,a.psn,x.v.nom].join('|');let b=[...f.children].find(e=>e.dataset.i===String(x.v.i));
       if(!b||b._id!==id){const n=document.createElement('button');n.type='button';n.dataset.i=x.v.i;n._id=id;n.title='Acompañar a un pasajero';n.style.setProperty('--c',`var(--${x.v.c})`);n.innerHTML=`<b>${x.v.llega?'🛬':'🛫'} ${esc(a.psn)}${x.v.llega?'':' · '+esc(api.sala(a))}</b> ${esc(x.v.nom)}<small></small>`;if(b)b.replaceWith(n);b=n}
-      if(f.children[k]!==b)f.insertBefore(b,f.children[k]||null);const m=b.lastChild;if(m.textContent!==q)m.textContent=q;b.classList.toggle('mal',/sin camino|detenidos/.test(q));b.classList.toggle('on',!!sigue&&sigue.i===x.v.i)});
-    if(sigue){const x=S.find(q=>q.v.i===sigue.i);if(x)$('.v3seg span').textContent=`${x.v.llega?'Desembarca':'Embarca'} · ${x.v.nom} · ${x.v.a.tipo==='int'?'internacional':'nacional'}`}
+      const kk=k+RV.length;if(f.children[kk]!==b)f.insertBefore(b,f.children[kk]||null);const m=b.lastChild;if(m.textContent!==q)m.textContent=q;b.classList.toggle('mal',/sin camino|detenidos/.test(q));b.classList.toggle('on',!!sigue&&sigue.i===x.v.i)});
+    $('.v3seg [data-a=otro]').textContent=sigue?.rev?'Otro del equipo':'Otro pasajero';
+    if(sigue?.rev)$('.v3seg span').textContent=`${EQUIPO[sigue.q||0][2]} · cambio de sala ${sigue.rev.de} → ${sigue.rev.pasa} · ${['va hacia la sala','revisa la sala','sala lista'][sigue.rev.fase(t)]}`;
+    else if(sigue){const x=S.find(q=>q.v.i===sigue.i);if(x)$('.v3seg span').textContent=`${x.v.llega?'Desembarca':'Embarca'} · ${x.v.nom} · ${x.v.a.tipo==='int'?'internacional':'nacional'}`}
     /* avisos */
-    const al=[...R.mezcla,...R.rutas.filter(x=>!x.ok).map(x=>`La ${x.a.psn} no tiene camino sin cruzarse: ${x.a.acc==='des'?'los pasajeros esperan en el puente':'el embarque no puede salir'}.`),...R.escMal.map(e=>(api.st().danos||{})[e]?`Esclusa ${e} dañada: un embarque la necesita.`:`Esclusa ${e} en conflicto: un embarque la pide abierta y otro cerrada.`)];
+    const al=[...RV.filter(r=>r.tarde>.5&&t>=r.t1&&t<r.listo).map(r=>`La sala ${r.pasa} todavía está en revisión: los pasajeros entran desde las ${api.hhmm(Math.ceil(r.listo))}.`),...R.mezcla,...R.rutas.filter(x=>!x.ok).map(x=>`La ${x.a.psn} no tiene camino sin cruzarse: ${x.a.acc==='des'?'los pasajeros esperan en el puente':'el embarque no puede salir'}.`),...R.escMal.map(e=>(api.st().danos||{})[e]?`Esclusa ${e} dañada: un embarque la necesita.`:`Esclusa ${e} en conflicto: un embarque la pide abierta y otro cerrada.`)];
     const ca=$('.v3al');ca.hidden=!al.length;const ha=al.map(x=>`<div>⚠ ${esc(x)}</div>`).join('');if(ca._h!==ha){ca._h=ha;ca.innerHTML=ha}
     /* seguimiento debajo del modelo */
     const tot={nalD:0,nalE:0,intD:0,intE:0};for(const v of F.V){if(v.remoto||t<v.a.ini-8)continue;const x=S.find(q=>q.v===v);tot[v.c]+=x?x.ya:F.cuenta(v,t).ya}
     const prox=api.proximo(t),va={nal:0,int:0};for(const x of S)va[x.v.a.tipo]+=x.va;const P=(t1,n,c)=>`<div class="v3k" style="--c:var(--${c})"><b>${n.toLocaleString('es-CO')}</b><span>${t1}</span></div>`;
-    const hi=[`<div class="v3ks">${P('nacionales que ya desembarcaron',tot.nalD,'nalD')}${P('nacionales que ya embarcaron',tot.nalE,'nalE')}${P('internacionales que ya llegaron a migración',tot.intD,'intD')}${P('internacionales que ya embarcaron',tot.intE,'intE')}</div>`,`<p><b>Ahora en los pasillos y salas:</b> ${va.nal} nacionales y ${va.int} internacionales.</p>`,`<p><b>Próximo cambio de puertas:</b> ${prox?`${api.hhmm(prox.t)} · ${[prox.abre.length?'abrir '+prox.abre.join(', '):'',prox.cierra.length?'cerrar '+prox.cierra.join(', '):''].filter(Boolean).join(' · ')} <button type="button" class="btn suave v3ir" data-t="${prox.t}">Ver ese momento</button>`:'no hay más cambios en el día.'}</p>`];
-    const inf=$('.v3inf');if(!inf.children.length)inf.innerHTML='<div></div><div></div><div></div>';hi.forEach((q,k)=>{const e=inf.children[k];if(e._h!==q){e._h=q;e.innerHTML=q}})}
-  $('.v3f').onclick=e=>{const b=e.target.closest('button');if(b)seguir(+b.dataset.i)};
-  $('.v3inf').onclick=e=>{const b=e.target.closest('.v3ir');if(b){t=+b.dataset.t-.4;api.ponT(t,true);if(!anda)ponAnda(true);sucio=true;pintaHud(true)}};
+    const hi=[`<div class="v3ks">${P('nacionales que ya desembarcaron',tot.nalD,'nalD')}${P('nacionales que ya embarcaron',tot.nalE,'nalE')}${P('internacionales que ya llegaron a migración',tot.intD,'intD')}${P('internacionales que ya embarcaron',tot.intE,'intE')}</div>`,`<p><b>Ahora en los pasillos y salas:</b> ${va.nal} nacionales y ${va.int} internacionales.</p>`,`<p><b>Próximo cambio de puertas:</b> ${prox?`${api.hhmm(prox.t)} · ${[prox.abre.length?'abrir '+prox.abre.join(', '):'',prox.cierra.length?'cerrar '+prox.cierra.join(', '):''].filter(Boolean).join(' · ')} <button type="button" class="btn suave v3ir" data-t="${prox.t}">Ver ese momento</button>`:'no hay más cambios en el día.'}</p>`,F.R.length?`<details class="v3cs"><summary><b>Cambios de sala del día: ${F.R.length}</b></summary><ul>${F.R.map((r,j)=>`<li><button type="button" class="btn suave v3rv" data-r="${j}">Ver</button><span><b>${api.hhmm(r.t0)} · ${esc(r.de)} → ${esc(r.pasa)}</b> Lista a las ${api.hhmm(Math.ceil(r.listo))}${r.tarde>.5?`, <b class="tar">${Math.ceil(r.tarde)} min después de la hora de ingreso</b>`:`; el ingreso es a las ${api.hhmm(r.t1)}`}</span></li>`).join('')}</ul></details>`:'<p>No hay cambios de sala entre nacional e internacional en estos vuelos.</p>'];
+    const inf=$('.v3inf');if(!inf.children.length)inf.innerHTML='<div></div>'.repeat(4);hi.forEach((q,k)=>{const e=inf.children[k];if(e._h!==q){const ab=e.querySelector('details')?.open;e._h=q;e.innerHTML=q;if(ab)e.querySelector('details').open=true}})}
+  $('.v3f').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.i[0]==='r'?seguirRev(+b.dataset.i.slice(1)):seguir(+b.dataset.i)};
+  $('.v3inf').onclick=e=>{const rb=e.target.closest('.v3rv');if(rb){t=F.R[+rb.dataset.r].t0-.3;api.ponT(t,true);seguirRev(+rb.dataset.r);marco.scrollIntoView({block:'center',behavior:'smooth'});return}const b=e.target.closest('.v3ir');if(b){t=+b.dataset.t-.4;api.ponT(t,true);if(!anda)ponAnda(true);sucio=true;pintaHud(true)}};
 
   /* ---- tocar una puerta o un pasajero ---- */
   const ray=new T.Raycaster(),pt=new T.Vector2();let bajo=null;
@@ -136,7 +148,8 @@ function crea(caja,api){
     const p=new T.Vector3();let mejor=null;
     if(E.letras.visible)for(const k in E.rot){const s=E.rot[k];if(!s.visible||!PTA[k])continue;p.copy(s.position).project(cam);const dx=(p.x-pt.x)*r.width/2,dy=(p.y-pt.y)*r.height/2,d=Math.hypot(dx,dy);if(p.z<1&&Math.abs(dx)<30&&Math.abs(dy)<20&&(!mejor||d<mejor.d))mejor={d,k}}
     if(mejor){toca(mejor.k);return}
-    let g=null;const A=G.torso.instanceMatrix.array;for(let n=0;n<G.n;n++){p.set(A[n*16+12],A[n*16+13]+1.1,A[n*16+14]).project(cam);const d=Math.hypot((p.x-pt.x)*r.width/2,(p.y-pt.y)*r.height/2);if(p.z<1&&d<20&&(!g||p.z<g.z-.0005||d<g.d&&p.z<g.z+.0005))g={d,z:p.z,q:G.quien[n]}}
+    let g=null;const A=G.px;for(let n=0;n<G.n;n++){p.set(A[n*3],A[n*3+1]+1.1,A[n*3+2]).project(cam);const d=Math.hypot((p.x-pt.x)*r.width/2,(p.y-pt.y)*r.height/2);if(p.z<1&&d<20&&(!g||p.z<g.z-.0005||d<g.d&&p.z<g.z+.0005))g={d,z:p.z,q:G.quien[n]}}
+    if(g&&g.q>=1e7){const j=Math.floor((g.q-1e7)/10);seguirRev(j);if(sigue)sigue.q=(g.q-1e7)%10;return}
     if(g){seguir(Math.floor(g.q/1000),g.q%1000);return}
     ray.setFromCamera(pt,cam);const cj=Object.values(E.puertas).filter(q=>q.G.visible).map(q=>q.caja),x=ray.intersectObjects(cj)[0];if(x&&PTA[x.object.userData.puerta])toca(x.object.userData.puerta)});
 
@@ -163,9 +176,9 @@ function crea(caja,api){
     if(!nuevo&&!sucio)return;sucio=false;
     const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else estado();
     E.hora(t);gente();render.render(E.S,cam);pintaHud()}
-  mide();ponVista(vista,true);camara('gen',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;requestAnimationFrame(cuadro);
+  mide();ponVista(vista,true);camara('gen',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;G.listo=()=>{sucio=true};requestAnimationFrame(cuadro);
 
   return {sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,
-    /* para las pruebas */ prueba:{F,E,G,cam,ctl,render,camara,ponVista,seguir,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
+    /* para las pruebas */ prueba:{api,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
 }
 window.SG3D={crea};

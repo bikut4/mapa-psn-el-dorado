@@ -631,11 +631,18 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
   <button type="button" class="btn suave" id="danTodo">Todas funcionan</button>
 </section>
 <section id="secSim">
-  <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir si hay embarque o desembarque. El simulador dice si cada flujo alcanza su destino y si se mezclan.</p>
+  <p class="mut" style="margin:0 0 8px">Toca las puertas para abrirlas o cerrarlas, y los aviones para elegir si hay embarque o desembarque. El simulador dice si cada flujo alcanza su destino y si se mezclan. Más abajo puedes armar una línea de tiempo y verla en el 3D.</p>
   <div class="fila" style="margin:0 0 8px"><button type="button" class="btn suave" id="simCopia">Usar las puertas de la hora vista</button><button type="button" class="btn suave" id="simCerrar">Cerrar todas</button><button type="button" class="btn suave" id="simCopiaF">Usar los vuelos de la hora vista</button><button type="button" class="btn suave" id="simQuitar">Quitar vuelos</button></div>
   <div class="simPre"><label for="simPre">Configuraciones listas</label><select id="simPre"><option value="">Elige una configuración…</option></select><span class="mut" id="simPreNota"></span></div>
   <div class="alertas" id="alSim" hidden role="status"></div><div class="zoom" role="group" aria-label="Tamaño del simulador"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="lienzo"><svg id="planoSim" viewBox="0 20 1140 545" role="img" aria-label="Simulador de rutas del 4.70"></svg></div>
-  <ul class="rutas" id="simRes"></ul><span id="simTitS" hidden></span><span id="danTit" hidden></span>
+  <ul class="rutas" id="simRes"></ul>
+  <div class="stl"><h3>Línea de tiempo de vuelos simulados</h3>
+   <p class="mut">Arma una secuencia de vuelos con su hora y mírala moverse en el 3D. Arrastra una barra para cambiar la hora o tócala para editarla. No cambia los vuelos del día.</p>
+   <div class="fila"><button type="button" class="btn suave" id="stlPlano">Pasar los vuelos del plano</button><button type="button" class="btn suave" id="stlMas">+ Agregar vuelo</button><button type="button" class="btn suave" id="stlEj">Cargar un ejemplo</button><button type="button" class="btn suave" id="stlOrd">Acomodar horas</button><button type="button" class="btn suave" id="stlVac">Vaciar</button></div>
+   <div id="stlEje" class="stlEje"></div><div id="stlFilas"></div><div id="stlEd" class="stlEd" hidden></div>
+   <ul class="av" id="stlAv"></ul>
+   <div class="fila"><button type="button" class="btn" id="stl3D">▶ Ver en el 3D</button><button type="button" class="btn suave" id="stlVer">Ver en los planos</button></div></div>
+  <span id="simTitS" hidden></span><span id="danTit" hidden></span>
 </section>
 <section id="secReco">
   <p class="mut" style="margin:0 0 8px">Elige uno o varios vuelos. Se calcula la configuración para que operen a la vez, o se avisa si no pueden.</p>
@@ -877,9 +884,12 @@ th{font-size:13px;color:var(--mut);font-weight:500}
   <div class="v3" id="v3"><p class="v3c">Cargando el modelo 3D…</p></div>
   <details class="info"><summary>ⓘ Cómo se usa y qué es supuesto</summary>
     <p><b>Moverse:</b> con un dedo se desplaza; con dos se acerca y se gira. En el computador, clic izquierdo desplaza, clic derecho gira y la rueda acerca. <b>Toca un vuelo o un pasajero</b> para acompañarlo; <b>toca una puerta del 4.70</b> para abrirla o cerrarla, igual que en el plano.</p>
+    <p><b>Cambio de sala:</b> cuando una sala pasa de nacional a internacional, o al revés, un inspector con seguridad y una guía con canino la recorren vacía entre las filas de sillas y el mostrador; los pasajeros del vuelo siguiente entran cuando queda lista. Toca <b>🦮 Cambio de sala</b> para acompañarlos, o elige uno en la lista de cambios del día, debajo del modelo.</p>
+    <p><b>Embarque por la 19 o la 20:</b> mientras embarcan, B6 queda cerrada y también la puerta que sigue en su camino (B7 para la 20, B8 para la 19), y no se desembarca por la punta. Mientras los pasajeros solo esperan en la sala, sí se puede desembarcar.</p>
+    <p><b>Vuelos simulados:</b> en Herramientas → Simulador de rutas armas una línea de tiempo y la ves aquí.</p>
     <p><b>Sale de tus planos y de la app:</b> la distribución de los dos niveles, las puertas y esclusas, los puentes, las bandas, los vuelos, las horas, los recorridos del 4.70 y las alertas.</p>
-    <p><b>Es supuesto:</b> 150 pasajeros por avión de un pasillo y 240 por avión de dos; paso de 72 m por minuto; las rampas de ida y vuelta entre el 8.70 y el 4.70 (deducidas de las franjas junto a la fachada); el camino desde el filtro hasta cada sala del 8.70; las medidas, tomadas de las fotos con un ancho de muelle de 28,6 m, y el lugar de sillas, mostradores y locales.</p>
-    <p><b>Acabados:</b> cielo raso gris con franjas de madera, piso claro, columnas, vidrios y sillas negras se copiaron de fotos del terminal que publica Hunter Douglas; las fotos no dicen de qué muelle son.</p>
+    <p><b>Es supuesto:</b> que se empieza a embarcar a la mitad del tiempo de sala; el orden, la ropa y la velocidad del equipo de revisión, que tarda unos 5 minutos por sala; 150 pasajeros por avión de un pasillo y 240 por avión de dos; paso de 72 m por minuto; las rampas de ida y vuelta entre el 8.70 y el 4.70 (deducidas de las franjas junto a la fachada); el camino desde el filtro hasta cada sala del 8.70; las medidas, tomadas de las fotos con un ancho de muelle de 28,6 m, y el lugar de sillas, mostradores y locales.</p>
+    <p><b>Acabados:</b> cielo raso gris con franjas de madera, piso claro, columnas, vidrios y sillas negras se copiaron de fotos del terminal que publica Hunter Douglas; las fotos no dicen de qué muelle son. Las personas son modelos libres de MakeHuman y el canino, de Quaternius; ninguna es una persona real.</p>
   </details>
 </section>
 <section class="informe" id="secInf">
@@ -1181,6 +1191,7 @@ function realAOps(L,f){
   return out.sort((a,b)=>a.ini-b.ini);
 }
 const semanaNueva=()=>SEMANA.map(d=>d.f==='2026-12-19'?{f:d.f,n:d.n,acc:sg(realAOps(REAL19,d.f))}:{f:d.f,n:d.n,acc:sg(diaAOps(d))});
+let SIMU=null; /* datos del día guardados mientras se ven los vuelos simulados */
 let st={danos:{},semana:null,dia:5,acc:[],t:275,lap:{min:20,nal:30,int:45},man:{},ej:false,hoy:true};
 const pop={psn:null,acc:'des',tipo:'nal'};
 
@@ -1191,6 +1202,9 @@ const mins=s=>{const [h,m]=(s||'0:0').split(':').map(Number);return h*60+(m||0)}
 const sala=a=>PSN[a.psn][a.tipo];
 const salaFisica=a=>SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a);
 const fin=a=>a.ini+a.dur;
+/* supuesto: el embarque empieza a la mitad del tiempo de sala; antes, los pasajeros esperan sentados y no usan los pasillos */
+const abordaIni=a=>a.ini+Math.min(a.dur*.5,Math.max(0,a.dur-8));
+const abordando=(a,t)=>t+5>abordaIni(a);
 const solapan=(a,b)=>a.ini<fin(b)&&b.ini<fin(a);
 const activa=a=>st.t>=a.ini&&st.t<fin(a);
 const en470=a=>a.acc==='des'?!a.bus:SALA_PUNTA.includes(a.psn);
@@ -1199,7 +1213,7 @@ const NOM={emb:'Embarque',des:'Desembarque',int:'internacional',nal:'nacional'};
 const clave=a=>a.tipo+(a.acc==='des'?'D':'E'),colA=a=>`var(--${clave(a)})`;
 /* dos tipos de pasajero que no se mezclan: nacionales e internacionales (lleguen o salgan) */
 const clase=a=>a.tipo;
-const NOMC={nal:'nacionales',int:'internacionales'};
+const NOMC={nal:'nacionales',int:'internacionales'},NOMX={...NOMC,abordo:'pasajeros que están embarcando por la 19 o la 20',cruce:'pasajeros que están desembarcando'};
 const lapso=(a,b)=>Math.max(st.lap.min,a.tipo==='nal'&&b.tipo==='nal'?st.lap.nal:st.lap.int);
 
 /* ---------- lectura del tablero pegado ---------- */
@@ -1281,6 +1295,8 @@ function rutear0(t,ya=new Set()){
   const castigo=(n,c)=>c==='nal'?(n[0]==='R'?3:0):(n[0]==='L'?3:0);
   function probar(orden){
     const dueno={},color={},abiertas=new Set(),pasos=new Set(),rutas=[],malas=new Set();
+    /* excl: tramos que solo puede usar el embarque de la 19 o la 20; conDes: tramos por donde va un desembarque */
+    const excl=new Set(),conDes=new Set(),cierre={};
     for(const a of orden){
       const c=clase(a);
       if(a.bus){
@@ -1288,16 +1304,22 @@ function rutear0(t,ya=new Set()){
         dueno.H=c;color.H=color.H||colA(a);rutas.push({a,ok:true,nodos:['H'],puertas:[],bus:1});continue;
       }
       if(a.acc==='emb'){
-        /* de la sala a la punta; la 19 sigue por B7 hasta su puente */
+        /* mientras esperan, solo ocupan la sala: por los pasillos se puede desembarcar */
+        if(!abordando(a,t)){
+          if(dueno.H&&dueno.H!==c){rutas.push({a,ok:false,por:dueno.H});malas.add(a.i);continue}
+          dueno.H=c;color.H=color.H||colA(a);rutas.push({a,ok:true,nodos:['H'],puertas:[],pasos:[],espera:1});continue}
+        /* de la sala a la punta; la 19 sigue por B7 hasta su puente. Con cualquiera de los dos embarques, B6 cerrada y
+           cerrada también la puerta que sigue en su camino: ni rutas alternas ni desembarques que se crucen (regla de la operación) */
         const req=a.psn==='20'?{n:['H','T'],d:['s20']}:{n:['H','P','L0'],d:['s19','B7']};
-        const malo=req.n.find(n=>{const o=dueno[n]||FIJO[n];return o&&o!==c});
-        if(malo||req.d.some(cerradaMan)){rutas.push({a,ok:false,por:malo?dueno[malo]:null});malas.add(a.i);continue}
+        const malo=req.n.find(n=>{const o=dueno[n]||FIJO[n];return o&&o!==c}),zona=a.psn==='20'?['H','T','P']:['H','T','P','L0'],cruza=zona.some(n=>conDes.has(n));
+        if(malo||cruza||req.d.some(cerradaMan)){rutas.push({a,ok:false,por:malo?dueno[malo]:cruza?'cruce':null});malas.add(a.i);continue}
+        for(const n of zona)excl.add(n);for(const q of a.psn==='20'?['B6','B7']:['B6','B8'])(cierre[q]=cierre[q]||[]).push(a.psn);
         for(const n of req.n){dueno[n]=c;color[n]=color[n]||colA(a)}for(const q of req.d)(ESPASO.has(q)?pasos:abiertas).add(q);
         rutas.push({a,ok:true,nodos:req.n,puertas:req.d.filter(q=>!ESPASO.has(q)),pasos:req.d});continue;
       }
       const ini=a.acc==='des'?ENTRA[a.psn]:'H',fin_=a.acc==='des'?SALIDA[a.tipo]:ENTRA[a.psn];
-      const libre=n=>{const o=dueno[n]||FIJO[n];return !o||o===c};
-      if(!libre(ini)){rutas.push({a,ok:false,por:dueno[ini]});malas.add(a.i);continue}
+      const libre=n=>{if(excl.has(n))return false;const o=dueno[n]||FIJO[n];return !o||o===c},quien=n=>excl.has(n)?'abordo':dueno[n]||FIJO[n];
+      if(!libre(ini)){rutas.push({a,ok:false,por:quien(ini)});malas.add(a.i);continue}
       /* camino de menor costo: una puerta = 1, más el castigo por pasar al otro lado */
       const dist={[ini]:0},prev={[ini]:null},hecho=new Set(),bloq=[];
       for(;;){
@@ -1306,7 +1328,7 @@ function rutear0(t,ya=new Set()){
         for(const d of DD){
           if(cerradaMan(d.id)||FUERA.has(d.id))continue;
           const m=d.a===n?d.b:d.b===n?d.a:null;
-          if(!m||hecho.has(m))continue;if(!libre(m)){bloq.push(dueno[m]||FIJO[m]);continue}
+          if(!m||hecho.has(m))continue;if(!libre(m)){bloq.push(quien(m));continue}
           const v=dist[n]+(d.v?.1:ya.has(d.id)?.3:1)+castigo(m,c);
           if(!(m in dist)||v<dist[m]){dist[m]=v;prev[m]={n,d:d.id}}
         }
@@ -1317,11 +1339,13 @@ function rutear0(t,ya=new Set()){
       }
       const nodos=[fin_],puertas=[];let k=fin_;
       while(prev[k]){puertas.unshift(prev[k].d);k=prev[k].n;nodos.unshift(k)}
-      for(const n of nodos){dueno[n]=c;color[n]=color[n]||colA(a)}
+      for(const n of nodos){dueno[n]=c;conDes.add(n);color[n]=color[n]||colA(a)}
       for(const q of puertas)(ESPASO.has(q)?pasos:abiertas).add(q);
       rutas.push({a,ok:true,nodos,puertas:puertas.filter(q=>!ESPASO.has(q)),pasos:puertas});
     }
-    return {dueno,color,abiertas,pasos,rutas,malas};
+    /* la 19 necesita B7 abierta aunque la 20 embarque a la vez */
+    for(const q in cierre)if(abiertas.has(q))delete cierre[q];
+    return {dueno,color,abiertas,pasos,rutas,malas,cierre};
   }
   /* si alguno queda sin camino, se prueba atendiendo primero a los que fallaron */
   let r=probar(vis);
@@ -1332,19 +1356,20 @@ function rutear0(t,ya=new Set()){
   }
   r.rutas.sort((x,y)=>vis.indexOf(x.a)-vis.indexOf(y.a));
   const enl=[...r.pasos].map(id=>[PUERTA[id].a,PUERTA[id].b]);
-  const {dueno,color,abiertas,rutas,malas}=r;
+  const {dueno,color,abiertas,rutas,malas,cierre}=r;
   /* las puertas que ya estaban abiertas siguen así mientras no junten dos tipos de pasajero */
   const limpio=set=>{const par={},raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
     for(const id of set){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of enl)par[raiz(x)]=raiz(y);
     const g={};for(const n in N){const o=dueno[n]||FIJO[n];if(!o)continue;const k=raiz(n);(g[k]=g[k]||new Set()).add(o)}
     return Object.values(g).every(x=>x.size<2)};
-  for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&!cerradaMan(id)){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
+  for(const id of [...ya].sort())if(!abiertas.has(id)&&!FUERA.has(id)&&!cerradaMan(id)&&!cierre[id]){abiertas.add(id);if(!limpio(abiertas))abiertas.delete(id)}
   for(const id in st.man)if(st.man[id]==='a'&&!EMERG.has(id)&&(st.danos||{})[id]!=='c')abiertas.add(id);
   /* una puerta dañada abierta no se puede cerrar */
   for(const id in st.danos||{})if(st.danos[id]==='a'&&PUERTA[id])abiertas.add(id);
   for(const id in st.man)if(st.man[id]==='c'&&(st.danos||{})[id]!=='a')abiertas.delete(id);
   /* ¿alguna puerta abierta junta tramos de distinta clase, o las dos salidas? */
   const mezcla=[];
+  for(const id in cierre)if(abiertas.has(id))mezcla.push(`${id} está abierta mientras embarca la ${cierre[id].join(' y la ')}: debe estar cerrada para que nadie tome otra ruta ni se cruce con un desembarque.`);
   const par={};const raiz=n=>par[n]===undefined||par[n]===n?(par[n]=n):(par[n]=raiz(par[n]));
   for(const id of abiertas){const d=PUERTA[id];par[raiz(d.a)]=raiz(d.b)}for(const [x,y] of enl)par[raiz(x)]=raiz(y);
   const grupos={};
@@ -1356,7 +1381,7 @@ function rutear0(t,ya=new Set()){
     else if(g.has('nal')&&g.has('migración'))mezcla.push('Los nacionales quedan con paso hacia migración.');
     else if(g.has('int')&&g.has('llegadas nacionales'))mezcla.push('Los internacionales quedan con paso a llegadas nacionales sin pasar por migración.');
   }
-  return {vis,dueno,color,abiertas,rutas,malas,mezcla};
+  return {vis,dueno,color,abiertas,rutas,malas,mezcla,cierre};
 }
 /* esclusas del 8.70 (información de OPAIN):
    A23 abre la sala C6 nacional y se cierra para el flujo internacional (B8) · A22 abre la sala C7A/C7B ·
@@ -1406,6 +1431,8 @@ function revisar(){
     const a=L[i],b=L[j];if(!solapan(a,b))continue;
     const cuando=hhmm(Math.max(a.ini,b.ini))+'–'+hhmm(Math.min(fin(a),fin(b)));
     if(a.r&&a.r===b.r)continue;
+    if(a.psn===b.psn&&a.acc!==b.acc&&!a.bus&&!b.bus){/* llega un avión y los pasajeros de su salida ya esperan en la sala */
+      const d=a.acc==='des'?a:b,e=d===a?b:a;if(fin(d)<=abordaIni(e)){out.push({n:'ok',t:`PSN ${a.psn}: desembarque con pasajeros en sala`,d:`De ${cuando}. El desembarque termina antes de que empiece el embarque (${hhmm(abordaIni(e))}).`});continue}}
     if(a.psn===b.psn&&!a.bus&&!b.bus){out.push({n:'err',t:`La PSN ${a.psn} tiene dos vuelos a la vez`,d:`Se cruzan de ${cuando}. Una posición atiende un solo avión.`});malas.add(i);malas.add(j)}
     else if(a.acc==='emb'&&b.acc==='emb'&&salaFisica(a)===salaFisica(b)&&salaFisica(a)==='C7/B7'&&a.tipo!==b.tipo){out.push({n:'err',t:'La sala C7/B7 no puede ser nacional e internacional a la vez',d:`Embarque ${NOM[a.tipo]} en la ${a.psn} y ${NOM[b.tipo]} en la ${b.psn}, de ${cuando}.`});malas.add(i);malas.add(j)}
   }
@@ -1434,7 +1461,7 @@ function revisar(){
   for(let t=t0;t<t1;t+=5){
     const r=rutear(t);
     for(const x of r.rutas)if(!x.ok&&!yaRuta.has(x.a.i)){yaRuta.add(x.a.i);malas.add(x.a.i);
-      out.push({n:'err',t:`PSN ${x.a.psn}: no hay camino sin cruzarse`,d:`${NOM[x.a.acc]} ${NOM[x.a.tipo]} a las ${hhmm(t)}: el recorrido tendría que pasar por un tramo que usan los ${NOMC[x.por]||'otros pasajeros'}. Mueve la hora o la posición.`})}
+      out.push({n:'err',t:`PSN ${x.a.psn}: no hay camino sin cruzarse`,d:`${NOM[x.a.acc]} ${NOM[x.a.tipo]} a las ${hhmm(t)}: el recorrido tendría que pasar por un tramo que usan los ${NOMX[x.por]||'otros pasajeros'}. Mueve la hora o la posición.`})}
     for(const e of r.escMal)if(!yaMez.has('E'+e)){yaMez.add('E'+e);if((st.danos||{})[e]){out.push({n:'err',t:`Esclusa ${e} dañada`,d:`A las ${hhmm(t)} un embarque la necesita ${st.danos[e]==='c'?'abierta y está dañada cerrada':'cerrada y está dañada abierta'}. Ese embarque no puede operar normal.`});continue}out.push({n:'err',t:`Esclusa ${e} en conflicto`,d:`A las ${hhmm(t)} un embarque la necesita abierta y otro cerrada (nacional e internacional por la misma sala). Mueve uno de los dos.`})}
     for(const m of r.mezcla)if(!yaMez.has(m)){yaMez.add(m);out.push({n:'err',t:'Mezcla de pasajeros',d:`${m} Pasa desde las ${hhmm(t)}; revisa las puertas forzadas a mano.`})}
   }
@@ -1442,13 +1469,21 @@ function revisar(){
   return {out,malas,aler};
 }
 
+/* salas del swing gate que pasan de nacional a internacional o al revés: hay que revisarlas vacías antes del siguiente vuelo.
+   La C7/B7 es una sola para la 19 y la 20; en la 17, la 22 y la 24 cambia la propia sala. */
+function cambiosSala(){
+  const g={},out=[];st.acc.forEach((a,i)=>{if(a.acc!=='emb')return;const k=SALA_PUNTA.includes(a.psn)?'P':a.psn;(g[k]=g[k]||[]).push({...a,i})});
+  for(const k in g){let f=-1e9,u=null;for(const b of g[k].sort((a,b)=>a.ini-b.ini)){if(u&&u.tipo!==b.tipo&&b.ini>=f)out.push({k,a:u,b,t0:f,t1:b.ini,de:sala(u),pasa:sala(b)});if(fin(b)>f){f=fin(b)}u=b}}
+  return out.sort((x,y)=>x.t0-y.t0)}
+
 /* primera hora de ingreso que respeta lapsos y deja un recorrido libre */
-function sugerir(n){
+function sugerir(n,todos){
   const rel=st.acc.filter(a=>a.psn===n.psn||(n.acc==='emb'&&a.acc==='emb'&&SALA_PUNTA.includes(a.psn)&&SALA_PUNTA.includes(n.psn)));
   let t=n.ini;
   for(let v=0;v<80;v++){
     const c={...n,ini:t};let mov=false;
     for(const a of rel){
+      if(a.psn===c.psn&&a.acc!==c.acc){const d=a.acc==='des'?a:c,e=d===a?c:a;if(d.ini<=e.ini+e.dur&&fin(d)<=abordaIni(e)&&fin(d)>e.ini)continue}
       if(fin(a)<=c.ini){if(c.ini<fin(a)+lapso(a,c)){t=fin(a)+lapso(a,c);mov=true;break}}
       else if(a.ini>=fin(c)){if(a.ini<fin(c)+lapso(c,a)){t=fin(a)+lapso(a,c);mov=true;break}}
       else{t=fin(a)+lapso(a,c);mov=true;break}
@@ -1456,7 +1491,7 @@ function sugerir(n){
     if(mov)continue;
     if(en470(c)){
       st.acc.push(c);let ok=true;
-      for(let m=c.ini;m<fin(c)&&ok;m+=5){const r=rutear0(m);if(r.rutas.some(x=>!x.ok&&x.a.i===st.acc.length-1))ok=false}
+      for(let m=c.ini;m<fin(c)&&ok;m+=5){const r=rutear0(m);if(r.rutas.some(x=>!x.ok&&(todos||x.a.i===st.acc.length-1)))ok=false}
       st.acc.pop();
       if(!ok){t+=5;continue}
     }
@@ -1546,7 +1581,7 @@ function plano(R,rev){
   cajaAlertas('al470',al,R.mezcla,av);
   /* recorridos */
   R.rutas.forEach((x,k)=>{
-    if(!x.ok||x.bus)return;
+    if(!x.ok||x.bus||x.espera)return;
     const a=x.a,o=((k%5)-2)*4;
     const pts=rutaPts(x).map(([px,py])=>[px,py+o]);
     const mal=rev.malas.has(a.i);
@@ -1639,7 +1674,7 @@ function calcReco(ops){
   const g={acc:st.acc,man:st.man};st.acc=ops.map((a,i)=>({...a,ini:0,dur:10,r:'reco'+i}));st.man={};_cad=null;
   let R,E;try{R=rutear0(5,new Set());E=esclusas(5,new Set())}finally{st.acc=g.acc;st.man=g.man;_cad=null}
   const probs=[];
-  for(const x of R.rutas)if(!x.ok)probs.push(`La ${x.a.psn} (${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]}) no tiene camino sin cruzarse con ${NOMC[x.por]||'el otro tipo de pasajero'}.`);
+  for(const x of R.rutas)if(!x.ok)probs.push(`La ${x.a.psn} (${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]}) no tiene camino sin cruzarse con ${NOMX[x.por]||'el otro tipo de pasajero'}.`);
   for(const m of R.mezcla)probs.push(m);
   for(const e of E.escMal)probs.push(escTxt(e)+'.');
   const cuenta={};for(const a of ops)if(!a.bus)(cuenta[a.psn]=cuenta[a.psn]||[]).push(a);
@@ -1720,6 +1755,8 @@ function simProblemas(){const S=simular2(),out=[];
     if(nal.length&&R3)out.push(`Los nacionales de ${q(nal)} quedan con paso hacia migración.`);
     if(int.length&&L3)out.push(`Los internacionales de ${q(int)} quedan con paso a llegadas nacionales sin pasar por migración.`);
     if(R3&&L3&&!(nal.length&&int.length))out.push('El pasillo de migración queda unido con el de llegadas nacionales.')}
+  for(const {f,c} of S.res)if(f.acc==='emb'){for(const id of f.psn==='19'?['B6','B8']:['B6','B7'])if(S.abre.has(id)&&!(id==='B7'&&S.res.some(r=>r.f.acc==='emb'&&r.f.psn==='19')))out.push(`Con embarque en la ${f.psn}, ${id} debe estar cerrada: por ahí los pasajeros pueden tomar otra ruta o cruzarse con un desembarque.`)}
+  if(S.res.some(r=>r.f.acc==='emb'))for(const {f} of S.res)if(f.acc==='des'&&(f.psn==='20'||f.psn==='19'&&S.res.some(r=>r.f.acc==='emb'&&r.f.psn==='19')))out.push(`El desembarque de la ${f.psn} se cruza con el embarque de la punta: debe esperar a que termine.`);
   for(const r of S.res)if(!r.c)out.push(`La ${r.f.psn} (${NOM[r.f.acc].toLowerCase()} ${NOM[r.f.tipo]}) no alcanza su destino.`);
   return [...new Set(out)]}
 function renderSim(){
@@ -1796,6 +1833,47 @@ function simPresets(){if(_pre)return _pre;
     const q=ORDEN.filter(p=>x.fl[p]).map(p=>`${p} ${x.fl[p][0]==='d'?'llega':'sale'} ${x.fl[p].slice(1)==='nal'?'nacional':'internacional'}`).join(' · ');
     $('simPreNota').textContent=`${q}. Puertas abiertas: ${x.ab.length?[...x.ab].sort((a,b)=>a.localeCompare(b,'es',{numeric:true})).join(', '):'ninguna'}.`};
   window.__simPresets=simPresets}
+/* ---------- línea de tiempo de vuelos simulados: una secuencia propia que se ve en los planos y en el 3D ---------- */
+const STL={L:[],sel:-1};try{const g=JSON.parse(localStorage.getItem('swingSimTl')||'null');if(okOps(g))STL.L=g}catch(_){}
+const conSim=fn=>{if(SIMU)return fn();const g={acc:st.acc,man:st.man};st.acc=STL.L;st.man={};_cad=null;try{return fn()}finally{st.acc=g.acc;st.man=g.man;_cad=null}};
+const stlNom=()=>{let n=1;const u=new Set(STL.L.map(a=>vuelo(a)));while(u.has('Vuelo '+n))n++;return 'Vuelo '+n};
+function stlPon(a){STL.L.push({dur:a.acc==='des'?20:40,v:stlNom(),...a})}
+function stlCambio(){try{localStorage.setItem('swingSimTl',JSON.stringify(STL.L))}catch(_){}if(SIMU){st.acc=STL.L;resumen=null;pintar()}renderTl()}
+function stlRango(){const L=STL.L;if(!L.length)return [480,600];const a=Math.floor((Math.min(...L.map(x=>x.ini))-10)/30)*30,b=Math.ceil((Math.max(...L.map(fin))+10)/30)*30;return [a,Math.max(b,a+120)]}
+function renderTl(){const L=STL.L,[t0,t1]=stlRango(),pc=t=>(t-t0)/(t1-t0)*100,paso=t1-t0>480?120:t1-t0>240?60:30;let e='';for(let t=t0;t<t1;t+=paso)e+=`<span style="left:${pc(t)}%">${hhmm(t)}</span>`;$('stlEje').innerHTML=e;
+  const ps=ORDEN.filter(p=>L.some(a=>a.psn===p)),rev=L.length?conSim(revisar):{out:[],malas:new Set()};
+  $('stlFilas').innerHTML=ps.length?ps.map(p=>`<div class="gr"><b>PSN ${p}</b><div class="pista stlP">${L.map((a,i)=>a.psn!==p?'':`<button type="button" class="bar ${i===STL.sel?'sel':''} ${rev.malas.has(i)?'mal':''} ${a.acc==='des'?'arr':'aba'}" data-i="${i}" style="left:${pc(a.ini)}%;width:${pc(fin(a))-pc(a.ini)}%;background:${colA(a)}" aria-label="${esc(vuelo(a))}: ${NOM[a.acc]} ${NOM[a.tipo]}, ${hhmm(a.ini)} a ${hhmm(fin(a))}">${a.acc==='des'?'↓':'↑'} ${hhmm(a.ini)}</button>`).join('')}</div></div>`).join(''):'<p class="mut">Todavía no hay vuelos. Pasa los del plano, agrega uno o carga el ejemplo.</p>';
+  const a=L[STL.sel],ed=$('stlEd');ed.hidden=!a;
+  if(a)ed.innerHTML=`<label>Posición<select data-c="psn">${ORDEN.map(p=>`<option ${p===a.psn?'selected':''}>${p}</option>`).join('')}</select></label><label>Operación<select data-c="acc"><option value="des" ${a.acc==='des'?'selected':''}>Desembarque</option><option value="emb" ${a.acc==='emb'?'selected':''}>Embarque</option></select></label><label>Tipo<select data-c="tipo"><option value="nal" ${a.tipo==='nal'?'selected':''}>Nacional</option><option value="int" ${a.tipo==='int'?'selected':''}>Internacional</option></select></label><label>${a.acc==='des'?'Empieza':'Abre la sala'}<input type="time" step="300" data-c="ini" value="${hhmm(a.ini)}"></label><label>Minutos<input type="number" min="10" max="240" step="5" data-c="dur" value="${a.dur}"></label><label>Avión<select data-c="av"><option value="1">Un pasillo (150)</option><option value="2" ${/A330/.test(a.v)?'selected':''}>Dos pasillos (240)</option></select></label><button type="button" class="btn suave" data-c="quita">Quitar</button>`;
+  const cam=L.length?conSim(cambiosSala):[],av=rev.out.filter(x=>x.n!=='ok').concat(rev.out.filter(x=>x.n==='ok'&&/pasajeros en sala/.test(x.t)));
+  $('stlAv').innerHTML=(L.length&&!rev.out.some(x=>x.n==='err')?'<li class="ok"><div><b>Nada se cruza</b><small>La secuencia se puede operar con las puertas automáticas.</small></div></li>':'')+av.map(x=>`<li class="${x.n}"><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></li>`).join('')+cam.map(c=>`<li class="ok"><div><b>Cambio de sala ${esc(c.de)} → ${esc(c.pasa)}</b><small>De ${hhmm(c.t0)} a ${hhmm(c.t1)}. En el 3D la recorren el inspector, seguridad y el canino antes de recibir pasajeros.</small></div></li>`).join('');
+  for(const b of ['stlOrd','stlVac','stl3D','stlVer'])$(b).disabled=!L.length}
+$('stlPlano').onclick=()=>{const F=Object.entries(SIM.fl).filter(([,v])=>v);if(!F.length){avisar('No hay vuelos en el plano','<p>Toca un avión del plano del simulador para ponerle un embarque o un desembarque y vuelve a intentarlo.</p>',[{t:'Entendido',p:1}]);return}
+  let t=STL.L.length?Math.ceil(Math.max(...STL.L.map(fin))/5)*5+10:480;for(const [psn,v] of F){stlPon({psn,acc:v[0]==='d'?'des':'emb',tipo:v.slice(1),ini:t});t+=5}STL.sel=-1;stlCambio()};
+$('stlMas').onclick=()=>{const t=STL.L.length?Math.ceil(Math.max(...STL.L.map(a=>a.ini))/5)*5+10:480;stlPon({psn:'22',acc:'des',tipo:'nal',ini:t});STL.sel=STL.L.length-1;stlCambio()};
+/* ejemplo: desembarque con pasajeros en sala, embarque por la punta y tres cambios de sala */
+$('stlEj').onclick=()=>{const M=[['22','emb','nal',480],['20','emb','nal',485],['20','des','nal',485,15],['24','des','int',500],['17','emb','int',505],['15','des','nal',510],['22','emb','int',565],['19','emb','int',575],['24','emb','nal',575],['27','des','int',585,25],['17','emb','nal',590]];
+  const pon=()=>{STL.L.length=0;for(const [psn,acc,tipo,ini,dur] of M)stlPon({psn,acc,tipo,ini,...(dur?{dur}:{})});STL.sel=-1;stlCambio()};
+  if(STL.L.length)avisar('¿Cambiar la secuencia?','<p>El ejemplo reemplaza los vuelos simulados que ya tienes.</p>',[{t:'Cancelar'},{t:'Cargar el ejemplo',p:1,fn:pon}]);else pon()};
+/* corre cada vuelo a la primera hora en que no choca con los anteriores */
+$('stlOrd').onclick=()=>{const L=[...STL.L].sort((a,b)=>a.ini-b.ini);STL.L.length=0;const g={acc:st.acc,man:st.man};st.acc=STL.L;st.man={};try{for(const a of L){_cad=null;const t=sugerir(a,true);STL.L.push({...a,ini:t})}}finally{st.acc=g.acc;st.man=g.man;_cad=null}STL.sel=-1;stlCambio()};
+$('stlVac').onclick=()=>{STL.L.length=0;STL.sel=-1;if(SIMU)salirSim();stlCambio()};
+$('stlEd').addEventListener('click',e=>{if(e.target.dataset.c==='quita'){STL.L.splice(STL.sel,1);STL.sel=-1;stlCambio()}});
+$('stlEd').addEventListener('change',e=>{const a=STL.L[STL.sel],c=e.target.dataset.c,v=e.target.value;if(!a||!c)return;
+  if(c==='ini'){if(!v)return;a.ini=mins(v)}else if(c==='dur')a.dur=Math.max(10,Math.min(240,+v||20));else if(c==='av')a.v=vuelo(a)+(v==='2'?' · A330':'');else{a[c]=v;if(c==='acc')a.dur=v==='des'?20:40}
+  if(a.acc==='emb'&&!PSN[a.psn][a.tipo]){a.tipo=a.tipo==='nal'?'int':'nal';avisar('Esa sala no existe',`<p>La ${a.psn} solo tiene sala ${NOM[a.tipo]}. Dejé el vuelo como ${NOM[a.tipo]}.</p>`,[{t:'Entendido',p:1}])}stlCambio()});
+{let m=null;const F=$('stlFilas');
+ F.addEventListener('pointerdown',e=>{const b=e.target.closest('.bar');if(!b)return;const [t0,t1]=stlRango();m={b,i:+b.dataset.i,x:e.clientX,k:(t1-t0)/b.parentElement.clientWidth,ini:STL.L[+b.dataset.i].ini,mv:0,t0,t1};b.setPointerCapture(e.pointerId)});
+ F.addEventListener('pointermove',e=>{if(!m)return;const d=e.clientX-m.x;if(Math.abs(d)>5)m.mv=1;if(!m.mv)return;const a=STL.L[m.i];a.ini=Math.max(0,Math.min(1439-a.dur,Math.round((m.ini+d*m.k)/5)*5));m.b.style.left=(a.ini-m.t0)/(m.t1-m.t0)*100+'%';m.b.textContent=(a.acc==='des'?'↓ ':'↑ ')+hhmm(a.ini)});
+ const suelta=()=>{if(!m)return;const g=m;m=null;STL.sel=g.mv?STL.sel:STL.sel===g.i?-1:g.i;g.mv?stlCambio():renderTl()};F.addEventListener('pointerup',suelta);F.addEventListener('pointercancel',suelta);
+ F.addEventListener('keydown',e=>{const b=e.target.closest('.bar');if(!b)return;const i=+b.dataset.i,a=STL.L[i];if(e.key==='Enter'||e.key===' '){e.preventDefault();STL.sel=STL.sel===i?-1:i;renderTl()}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();a.ini=Math.max(0,a.ini+(e.key==='ArrowLeft'?-5:5));stlCambio();F.querySelector(`[data-i="${i}"]`)?.focus()}})}
+/* toda la página pasa a los vuelos simulados; los del día quedan guardados aparte y vuelven con un botón */
+const simBar=document.createElement('div');simBar.className='simBar';simBar.hidden=true;simBar.setAttribute('role','status');simBar.innerHTML='<span>Estás viendo los vuelos simulados</span><button type="button" class="btn">Volver a los vuelos del día</button>';$('ventanas').after(simBar);simBar.querySelector('button').onclick=()=>salirSim();
+function entrarSim(){parar();if(!SIMU)SIMU={acc:st.acc,man:st.man,t:st.t,ej:st.ej,hoy:st.hoy};st.acc=STL.L;st.man={};st.ej=false;_cad=null;resumen=null;st.t=Math.max(0,Math.min(...STL.L.map(a=>a.ini))-5);simBar.hidden=false;pintar()}
+function salirSim(callado){if(!SIMU)return;const g=SIMU;parar();STL.L=st.acc;SIMU=null;Object.assign(st,g);_cad=null;resumen=null;simBar.hidden=true;try{localStorage.setItem('swingSimTl',JSON.stringify(STL.L))}catch(_){}if(!callado)pintar();renderTl()}
+$('stlVer').onclick=()=>{entrarSim();VISTA.ir('p470');scrollTo({top:0,behavior:'smooth'})};
+$('stl3D').onclick=()=>{entrarSim();VISTA.ir('m3d');window.__sg3dPlay();setTimeout(()=>simBar.scrollIntoView({block:'start'}),60)};
+renderTl();
 /* ---------- personalizar la vista (ventana aparte) ---------- */
 {const DEF={tema:'auto',letra:'1',pal:'normal',anim:'no',rec:'si',ori:'auto'};let P={...DEF};try{P={...DEF,...JSON.parse(localStorage.getItem('swingPerso')||'{}')}}catch(_){}
   const rt=document.documentElement,w=document.getElementById('perso');
@@ -1838,7 +1916,7 @@ function renderTablero(R,rev){
     const partes=L.map(a=>{let niv,det;const x=ruta[a.i];
       if(a.bus){niv=a.acc==='des'?'🚌 Desembarque remoto, en bus':'🚌 Embarque remoto, en bus';det=a.acc==='des'?'No usa los pasillos del 4.70':`Desde la sala ${SALA_PUNTA.includes(a.psn)?'C7/B7':sala(a)}`}
       else if(a.acc==='des'){niv='4.70 · desembarque';det=x&&x.ok?`→ ${a.tipo==='int'?'Migración':'Llegadas nacionales'} por ${x.puertas.join(' · ')||'sin puertas'}`:'Sin camino libre'}
-      else if(SALA_PUNTA.includes(a.psn)){niv='4.70 · sala C7/B7';det=a.psn==='19'?'A la 19 por B7':'Al puente 20 por la puerta de la punta'}
+      else if(SALA_PUNTA.includes(a.psn)){niv='4.70 · sala C7/B7';det=x&&x.espera?`En sala; embarcan desde las ${hhmm(abordaIni(a))}`:a.psn==='19'?'A la 19 por B7':'Al puente 20 por la puerta de la punta'}
       else{const r=reglaEsc(a);niv=`8.70 · sala ${sala(a)}`;det=r.ab.length?`Esclusas ${r.ab.join(' + ')}`+(r.ce.length?` · cerrar ${r.ce.join(', ')}`:''):'Sin esclusa'+(r.ce.length?` · cerrar ${r.ce.join(', ')}`:'')}
       return `<div class="que" style="color:var(--${clave(a)})">${NOM[a.acc]} ${NOM[a.tipo]}</div><div class="nv">${niv}</div><div class="det">${esc(det)}</div>${a.v?`<div class="vu">${esc(a.v)} · hasta ${hhmm(fin(a))}</div>`:''}`}).join('');
     return `<div class="tj" style="border-left-color:${alertas.length?'var(--bad)':avis.length?'var(--warn)':col}"><div class="cab"><b>${p}</b><small>${salasP}</small></div>${partes}${alertas.map(t=>`<div class="alerta">⚠ ${esc(t)}</div>`).join('')}${avis.map(t=>`<div class="alerta avT">△ ${esc(t)}</div>`).join('')}</div>`};
@@ -1915,7 +1993,7 @@ function planoConj(R,rev){
   h+=`<rect x="194" y="${Y4(243)}" width="223" height="${121*.62}" rx="6" fill="var(--card)" stroke="${cH?R.color.H:'currentColor'}" stroke-width="${cH?2.4:1}" ${cH?'':'stroke-opacity=".45"'}/><text x="305" y="${Y4(306)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="currentColor">Sala C7/B7${cH?(cH==='nal'?' · nacional':' · internacional'):''}</text>`;
   const sal=(x,y,t,c)=>`<rect x="${x-38}" y="${y-13}" width="76" height="26" rx="7" fill="var(--card)" stroke="${c}" stroke-width="1.8"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">${t}</text>`;
   h+=sal(1100,Y4(211),'Migración','var(--int)')+sal(1100,Y4(382),'Llegadas nal.','var(--nal)');
-  R.rutas.forEach((x,k)=>{if(!x.ok||x.bus)return;const o=((k%5)-2)*3,mal=rev.malas.has(x.a.i);
+  R.rutas.forEach((x,k)=>{if(!x.ok||x.bus||x.espera)return;const o=((k%5)-2)*3,mal=rev.malas.has(x.a.i);
     const pts=rutaPts(x).map(([px,py])=>[px,Y4(py)+o]);
     h+=`<polyline points="${linea(pts)}" fill="none" stroke="${mal?'var(--bad)':colA(x.a)}" stroke-width="2.6" stroke-linejoin="round" ${x.a.acc==='des'?'stroke-dasharray="8 5"':''} marker-end="url(#c${mal?'bad':clave(x.a)})"/>`});
   for(const d of D){if(EMERG.has(d.id))continue;const ab=R.abiertas.has(d.id);
@@ -1987,7 +2065,7 @@ function panelPuertas(R){
   const chip=d=>`<button type="button" class="chip ${R.abiertas.has(d.id)?'ab':''} ${st.man[d.id]?'man':''} ${(st.danos||{})[d.id]?'dan':''}" data-door="${d.id}" title="${st.man[d.id]?'Fijada a mano':'Automática'}">${d.id}</button>`;
   $('ptAb').innerHTML=D.filter(d=>R.abiertas.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
   $('ptCe').innerHTML=D.filter(d=>!R.abiertas.has(d.id)&&!EMERG.has(d.id)).map(chip).join('')||'<span class="mut">ninguna</span>';
-  $('rutas').innerHTML=R.rutas.map(x=>`<li class="${x.ok?'':'mal'}"><b>${x.bus?'Sala C7/B7 · bus':'PSN '+esc(x.a.psn)} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.ok&&x.bus?'Embarque por bus a una remota desde la sala; no usa los pasillos':x.ok?(x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'}`:'Desde la sala C7/B7')+` · puertas ${x.puertas.join(' → ')||'ninguna'}`:`Sin camino: lo cruza un tramo de ${NOMC[x.por]||'otro tipo de pasajero'}`}</small></li>`).join('')+R.mezcla.map(m=>`<li class="mal"><b>Mezcla</b><small>${esc(m)}</small></li>`).join('');
+  $('rutas').innerHTML=R.rutas.map(x=>`<li class="${x.ok?'':'mal'}"><b>${x.bus?'Sala C7/B7 · bus':'PSN '+esc(x.a.psn)} · ${NOM[x.a.acc]} ${NOM[x.a.tipo]}</b><small>${x.ok&&x.bus?'Embarque por bus a una remota desde la sala; no usa los pasillos':x.espera?`Pasajeros en la sala; embarcan desde las ${hhmm(abordaIni(x.a))} y mientras tanto se puede desembarcar`:x.ok?(x.a.acc==='des'?`Hasta ${x.a.tipo==='int'?'migración':'llegadas nacionales'}`:'Desde la sala C7/B7')+` · puertas ${x.puertas.join(' → ')||'ninguna'}`:`Sin camino: lo cruza un tramo de ${NOMX[x.por]||'otro tipo de pasajero'}`}</small></li>`).join('')+R.mezcla.map(m=>`<li class="mal"><b>Mezcla</b><small>${esc(m)}</small></li>`).join('');
 }
 /* ventana de error */
 function avisar(tit,html,bots){const w=$('aviso');$('avisoTit').textContent=tit;$('avisoTxt').innerHTML=html;
@@ -2073,9 +2151,9 @@ function pintar(){
   pintarSim();
   lineaSalasPuertas();
   $('t').value=st.t;
-  if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;
+  if(st.semana&&!st.ej&&!SIMU)st.semana[st.dia].acc=st.acc;
   if(V3)V3.sync();
-  try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
+  if(!SIMU)try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
   VISTA.resumen();
 }
 
@@ -2086,7 +2164,7 @@ function renderInforme(rev,forzar){
   const k=_cadK+'|'+JSON.stringify(st.lap)+'|'+st.dia+'|'+st.acc.length;
   if(!forzar&&(!sec||!sec.open||sec.classList.contains('fueraVen')||sec.hidden)){return}
   if(!forzar&&k===_infK)return;_infK=k;
-  const L=st.acc,dia=st.semana&&!st.ej?st.semana[st.dia].n:'día de muestra';
+  const L=st.acc,dia=SIMU?'vuelos simulados':st.semana&&!st.ej?st.semana[st.dia].n:'día de muestra';
   $('infSub').textContent=L.length?`${dia} · ${L.length} vuelos`:'Sin vuelos';
   if(!L.length){$('infCuerpo').innerHTML='<p class="mut">Carga o elige un día para ver el informe.</p>';return}
   const pct=(a,b)=>b?Math.round(a*100/b):0,nn=(n,a,b)=>`${n} ${n===1?a:b}`;
@@ -2199,10 +2277,10 @@ function gantt(rev){
 }
 
 $('lista').onclick=e=>{const b=e.target.closest('button[data-i]');if(b){st.acc.splice(+b.dataset.i,1);resumen=null;pintar();if(pop.psn)pintarPop()}};
-$('ejemplo').onclick=()=>{if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;st.acc=EJEMPLO.map(a=>({...a}));st.ej=true;st.hoy=false;st.t=615;st.man={};pintar()};
-$('hoyBtn').onclick=()=>{st.semana=semanaNueva();irDia(6)};
+$('ejemplo').onclick=()=>{salirSim(true);if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;st.acc=EJEMPLO.map(a=>({...a}));st.ej=true;st.hoy=false;st.t=615;st.man={};pintar()};
+$('hoyBtn').onclick=()=>{salirSim(true);st.semana=semanaNueva();irDia(6)};
 function irDia(k){
-  parar();
+  parar();salirSim(true);
   if(st.semana&&st.semana[st.dia]&&!st.ej)st.semana[st.dia].acc=st.acc;
   st.dia=k;st.acc=st.semana[k].acc;st.ej=false;st.hoy=true;st.man={};
   st.t=st.acc.length?Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5+5:300;
@@ -2212,7 +2290,7 @@ let resumen=null;
 function resumirSemana(){
   const guard=st.acc,res=[];
   for(const d of st.semana){
-    st.acc=d===st.semana[st.dia]?guard:d.acc;
+    st.acc=d===st.semana[st.dia]?(SIMU?SIMU.acc:guard):d.acc;
     const rev=revisar(),T=simular();
     res.push({sal:st.acc.filter(a=>a.acc==='emb').length,lle:st.acc.filter(a=>a.acc==='des').length,cam:T.filter((x,i)=>i&&x.h!==T[i-1].h&&x.h!=='lib').length,err:rev.out.filter(x=>x.n==='err').length,tramos:T.length});
   }
@@ -2221,7 +2299,7 @@ function resumirSemana(){
 function pintarSemana(){
   if(!st.semana){$('dias').innerHTML='';return}
   if(!resumen)resumen=resumirSemana();
-  $('dias').innerHTML=st.semana.map((d,k)=>{const r=resumen[k];return `<button type="button" class="dia ${k===st.dia&&!st.ej?'on':''}" data-k="${k}"><b>${esc(d.n)}</b><small>${r.sal} embarques · ${r.lle} desembarques</small><small>${r.err?`<span class="mal">${r.err} choques</span>`:'sin choques'} · ${r.tramos} config.</small></button>`}).join('');
+  $('dias').innerHTML=st.semana.map((d,k)=>{const r=resumen[k];return `<button type="button" class="dia ${k===st.dia&&!st.ej&&!SIMU?'on':''}" data-k="${k}"><b>${esc(d.n)}</b><small>${r.sal} embarques · ${r.lle} desembarques</small><small>${r.err?`<span class="mal">${r.err} choques</span>`:'sin choques'} · ${r.tramos} config.</small></button>`}).join('');
   const d=st.semana[st.dia],cuenta={};for(const a of d.acc)if(a.acc==='emb')cuenta[a.f]=(cuenta[a.f]||0)+1;
   $('semTit').textContent=st.ej?'Ejemplo de muestra (no es la semana)':`Semana del 14 al 20 de diciembre · viendo el ${d.n}`;
   if(cuenta.tablero||d.acc.some(a=>a.f==='tablero')){const av=REAL19.length,ci=d.acc.filter(a=>a.f==='tablero'&&a.tipo==='int').length;
@@ -2234,7 +2312,7 @@ $('auto').onclick=()=>{st.man={};pintar()};
 $('t').oninput=e=>{parar();st.t=+e.target.value;pintar()};
 for(const [id,k] of [['lapMin','min'],['lapNal','nal'],['lapInt','int']])$(id).oninput=e=>{st.lap[k]=Math.max(0,+e.target.value||0);resumen=null;pintar();if(pop.psn)pintarPop()};
 
-const okOps=L=>Array.isArray(L)&&L.every(a=>a&&PSN[a.psn]&&(a.acc==='des'||PSN[a.psn][a.tipo])&&isFinite(a.ini)&&isFinite(a.dur));
+function okOps(L){return Array.isArray(L)&&L.every(a=>a&&PSN[a.psn]&&(a.acc==='des'||PSN[a.psn][a.tipo])&&isFinite(a.ini)&&isFinite(a.dur))}
 function valido(d){return d&&okOps(d.acc)&&Array.isArray(d.semana)&&d.semana.length===7&&d.semana.every(x=>okOps(x.acc))}
 function arrancar(d){
   if(valido(d))st={...st,...d};
@@ -2296,7 +2374,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(visto!=='2')setTimeout(abre,500);}
 /* ---------- ventana 3D: el modelo vive en sg3d.js (se arma desde src3d/) y solo se carga al abrirla ---------- */
-{const api={st:()=>st,rutear,reglaEsc,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
+{const api={st:()=>st,rutear,reglaEsc,abordaIni,cambios:cambiosSala,simulando:()=>!!SIMU,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
   firma:()=>st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')+(a.v||'')).join(';')+JSON.stringify(st.man)+JSON.stringify(st.danos||{}),
   rango(){if(!st.acc.length)return [0,1440];return [Math.min(...st.acc.map(a=>a.ini))-10,Math.max(...st.acc.map(fin))+10]},
   /* mueve la hora de la página; completo = repinta todo, si no, solo el reloj */
@@ -2311,16 +2389,18 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
     for(let j=0;j<L.length;j++){const x=L[j],an=L[j-1],sg=L[j+1];const e=x.des?x.a0-3:Math.max(an?(an.emb?an.a1:an.a0)+8:-1e9,x.a0-240),s=x.emb?x.a1:sg?sg.a0-12:1e9;
       if(t<e||t>s+3)continue;const s1=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};return {i:x.i,entra:Math.min(x.des||e>x.a0-239?s1((t-e)/2.6):1,1-s1((t-s)/3))}}
     return null}};
+ window.__sg3dPlay=()=>{if(V3){if(!V3.anda())V3.play()}else api.arranca=1};
  let pide=0;
  const carga=()=>{if(V3||pide)return;pide=1;const caja=$('v3');
    const falla=t=>{caja.innerHTML=`<p class="v3c">${t}</p>`;pide=0};
-   const crea=()=>{try{V3=window.SG3D.crea(caja,api);window.__v3=V3}catch(e){console.warn(e);falla('Este navegador no pudo abrir el modelo 3D (necesita WebGL). Las demás ventanas funcionan igual.')}};
-   if(window.SG3D){crea();return}
+   const crea=()=>{try{V3=window.SG3D.crea(caja,api);window.__v3=V3;if(api.arranca){api.arranca=0;V3.play()}}catch(e){console.warn(e);falla('Este navegador no pudo abrir el modelo 3D (necesita WebGL). Las demás ventanas funcionan igual.')}};
+   if(window.SG3D&&window.SG3DG){crea();return}
    /* primero el archivo de al lado; si esta página es una copia suelta, el publicado */
-   const L=['sg3d.js','https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/sg3d.js'],trae=i=>{const s=document.createElement('script');s.src=L[i];s.onload=()=>window.SG3D?crea():falla('No se pudo cargar el modelo 3D.');s.onerror=()=>{s.remove();if(i+1<L.length)trae(i+1);else falla('No se pudo cargar el modelo 3D. Revisa la conexión y vuelve a abrir esta ventana.')};document.head.append(s)};trae(0)};
+   const L=['','https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/'],trae=(f,i=0)=>new Promise((si,no)=>{const s=document.createElement('script');s.src=L[i]+f;s.onload=si;s.onerror=()=>{s.remove();i+1<L.length?trae(f,i+1).then(si,no):no()};document.head.append(s)});
+   Promise.all([window.SG3DG||trae('sg3d-gente.js'),trae('sg3d.js')]).then(crea,()=>falla('No se pudo cargar el modelo 3D. Revisa la conexión y vuelve a abrir esta ventana.'))};
  const mira=()=>{const on=VISTA.ven()==='v3d';if(on){if(reloj)parar();const d=$('sec3D').closest('details');if(!d.hidden)d.open=true;carga()}if(V3)V3.ver(on)};
  document.addEventListener('swven',mira);document.addEventListener('estilo',()=>setTimeout(()=>V3&&V3.tema(),50));setTimeout(mira,0)}
-window.claude?.hot?.snapshot?.(()=>st);
+window.claude?.hot?.snapshot?.(()=>SIMU?{...st,...SIMU}:st);
 window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
 }
 </script>
@@ -2507,6 +2587,13 @@ details.sec .cuerpo h2.oculto{display:none}
 .simPre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}.simPre label{font-weight:700;font-size:15px}.simPre select{min-height:44px;max-width:100%;flex:1 1 320px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}.simPre .mut{flex-basis:100%;font-size:14px}
 /* ===== ventana 3D ===== */
 body[data-ven=v3d] #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary{display:none}
+.stl{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.stl h3{margin:0 0 4px;font-size:18px}.stl p{margin:0 0 10px}.stl .fila{margin:10px 0}.stl .btn:disabled{opacity:.45}
+.stlEje{position:relative;height:20px;margin-left:106px;font-size:12px;color:var(--mut)}.stlEje span{position:absolute;white-space:nowrap}
+.stl .gr{min-height:52px}.stl .pista{height:48px}.stl .bar{border:0;font:600 12px/1 system-ui,sans-serif;text-align:left;min-width:20px;cursor:grab;touch-action:pan-y;padding:0 5px}.stl .bar.arr{top:2px;bottom:25px}.stl .bar.aba{top:25px;bottom:2px}
+.stl .bar.sel{outline:3px solid var(--ink)}.stl .bar.mal{box-shadow:inset 0 0 0 2px var(--bad)}
+.stlEd{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}.stlEd[hidden]{display:none}.stlEd label{display:grid;gap:4px;font-size:13px;color:var(--mut)}.stlEd select,.stlEd input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font-size:16px;padding:0 8px;min-width:0;width:100%}
+.simBar{scroll-margin-top:170px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;background:#fde68a;color:#422006;border-radius:12px;padding:6px 8px 6px 14px;margin:6px 0;font-weight:600}.simBar[hidden]{display:none}.simBar .btn{min-height:40px}
+@media(max-width:700px){.stlEje{margin-left:70px}}
 .v3{margin-top:8px}.v3c{padding:60px 16px;text-align:center;color:var(--mut);background:var(--card);border-radius:18px}
 .v3m{position:relative;height:clamp(420px,74vh,820px);border-radius:18px;overflow:hidden;background:#bcd7ea;color:var(--ink);isolation:isolate}
 .v3m:fullscreen,.v3m.v3todo{height:100%;border-radius:0}.v3m.v3todo{position:fixed;inset:0;z-index:2147483001}
@@ -2529,6 +2616,7 @@ body[data-ven=v3d] #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary{di
 .v3inf{margin:10px 2px 0;font-size:15px}.v3inf p{margin:8px 0}.v3ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .v3k{background:var(--card);border-radius:14px;border-left:6px solid var(--c);padding:8px 12px}.v3k b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}.v3k span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
 .v3ir{min-height:38px;font-size:14px}
+.v3cs summary{cursor:pointer;padding:8px 0;font-size:16px}.v3cs ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.v3cs li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:6px 10px}.v3cs li span b:first-child{display:block}.v3cs .tar{color:var(--bad)}.v3rv{min-height:40px;flex:none}
 @media(max-width:700px){.v3m{height:calc(100dvh - 190px);min-height:440px}.v3t .seg{flex:1 1 100%}.v3t .seg button{flex:1 1 auto;padding:0 4px}.v3cam{flex:1 1 0}.v3al{top:104px;font-size:12.5px}.v3seg{top:104px}.v3al:not([hidden])+.v3seg{top:170px}.v3r{margin-right:0}.v3ks{grid-template-columns:1fr 1fr}}
 .v3ley{display:none;flex-wrap:wrap;gap:3px 12px;justify-self:start;background:var(--card);border-radius:11px;padding:5px 11px;font-size:12.5px}.v3ley i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px}
 .v3m:fullscreen .v3ley,.v3m.v3todo .v3ley{display:flex}

@@ -221,6 +221,17 @@ o se dejan como están.
   aviones), `gente.js` (personas) y `main.js` (cámara, controles y textos). Se arma con `bash tools/build3d.sh`.
 - El 3D no calcula puertas ni recorridos: los pide a la página con el objeto `api` (bloque «ventana 3D» de `index.html`).
   Una puerta nueva o una regla nueva se cambia en la página; en `geo.js` solo va su lugar.
+- **Personas y canino**: `swing-gate/sg3d-gente.js` (**generado**, 3,8 MB, se carga junto con `sg3d.js`). Lo arma
+  `src3d/gente_arma.py` con datos libres CC0: MakeHuman (paquete npm `ara3d-data` 1.4.0, solo sus datos) y un perro de Quaternius
+  (repositorio `mintdotgg/free-low-poly-models`). `gente.js` los dibuja repetidos; las poses las dobla la tarjeta gráfica (28
+  poses: 0–11 camina, 12–23 con maleta, 24 de pie, 25 con celular, 26–27 sentado). `avion.js`: aviones y equipos de plataforma.
+- **Cambio de sala**: `cambiosSala()` en la página dice cuándo; `src3d/revision.js` mueve al inspector, seguridad, guía y
+  canino, y la hora en que la sala queda lista retrasa la entrada del vuelo siguiente (`Flujos.lista`).
+- **Regla de la punta** (del usuario, en `rutear0`): mientras aborda la 19 o la 20, B6 cerrada, sin rutas alternas (también B7
+  para la 20 y B8 para la 19) y sin desembarques por T, P o L0. Antes de abordar (`abordaIni`, mitad del tiempo de sala:
+  supuesto) los pasajeros solo ocupan la sala y se puede desembarcar.
+- **Vuelos simulados** (`STL`, clave `swingSimTl`): `entrarSim()` cambia `st.acc` por la secuencia y guarda los del día en
+  `SIMU`; mientras `SIMU` exista no se guarda nada en `swingSemana3`. Quien cambie de día debe llamar `salirSim(true)`.
 - Supuestos escritos en pantalla: 150 y 240 pasajeros por avión, paso de 72 m/min, rampas de ida y vuelta y camino del
   filtro a cada sala del 8.70.
 - Acabados tomados de las fotos de «Aeropuerto Internacional El Dorado» en architectural.hunterdouglas.com.co (solo como

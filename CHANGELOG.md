@@ -1,5 +1,12 @@
 # Historial
 
+## Swing gate: personas reales, cambios de sala con inspector y vuelos simulados en el 3D
+- **Personas** con cuerpo, cara y ropa: caminan, esperan sentadas, miran el celular y llevan maleta o morral. Aviones con motores, ventanillas y nombre de la aerolínea, y equipos de plataforma alrededor.
+- **Cambio de sala:** cuando una sala pasa de nacional a internacional, o al revés, un inspector con seguridad y una guía con canino la recorren vacía. Los pasajeros del vuelo siguiente entran cuando queda lista. Los puedes acompañar.
+- **Embarque por la 19 o la 20:** mientras embarcan, B6 queda cerrada, no quedan rutas alternas abiertas y no se desembarca por la punta. Si un vuelo no cumple, sale como choque.
+- **Desembarque con pasajeros en sala:** se puede desembarcar mientras los del vuelo siguiente esperan en la sala; por los pasillos solo cuenta el embarque cuando empieza a abordar.
+- **Línea de tiempo de vuelos simulados** en Herramientas → Simulador de rutas: armas la secuencia, arrastras las horas y la ves en los planos o en el 3D. Los vuelos del día no cambian.
+
 ## Swing gate: ventana 3D con pasajeros
 - Ventana nueva **3D**: el muelle por dentro, con los niveles 4.70 y 8.70, salas, puertas, esclusas, rampas, puentes y aviones, hecho sobre los planos.
 - Los pasajeros desembarcan y embarcan con los mismos vuelos, horas, puertas y colores de la app. Si una puerta se cierra o se daña, la gente espera.

@@ -1,5 +1,6 @@
 /* Pasajeros de cada vuelo en función de la hora. No guarda estado: a la misma hora, siempre la misma escena.
    Por eso se puede mover la barra de la hora hacia atrás y hacia adelante. */
+import {revision} from './revision.js';
 import {rutaDes,rutaSala,rutaAbordo,camino,en,SALA,lugares,ESCL} from './geo.js';
 const VEL=72;               /* metros por minuto: paso normal con maleta */
 const LUG={};for(const k in SALA)LUG[k]=lugares(SALA[k]);
@@ -8,16 +9,19 @@ export const ANCHO=/A33\d|A34\d|A35\d|B7[5678]\d|B78/;
 const azar=(i,j)=>{const x=Math.sin(i*127.1+j*311.7)*43758.5453;return x-Math.floor(x)};
 
 export class Flujos{
-  constructor(api){this.api=api;this.k='';this.V=[]}
+  constructor(api){this.api=api;this.k='';this.V=[];this.R=[];this.lista={}}
   /* arma los vuelos cuando cambian los datos, las puertas a mano o los daños */
   arma(){const {api}=this,st=api.st(),k=api.firma();if(k===this.k)return false;this.k=k;
+    /* cambios de sala: la revisión termina antes de que entren los pasajeros del vuelo siguiente */
+    this.R=api.cambios().map(revision);this.lista={};for(const r of this.R)this.lista[r.b.i]=r.listo;
     this.V=st.acc.map((a,i)=>this.vuelo(a,i)).filter(Boolean);return true}
+  revisiones(t){return this.R.filter(r=>t>=r.ini&&t<r.fin)}
   vuelo(a,i){const {api}=this,m=(a.v||'').match(/^([A-Z0-9?]{1,3}) ?([\d?]*)/),ancho=ANCHO.test(a.v||''),N=ancho?240:150,fin=a.ini+a.dur,llega=a.acc==='des';
     const v={a,i,ancho,N,fin,llega,c:a.tipo+(llega?'D':'E'),nom:(a.v||'').split(' · ')[0].replace('?','').trim()||'sin número',al:m?m[1]:'',semilla:i*37%997};
     if(llega&&a.bus){v.N=0;v.remoto=true;return v} /* llega remoto: no pasa por los pasillos del 4.70 */
     const pasos=[];for(let t=Math.floor(a.ini/5)*5;t<fin;t+=5)pasos.push(t);
     if(llega){
-      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false};const kk=r.pasos.join();return {t,ok:true,puertas:r.puertas,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
+      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false,aun:!r};const kk=r.pasos.join();return {t,ok:true,puertas:r.puertas,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
       const base=v.tr.find(x=>x.ok);v.base=base?base.c:this.des(a,ancho,{nodos:['R3'],pasos:[]});
       const walk=v.base.c.L/VEL,vent=Math.max(2,Math.min(N/14,a.dur-walk-1.5));v.T0=k=>a.ini+.6+vent*(k+azar(v.semilla,k)*.6)/N;
       /* si no hay camino, la gente espera en el puente hasta que lo haya */
@@ -31,7 +35,7 @@ export class Flujos{
       v.ab={};for(const b of S.bl)v.ab[b.a]=camino(rutaAbordo(p,ancho,a.bus,b.a));
       const D=a.dur,w=Object.values(v.ab)[0].L/VEL;
       /* entran a la sala en la primera parte y abordan en la última; el último entra al avión 2 min antes de salir */
-      const finAb=fin-2-w,iniAb=Math.min(a.ini+D*.5,finAb-2),iA=a.ini-Math.min(v.ing.L/VEL,6),fA=Math.max(iA+2,iniAb+(finAb-iniAb)*.35-v.ing.L/VEL*.6);
+      const iniAb=api.abordaIni(a),finAb=Math.max(fin-2-w,iniAb+1.5),libre=this.lista[i],iA=Math.max(a.ini-Math.min(v.ing.L/VEL,6),libre===undefined?-Infinity:libre+.3-(v.ing.L-14)/(VEL*1.16)),fA=Math.max(iA+2,iniAb+(finAb-iniAb)*.35-v.ing.L/VEL*.6);
       v.iniAb=iniAb;
       /* esclusa que necesita y está cerrada por daño: se hace fila frente a ella */
       const R=api.reglaEsc(a).ab,roto=R.find(id=>(api.st().danos||{})[id]==='c');let alto=Infinity;
@@ -48,7 +52,7 @@ export class Flujos{
     return v}
   des(a,ancho,r){const {P,tope}=rutaDes(a.psn,ancho,r.nodos,r.pasos),c=camino(P);return {c,tope:c.S[tope]}}
   /* dónde va el pasajero k a la hora t. Devuelve false si no está en escena. o: x,z,f,h,g (giro), s (camino andado), m (se mueve), sent */
-  pos(v,k,t,o){const p=v.pax[k];if(!p)return false;const lado=azar(v.semilla+9,k)*2-1,vel=VEL*(.86+.3*azar(v.semilla+3,k));o.sent=0;o.m=1;
+  pos(v,k,t,o){const p=v.pax[k];if(!p)return false;const lado=azar(v.semilla+9,k)*2-1,vel=VEL*(.86+.3*azar(v.semilla+3,k));o.sent=0;o.m=1;o.banca=p.l?p.l[5]:0;
     if(v.llega){if(t<p.t0||t>v.fin+4)return false;let s=(t-p.t0)*vel;
       if(p.alto!==undefined){if(t<p.sale){if(s>=p.alto){s=p.alto;o.m=0}if(t>v.fin)return false}else s=p.alto+(t-p.sale)*vel}
       if(s>=p.c.L){o.fin=1;return false}en(p.c,s,lado,o);o.s=s;return true}

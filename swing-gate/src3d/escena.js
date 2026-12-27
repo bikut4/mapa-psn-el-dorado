@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {hazAvion} from './avion.js';
 import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
@@ -188,7 +189,7 @@ export function creaEscena(render){
   function letSala(k,G,x,y,z,ry,w=2.4,h=1.2){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry;G.add(m);const n=new T.Mesh(m.geometry,m.material);n.position.set(x-Math.sin(ry)*.03,y,z-Math.cos(ry)*.03);n.rotation.y=ry+Math.PI;G.add(n);/* se lee por los dos lados */(tls[k]=tls[k]||{l:[],t:null}).l.push(m)}
   for(const k in SALA)if(k!=='P'){const s=PUENTE[k].s;letSala(k,G87,SALA[k].g,3.25,s*11.6,s<0?0:Math.PI)}
   letSala('P',G47,3.35,2.55,.7,Math.PI/2,2,.8);letSala('P',G47,20.5,2.6,.4,Math.PI/2,2,.8);
-  function ponSala(k,txt){const q=tls[k];if(!q||q.t===txt)return;q.t=txt;const t=letrero(txt||'—',txt?(txt.includes('/')?'#4b5563':cSala(txt)):'#4b5563','#fff',256,128);for(const m of q.l){m.material.map?.dispose();m.material.map=t;m.material.needsUpdate=true}}
+  function ponSala(k,txt,col){const q=tls[k];if(!q||q.t===txt)return;q.t=txt;const t=letrero(txt||'—',col||(txt?(txt.includes('/')?'#4b5563':cSala(txt)):'#4b5563'),'#fff',256,128);for(const m of q.l){m.material.map?.dispose();m.material.map=t;m.material.needsUpdate=true}}
   /* salidas del 4.70 */
   for(const [z,t,c,s] of [[-11,'Migración','#1457b8','Llegadas internacionales'],[11.4,'Llegadas nacionales','#e8710a','Salida y equipaje']]){const m=new T.Mesh(new T.PlaneGeometry(5.4,1.1),new T.MeshBasicMaterial({toneMapped:false,map:letrero(t,c,'#fff',640,130,s),side:T.DoubleSide}));m.position.set(149.6,2.5,z);m.rotation.y=-Math.PI/2;G47.add(m)}
 
@@ -204,30 +205,18 @@ export function creaEscena(render){
 
   /* ---- aviones ---- */
   const aviones={};
-  function hazAvion(ancho){const g=new T.Group(),L=new Lote(),r=ancho?2.9:2,l=ancho?58:37.5,env=ancho?30:17,cy=ancho?5.4:3.95;
-    const pr=[];for(let i=0;i<=40;i++){const u=i/40;let q=1;if(u<.13)q=Math.sqrt(1-Math.pow(1-u/.13,2));else if(u>.68)q=Math.max(.06,1-Math.pow((u-.68)/.32,1.7)*.94);pr.push(new T.Vector2(Math.max(.02,q*r),u*l))}
-    const fus=new T.LatheGeometry(pr,28);fus.rotateX(-Math.PI/2);{const p=fus.attributes.position;for(let i=0;i<p.count;i++){const u=-p.getZ(i)/l;if(u>.68)p.setY(i,p.getY(i)+Math.pow((u-.68)/.32,1.6)*r*.62)}fus.computeVertexNormals()}fus.translate(0,cy,0);L.pon(M.avion,fus);
-    const ala=(pts,y,e,mat)=>{const s=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1])));const q=new T.ExtrudeGeometry(s,{depth:e,bevelEnabled:false});q.rotateX(-Math.PI/2);q.translate(0,y,0);L.pon(mat,q)};
-    for(const s of [-1,1]){ala([[s*r*.7,l*.35],[s*env,l*.35+env*.52],[s*env,l*.35+env*.52+1.5],[s*r*.7,l*.35+(ancho?12:7)]].map(p=>[p[0],p[1]]),cy-r*.5,.32,M.avion);
-      ala([[s*.4,l*.88],[s*env*.36,l*.94],[s*env*.36,l*.97],[s*.4,l*.97]],cy+r*.55,.18,M.avion);
-      const n=new T.CylinderGeometry(ancho?1.6:1.05,ancho?1.35:.85,ancho?5.4:3.6,18);n.rotateX(Math.PI/2);n.translate(s*env*.34,cy-r*.98,-(l*.35+env*.05));L.pon(M.motor,n);
-      for(const z of [l*.48])L.caja(M.goma,s*(r+.8)-.5,s*(r+.8)+.5,0,1.15,-z-.6,-z+.6);
-      /* ventanillas */
-      for(let z=l*.13;z<l*.76;z+=1.05)L.caja(M.oscuro,s*(r-.02),s*(r+.015),cy+.45,cy+.85,-z-.14,-z+.14)}
-    L.caja(M.oscuro,-r*.52,r*.52,cy+r*.3,cy+r*.55,-l*.032,-l*.018);L.caja(M.goma,-.3,.3,0,.8,-l*.14-.4,-l*.14+.4);L.cil(M.motor,0,-l*.14,.12,.4,cy-r*.8,8);for(const s of [-1,1])L.cil(M.motor,s*(r+.8),-l*.48,.18,.5,cy-r*.6,8);
-    /* puerta delantera izquierda, abierta hacia el puente */
-    L.caja(M.oscuro,r*.93,r+.03,cy-.55,cy+1.4,-(ancho?7:5)-.5,-(ancho?7:5)+.5);
-    L.a(g);const cola=new T.Shape([[0,0],[ancho?9:6.2,ancho?9.5:6.2],[ancho?12:8.2,ancho?9.5:6.2],[ancho?10.5:7,0]].map(p=>new T.Vector2(...p)));const cg=new T.ExtrudeGeometry(cola,{depth:.3,bevelEnabled:false});cg.rotateY(Math.PI/2);cg.translate(-.15,cy+r*.75,-l*.8);
-    const mc=new T.MeshStandardMaterial({color:'#444',roughness:.4});g.add(new T.Mesh(cg,mc));g.userData={mc,r,p:ancho?7:5};return g}
-  for(const p in PUENTE){const b=PUENTE[p],A={};for(const w of [0,1]){const g=hazAvion(!!w);G0.add(g);g.visible=false;g.rotation.y=Math.atan2(b.f[0],b.f[1]);const r=g.userData.r+.15,lx=b.f[1],lz=-b.f[0];g.userData.o=[b.D[0]-lx*r+b.f[0]*g.userData.p,b.D[1]-lz*r+b.f[1]*g.userData.p];A[w]=g}aviones[p]=A}
-  const COLA={LA:'#2a0f87',AV:'#d3222a',JA:'#5b2d90',P5:'#0f3f94',CM:'#1b4f9c',DL:'#a71930',LH:'#0b2359',UX:'#1f6fb2',DM:'#e2527a',VH:'#111',VB:'#4aa02c','9R':'#1a7bbf'};
-  function ponAvion(p,v,entra){const A=aviones[p],b=PUENTE[p];for(const w of [0,1]){const g=A[w],on=!!v&&+!!v.ancho===w;g.visible=on;if(on){const d=(1-entra)*70;g.position.set(g.userData.o[0]-b.f[0]*d,0,g.userData.o[1]-b.f[1]*d);g.userData.mc.color.set(COLA[v.al]||'#5a6672')}}ponTele(p,v?Math.max(0,(entra-.98)/.02):0,v&&v.ancho)}
+  for(const p in PUENTE){const b=PUENTE[p],A={};for(const w of [0,1]){const g=hazAvion(!!w,M);G0.add(g);g.visible=false;g.rotation.y=Math.atan2(b.f[0],b.f[1]);const r=g.userData.r+.15,lx=b.f[1],lz=-b.f[0];g.userData.o=[b.D[0]-lx*r+b.f[0]*g.userData.p,b.D[1]-lz*r+b.f[1]*g.userData.p];A[w]=g}aviones[p]=A}
+  function ponAvion(p,v,entra){const A=aviones[p],b=PUENTE[p];for(const w of [0,1]){const g=A[w],on=!!v&&+!!v.ancho===w;g.visible=on;if(on){const d=(1-entra)*70;g.position.set(g.userData.o[0]-b.f[0]*d,0,g.userData.o[1]-b.f[1]*d);g.userData.ponAero(v.al);g.userData.equipo.visible=entra>.985}}ponTele(p,v?Math.max(0,(entra-.98)/.02):0,v&&v.ancho)}
   /* ---- buses para los embarques remotos ---- */
   const buses={};for(const p in PUENTE){const b=PUENTE[p],E=b.fijo[b.fijo.length-1],g=new T.Group(),L=new Lote();L.caja(M.bus,-1.5,1.5,.45,3.1,-6.5,6.5);L.caja(M.oscuro,-1.53,1.53,1.4,2.6,-6.1,6.1);for(const z of [-4,4])L.caja(M.goma,-1.55,1.55,0,.95,z-.5,z+.5);L.a(g);g.position.set(E[0]+b.esc[0]*2.35,0,E[1]+b.esc[1]*2.35);g.rotation.y=Math.atan2(b.esc[0],b.esc[1])+Math.PI/2;g.visible=false;G0.add(g);buses[p]=g}
   rampas(0);
+  /* correa entre la guía y el canino */
+  const cor=[0,1].map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.012,.012,1,5),M.goma);m.visible=false;S.add(m);return m}),va=new T.Vector3(),vb=new T.Vector3(),arr=new T.Vector3(0,1,0);
+  function ponCorrea(i,g,c,off){const y=f=>Y47+f*(DY+off);va.set(g[0]-Math.cos(g[3])*.22,y(g[2])+.86,g[1]+Math.sin(g[3])*.22);vb.set(c[0]+Math.sin(c[3])*.06,y(c[2])+.47,c[1]+Math.cos(c[3])*.06);const m=cor[i];m.visible=va.distanceTo(vb)<3;m.position.lerpVectors(va,vb,.5);m.scale.y=va.distanceTo(vb);m.quaternion.setFromUnitVectors(arr,vb.sub(va).normalize())}
+  const correas=n=>{for(let i=n;i<2;i++)cor[i].visible=false};
 
   /* ---- luz según la hora: en Bogotá amanece y anochece cerca de las 6 ---- */
   const cD=new T.Color('#bcd7ea'),cN=new T.Color('#0c1522'),cT=new T.Color('#e9a877');S.background=new T.Color();S.fog=new T.Fog('#fff',190,420);
   function hora(t){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d);S.background.copy(cN).lerp(cD,d).lerp(cT,c*.5);S.fog.color.copy(S.background);sol.intensity=.2+1.9*d;hemi.intensity=.55+.35*d;S.environmentIntensity=.4+.2*d;M.cielo.emissiveIntensity=1.25-.45*d;sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,30+80*d,45)}
-  return {S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,buses,rampas,hora,M,H4,H8}
+  return {S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,buses,rampas,hora,M,H4,H8}
 }
