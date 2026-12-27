@@ -1,5 +1,11 @@
 # Historial
 
+## Swing gate: ventana 3D con pasajeros
+- Ventana nueva **3D**: el muelle por dentro, con los niveles 4.70 y 8.70, salas, puertas, esclusas, rampas, puentes y aviones, hecho sobre los planos.
+- Los pasajeros desembarcan y embarcan con los mismos vuelos, horas, puertas y colores de la app. Si una puerta se cierra o se daña, la gente espera.
+- Tocas un vuelo o un pasajero y lo acompañas, desde atrás o con sus ojos. Tocas una puerta del 4.70 y se abre o se cierra.
+- Debajo salen cuántos pasajeros han pasado de cada tipo y el próximo cambio de puertas.
+
 ## Swing gate: textos editables
 - **☰ Menú → 🔤 Editar textos**: tocas un texto y lo cambias. También sale en el Editor de textos del menú principal.
 

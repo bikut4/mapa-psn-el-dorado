@@ -873,6 +873,14 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 .pasosCaja li.rel{font-weight:700}
 .pasosCaja li.rel::marker{color:var(--acc)}
 </style>
+<section id="sec3D">
+  <div class="v3" id="v3"><p class="v3c">Cargando el modelo 3D…</p></div>
+  <details class="info"><summary>ⓘ Cómo se usa y qué es supuesto</summary>
+    <p><b>Moverse:</b> con un dedo se desplaza; con dos se acerca y se gira. En el computador, clic izquierdo desplaza, clic derecho gira y la rueda acerca. <b>Toca un vuelo o un pasajero</b> para acompañarlo; <b>toca una puerta del 4.70</b> para abrirla o cerrarla, igual que en el plano.</p>
+    <p><b>Sale de tus planos y de la app:</b> la distribución de los dos niveles, las puertas y esclusas, los puentes, las bandas, los vuelos, las horas, los recorridos del 4.70 y las alertas.</p>
+    <p><b>Es supuesto:</b> 150 pasajeros por avión de un pasillo y 240 por avión de dos; paso de 72 m por minuto; las rampas de ida y vuelta entre el 8.70 y el 4.70 (deducidas de las franjas junto a la fachada); el camino desde el filtro hasta cada sala del 8.70; las medidas, tomadas de las fotos con un ancho de muelle de 28,6 m, y los acabados, sillas y locales.</p>
+  </details>
+</section>
 <section class="informe" id="secInf">
   <div class="infBar"><span class="mut" id="infSub"></span><button type="button" class="btn" id="infPrint">🖨 Imprimir o guardar PDF</button></div>
   <div id="infCuerpo"></div>
@@ -923,6 +931,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     ['p870','Plano 8.70 · salas de embarque',[niv[1],pl[2]],null,1],
     ['conj','Tablero de los dos niveles',[q('#secTab')],null,1],
     ['corte','Corte de los dos niveles',[q('#secConj')],null,1],
+    ['m3d','Modelo 3D del muelle',[q('#sec3D')],null,1],
     ['semana','Semana y día',[q('.semana')],'semTit'],
     ['avisos','Vuelos, choques y avisos',[q('section.dos')],'avTit'],
     ['carga','Cargar la operación del día',[q('section.carga')]],
@@ -940,13 +949,14 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
      [clave, nombre corto, título, para quién, secciones, pasos del cambio de sala que más le tocan, nota de esos pasos] */
   const V=[
     ['planos','Planos','Planos de los dos niveles','Para quien abre y cierra puertas y esclusas en el turno.',['p470','p870','conj','corte'],[2,4],'El plano marca qué puertas cerrar (paso 2) y cuáles abrir (paso 4).'],
+    ['v3d','3D','Modelo 3D con pasajeros','Para ver cómo se mueve la gente por el muelle a la hora elegida, con las mismas puertas, salas y vuelos de los planos.',['m3d'],[1,2,3,4,5],'En el 3D se ve salir al último pasajero (paso 1), cerrarse y abrirse las puertas (pasos 2 y 4) y entrar al primero del vuelo siguiente (paso 5).'],
     ['oper','Operación','Operación del día','Para quien programa el día, revisa los choques y atiende a los pasajeros.',['semana','avisos','carga','pant'],[1,5],'La lista de vuelos dice cuándo termina una operación (paso 1) y cuándo empieza la siguiente (paso 5).'],
     ['herr','Herramientas','Herramientas','Para probar recorridos y resolver puertas dañadas antes de mover algo.',['simu','reco','danos'],[2,3,4],'Úsalas para saber qué cerrar, qué tramos esterilizar y qué abrir (pasos 2 a 4).'],
     ['anal','Análisis','Análisis del día','Para supervisión: cómo debieron estar las salas y las puertas, hora por hora.',['tl','gantt','sim'],[3],'Las líneas de tiempo muestran cuánto tiempo queda para esterilizar entre un vuelo y el siguiente (paso 3).'],
     ['inf','Informe','Informe para reuniones','Todo el swing gate del día en una vista para presentar: afectaciones, uso, horarios clave y tiempos.',['inf'],[1,2,3,4,5],'El informe muestra cuándo conviene hacer cada cambio de sala y si alcanzó el tiempo para todos los pasos.'],
     ['ref','Referencia','Referencia','Lapsos entre vuelos, fuentes y lo que se leyó de los planos.',['lectura','fuentes'],[3],'Los lapsos sugeridos son el tiempo que hay para el cambio de sala, sobre todo para esterilizar (paso 3).']];
   const VDE={};for(const v of V)for(const k of v[4])VDE[k]=v[0];
-  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
+  let pref={vis:{corte:false},open:{p470:true,p870:true,conj:true},ven:'planos'};try{const g=JSON.parse(localStorage.getItem('swingVista')||'null');if(g&&g.vis&&g.open)pref=g}catch(_){}if(pref.open.conj===undefined)pref.open.conj=true;if(pref.open.m3d===undefined)pref.open.m3d=true;if(pref.vis.corte===undefined)pref.vis.corte=false;if(!V.some(v=>v[0]===pref.ven))pref.ven='planos';
   const guarda=()=>{try{localStorage.setItem('swingVista',JSON.stringify(pref))}catch(_){}};
   const main=q('main'),secs={};
   /* barra de ventanas, antes de la primera sección */
@@ -975,7 +985,7 @@ const VISTA=(()=>{const q=x=>document.querySelector(x),niv=document.querySelecto
     for(const k in secs)secs[k].d.classList.toggle('fueraVen',VDE[k]!==w);
     for(const k in cabezas)cabezas[k].hidden=k!==w;
     for(const b of barra.children){const on=b.dataset.ven===w;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')}
-    document.body.dataset.ven=w;guarda();if(menu&&!menu.hidden)pintaMenu(w);
+    document.body.dataset.ven=w;guarda();document.dispatchEvent(new Event('swven'));if(menu&&!menu.hidden)pintaMenu(w);
     if(!quieto){const r=barra.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)barra.scrollIntoView({block:'start',behavior:'smooth'})}};
   barra.onclick=e=>{const b=e.target.closest('button');if(b)ponVen(b.dataset.ven)};
   /* ventana del cambio de sala, con los pasos que más le tocan a cada una */
@@ -1957,9 +1967,10 @@ document.querySelector('.tl').addEventListener('click',e=>{
 });
 
 /* ---------- reproducir el día ---------- */
-let reloj=null,paso=350;
+let reloj=null,paso=350,V3=null;
 function parar(){clearInterval(reloj);reloj=null;$('play').textContent='▶ Reproducir'}
 $('play').onclick=()=>{
+  if(V3&&VISTA.ven()==='v3d'){V3.play();return}
   if(reloj){parar();return}
   if(!st.acc.length)return;
   const t0=Math.floor(Math.min(...st.acc.map(a=>a.ini))/5)*5-10,t1=Math.max(...st.acc.map(fin))+10;
@@ -2039,6 +2050,7 @@ $('est470').addEventListener('click',e=>{const d=e.target.closest('[data-door]')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden)cerrarPop()});
 
 /* ---------- lista, avisos, línea de tiempo y tabla de 8.70 ---------- */
+function titulo(R){const n=R.vis.length;$('titulo').textContent=n?`${n} ${n===1?'vuelo':'vuelos'} en 4.70 a las ${hhmm(st.t)} · ${R.abiertas.size} ${R.abiertas.size===1?'puerta abierta':'puertas abiertas'}`:`Sin vuelos en 4.70 a las ${hhmm(st.t)}`;}
 function pintar(){
   GIRA=window.__gira?window.__gira():false;
   for(const b of document.querySelectorAll('.zoom .gira'))b.textContent=GIRA?'⟳ Ver horizontal':'⟳ Ver vertical';
@@ -2046,8 +2058,7 @@ function pintar(){
   plano(R,rev);panelPuertas(R);plano870(rev);planoConj(R,rev);renderTablero(R,rev);renderPantalla(R);renderDanos();renderSim();renderReco();pintarSemana();
   $('vueTit').textContent=`Vuelos del día (${st.acc.length})`;
   $('hora').textContent=hhmm(st.t);
-  const n=R.vis.length;
-  $('titulo').textContent=n?`${n} ${n===1?'vuelo':'vuelos'} en 4.70 a las ${hhmm(st.t)} · ${R.abiertas.size} ${R.abiertas.size===1?'puerta abierta':'puertas abiertas'}`:`Sin vuelos en 4.70 a las ${hhmm(st.t)}`;
+  titulo(R);
   const orden=st.acc.map((a,i)=>({...a,i})).sort((a,b)=>a.ini-b.ini);
   $('lista').innerHTML=orden.length?orden.map(a=>`<li class="${activa(a)?'':'off'} ${rev.malas.has(a.i)?'mal':rev.aler.has(a.i)?'avi':''}"><span class="c" style="background:${colA(a)}"></span><div><b>PSN ${esc(a.psn)} · ${NOM[a.acc]} ${NOM[a.tipo]}${a.v?' · '+esc(a.v):''}</b>${a.f?` <span class="mut" style="font-size:12px">(${esc(FUENTE[a.f]||a.f)})</span>`:''}<small>${a.bus&&a.acc==='des'?'Desembarque remoto en bus: no usa los pasillos del 4.70':a.bus?'Bus a remota desde la sala '+(SALA_PUNTA.includes(a.psn)?'C7/B7 (4.70)':esc(sala(a))+' (8.70)'):a.acc==='des'?'Desembarca en 4.70':SALA_PUNTA.includes(a.psn)?'Sala C7/B7 (4.70)':'Sala '+esc(sala(a))+' (8.70)'} · ingreso ${hhmm(a.ini)}, hasta ${hhmm(fin(a))}</small></div><button type="button" data-i="${a.i}" aria-label="Quitar">✕</button></li>`).join(''):'<li><span></span><div class="mut">Sin vuelos. Toca una posición en el plano para agregar uno.</div></li>';
   $('notaEj').textContent=st.ej?'Ejemplo de muestra para ver cómo funciona; no son vuelos reales. Se borra al agregar el primero tuyo.':'';
@@ -2062,6 +2073,7 @@ function pintar(){
   lineaSalasPuertas();
   $('t').value=st.t;
   if(st.semana&&!st.ej)st.semana[st.dia].acc=st.acc;
+  if(V3)V3.sync();
   try{localStorage.setItem('swingSemana3',JSON.stringify(st))}catch(e){}
   VISTA.resumen();
 }
@@ -2257,7 +2269,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
   ['#est470','Las puertas',`Arriba de cada plano van las puertas: ${B('B4','abierta')} abierta y ${B('B9','suave')} cerrada. Tócala para forzarla; otra vez vuelve a automático. Si el cambio mezcla flujos, sale un aviso.`,'p470'],
   ['#plano','El plano',`Las líneas punteadas son desembarques y las continuas, embarques. ${B('🚌','suave')} = remoto en bus · ${B('⚠','alerta')} = error, no puede operar normal · ${B('△','avisoD')} = alerta, se puede operar pero hay que revisar. Toca un avión para agregar un embarque o desembarque.`,'p470'],
   ['#leyD','Los colores',`Quedan fijos arriba, con la hora, para que siempre sepas qué significa cada color.${COLS}`],
-  ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
+  ['#ventanas','Las ventanas',`La app está repartida en ventanas: ${B('Planos','suave')} ${B('3D','suave')} ${B('Operación','suave')} ${B('Herramientas','suave')} ${B('Análisis','suave')} ${B('Referencia','suave')}. Cada una trae su botón ${B('ⓘ Qué se hace en cada cambio de sala','suave')}, con los pasos que más le tocan.`],
   ['#menuBtn','El menú',`En ${B('☰ Opciones','suave')} eliges qué ver dentro de cada ventana. En ${B('⚙ Ajustes','suave')} están la velocidad, ${B('⚙ Personalizar la vista','suave')} y esta guía.`],
   [()=>matchMedia('(max-width:700px)').matches?'#menuBtn':'#guiaBtn','Volver a esta guía',`Con ${B('ⓘ Guía','suave')} vuelves a ver esta guía${matchMedia('(max-width:700px)').matches?' (en el teléfono está en ☰ Opciones → ⚙ Ajustes → ⓘ Cómo usar la app)':''}.`]];
  let k=0,nivAntes=null,venAntes=null;const g=document.getElementById('guia'),q=id=>document.getElementById(id),foco=q('guiaFoco'),caja=q('guiaCaja');
@@ -2282,6 +2294,31 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
  addEventListener('resize',()=>{if(!g.hidden)ubica()});addEventListener('scroll',()=>{if(!g.hidden)ubica()},{passive:true});
  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(visto!=='2')setTimeout(abre,500);}
+/* ---------- ventana 3D: el modelo vive en sg3d.js (se arma desde src3d/) y solo se carga al abrirla ---------- */
+{const api={st:()=>st,rutear,reglaEsc,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
+  firma:()=>st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')+(a.v||'')).join(';')+JSON.stringify(st.man)+JSON.stringify(st.danos||{}),
+  rango(){if(!st.acc.length)return [0,1440];return [Math.min(...st.acc.map(a=>a.ini))-10,Math.max(...st.acc.map(fin))+10]},
+  /* mueve la hora de la página; completo = repinta todo, si no, solo el reloj */
+  ponT(t,completo){st.t=completo?Math.round(t):Math.floor(t);if(completo)pintar();else{$('hora').textContent=hhmm(st.t);$('t').value=st.t;titulo(rutear(st.t))}},
+  boton(a){clearInterval(reloj);reloj=null;$('play').textContent=a?'⏸ Pausar':'▶ Reproducir'},
+  /* primer momento en que cambia alguna puerta o esclusa */
+  proximo(t){const c=cadena(),k=Math.floor(t/5)*5,ab=r=>new Set([...r.abiertas,...r.esc].filter(x=>!ESPASO.has(x)));const A=ab(rutear(t));
+    for(let q=Math.max(k+5,c.t0);q<c.t1;q+=5){const B=ab(c.m.get(q)),abre=[...B].filter(x=>!A.has(x)),cierra=[...A].filter(x=>!B.has(x));if(abre.length||cierra.length)return {t:q,abre,cierra}}return null},
+  /* avión que está en la posición: el mismo desde que entra hasta que sale; entra = 0 afuera, 1 en la posición */
+  avion(p,t){const g=new Map();st.acc.forEach((a,i)=>{if(a.psn!==p||a.bus)return;const k=a.r||'i'+i;const x=g.get(k)||{i,a0:1e9,a1:-1e9};if(a.acc==='des'){x.a0=Math.min(x.a0,a.ini);x.des=1}else{x.a1=Math.max(x.a1,fin(a));x.emb=1;x.a0=Math.min(x.a0,a.ini)}x.i=i;g.set(k,x)});
+    const L=[...g.values()].sort((x,y)=>x.a0-y.a0);
+    for(let j=0;j<L.length;j++){const x=L[j],an=L[j-1],sg=L[j+1];const e=x.des?x.a0-3:Math.max(an?(an.emb?an.a1:an.a0)+8:-1e9,x.a0-240),s=x.emb?x.a1:sg?sg.a0-12:1e9;
+      if(t<e||t>s+3)continue;const s1=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};return {i:x.i,entra:Math.min(x.des||e>x.a0-239?s1((t-e)/2.6):1,1-s1((t-s)/3))}}
+    return null}};
+ let pide=0;
+ const carga=()=>{if(V3||pide)return;pide=1;const caja=$('v3');
+   const falla=t=>{caja.innerHTML=`<p class="v3c">${t}</p>`;pide=0};
+   const crea=()=>{try{V3=window.SG3D.crea(caja,api);window.__v3=V3}catch(e){console.warn(e);falla('Este navegador no pudo abrir el modelo 3D (necesita WebGL). Las demás ventanas funcionan igual.')}};
+   if(window.SG3D){crea();return}
+   /* primero el archivo de al lado; si esta página es una copia suelta, el publicado */
+   const L=['sg3d.js','https://bikut4.github.io/mapa-psn-el-dorado/swing-gate/sg3d.js'],trae=i=>{const s=document.createElement('script');s.src=L[i];s.onload=()=>window.SG3D?crea():falla('No se pudo cargar el modelo 3D.');s.onerror=()=>{s.remove();if(i+1<L.length)trae(i+1);else falla('No se pudo cargar el modelo 3D. Revisa la conexión y vuelve a abrir esta ventana.')};document.head.append(s)};trae(0)};
+ const mira=()=>{const on=VISTA.ven()==='v3d';if(on){if(reloj)parar();const d=$('sec3D').closest('details');if(!d.hidden)d.open=true;carga()}if(V3)V3.ver(on)};
+ document.addEventListener('swven',mira);document.addEventListener('estilo',()=>setTimeout(()=>V3&&V3.tema(),50));setTimeout(mira,0)}
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(arrancar):arrancar(window.claude?.hot?.data);
 }
@@ -2467,6 +2504,36 @@ details.sec .cuerpo h2.oculto{display:none}
 /* teléfono: todos los colores a la vista (en dos líneas, con nombres cortos), sin tener que deslizar */
 @media(max-width:700px),(max-height:500px){.leyFija{flex-wrap:wrap;gap:2px 10px;font-size:12px;padding-bottom:2px}.leyFija i{width:14px}.leyFija em{font-size:0}.leyFija em::after{content:attr(data-c);font-size:12px}}
 .simPre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}.simPre label{font-weight:700;font-size:15px}.simPre select{min-height:44px;max-width:100%;flex:1 1 320px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}.simPre .mut{flex-basis:100%;font-size:14px}
+/* ===== ventana 3D ===== */
+body[data-ven=v3d] #nivSel,body[data-ven=v3d] details.sec[data-k=m3d]>summary{display:none}
+.v3{margin-top:8px}.v3c{padding:60px 16px;text-align:center;color:var(--mut);background:var(--card);border-radius:18px}
+.v3m{position:relative;height:clamp(420px,74vh,820px);border-radius:18px;overflow:hidden;background:#bcd7ea;color:var(--ink);isolation:isolate}
+.v3m:fullscreen,.v3m.v3todo{height:100%;border-radius:0}.v3m.v3todo{position:fixed;inset:0;z-index:2147483001}
+.v3m canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.v3t{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}.v3t>*{pointer-events:auto}
+.v3t .seg{width:auto;margin:0;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.18)}.v3t .seg button{flex:none;min-height:40px;padding:0 11px;font-size:14px;white-space:nowrap}.v3t .seg button.on{background:var(--ink);color:var(--bg)}
+.v3m select,.v3b{min-height:42px;border:0;border-radius:11px;background:var(--card);color:var(--ink);font:600 14px/1 system-ui,sans-serif;padding:0 10px;box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+.v3cam{max-width:230px;flex:0 1 230px;min-width:120px}.v3full{margin-left:auto;font-size:18px!important;min-width:44px}
+.v3al{position:absolute;left:8px;top:60px;max-width:min(440px,calc(100% - 16px));background:var(--bad);color:#fff;border-radius:11px;padding:7px 11px;font-size:13.5px;line-height:1.35;pointer-events:none}.v3al[hidden],.v3seg[hidden]{display:none}
+.v3p{position:absolute;left:8px;right:8px;bottom:8px;display:grid;gap:6px;pointer-events:none}.v3p>*{pointer-events:auto;min-width:0}
+.v3f{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:1px}.v3f::-webkit-scrollbar{display:none}
+.v3f button{flex:none;text-align:left;border:0;border-left:6px solid var(--c);border-radius:11px;background:var(--card);color:var(--ink);padding:6px 11px;min-height:46px;font-size:14px;line-height:1.25;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.v3f button small{display:block;font-size:12.5px;color:var(--mut)}.v3f button.mal small{color:var(--bad);font-weight:700}.v3f button.on{outline:3px solid var(--c)}
+.v3n{background:var(--card);border-radius:11px;padding:9px 12px;font-size:14px;color:var(--mut)}
+/* sticky: así el botón ☰ Menú sabe que hay una barra abajo y se sube */
+.v3r{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:6px 8px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.v3r .btn{min-height:42px;min-width:48px;padding:0}.v3h{font-size:20px;font-variant-numeric:tabular-nums}.v3r input{flex:1;min-width:40px;accent-color:var(--acc)}.v3r select{box-shadow:none;background:var(--bg)}
+.v3seg{position:absolute;left:8px;right:8px;top:60px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}.v3seg>*{pointer-events:auto}.v3seg span{background:rgba(15,23,42,.82);color:#fff;border-radius:11px;padding:9px 12px;font-size:14px;font-weight:600}
+.v3seg:not([hidden])~.v3p .v3f{opacity:.94}.v3al:not([hidden])+.v3seg{top:120px}
+.v3inf{margin:10px 2px 0;font-size:15px}.v3inf p{margin:8px 0}.v3ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.v3k{background:var(--card);border-radius:14px;border-left:6px solid var(--c);padding:8px 12px}.v3k b{display:block;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}.v3k span{font-size:13px;color:var(--mut);line-height:1.3;display:block}
+.v3ir{min-height:38px;font-size:14px}
+@media(max-width:700px){.v3m{height:calc(100dvh - 190px);min-height:440px}.v3t .seg{flex:1 1 100%}.v3t .seg button{flex:1 1 auto;padding:0 4px}.v3cam{flex:1 1 0}.v3al{top:104px;font-size:12.5px}.v3seg{top:104px}.v3al:not([hidden])+.v3seg{top:170px}.v3r{margin-right:0}.v3ks{grid-template-columns:1fr 1fr}}
+.v3ley{display:none;flex-wrap:wrap;gap:3px 12px;justify-self:start;background:var(--card);border-radius:11px;padding:5px 11px;font-size:12.5px}.v3ley i{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px}
+.v3m:fullscreen .v3ley,.v3m.v3todo .v3ley{display:flex}
+/* en el teléfono la hora ya está dentro del modelo: arriba solo queda fija la franja de colores */
+@media(max-width:700px){body[data-ven=v3d] .reloj>:not(.leyFija){display:none}body[data-ven=v3d] .venCab p{display:none}}
+@media print{.v3{display:none}}
 .ventanas{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding:4px 2px;scrollbar-width:none}
 .ventanas::-webkit-scrollbar{display:none}
 .ventanas button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;font-size:15px;font-weight:500}

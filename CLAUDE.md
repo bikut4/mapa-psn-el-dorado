@@ -213,6 +213,17 @@ o se dejan como están.
   menú de inicio y se guardan en `swingPerso.pal`). Las variables `--bg`, `--card`, `--ink`, `--mut`,
   `--line` apuntan a las del manual al final del archivo. Si cambias `estilo.js`, cámbialo en los tres.
 
+## Swing gate en 3D
+
+- La ventana **3D** de `swing-gate/index.html` carga `swing-gate/sg3d.js` solo al abrirla. Ese archivo es **generado**
+  (three.js incluido): no se lee ni se edita. El código está en `swing-gate/src3d/`: `geo.js` (medidas en metros, puertas,
+  recorridos y salas), `flujo.js` (dónde va cada pasajero a cada hora, sin guardar estado), `escena.js` (edificio y
+  aviones), `gente.js` (personas) y `main.js` (cámara, controles y textos). Se arma con `bash tools/build3d.sh`.
+- El 3D no calcula puertas ni recorridos: los pide a la página con el objeto `api` (bloque «ventana 3D» de `index.html`).
+  Una puerta nueva o una regla nueva se cambia en la página; en `geo.js` solo va su lugar.
+- Supuestos escritos en pantalla: 150 y 240 pasajeros por avión, paso de 72 m/min, rampas de ida y vuelta y camino del
+  filtro a cada sala del 8.70.
+
 ## Textos editables (v129)
 
 - `swing-gate/index.html` lleva en el `<head>` una **copia idéntica** de `src/textos.js` de `bikut4/mapa-psn-el-dorado-ocupacion`
