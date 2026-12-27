@@ -13,29 +13,37 @@ export const PUENTE={
   '17':{x:28.5,s:1,r:1,fijo:[[28.5,36]],D:[36,41.5],f:[0,-1],esc:[-7,0]},
   '15':{x:94.4,s:1,r:1,fijo:[[94.4,34]],D:[102,40],f:[0,-1],esc:[-7,0]},
   '19':{x:5.8,s:1,r:0,fijo:[[6.4,33],[-8.5,33]],D:[-14,53],f:[1,0],esc:[0,-7]},
-  '20':{x:.7,s:0,r:0,fijo:[[-21,.7]],D:[-26.5,5],f:[1,0],esc:[0,-7]}
+  '20':{x:0,s:0,r:0,fijo:[[-21,0]],D:[-26.5,5],f:[1,0],esc:[0,-7]}
 };
 export const RAMPA=26; /* largo de cada tramo de rampa, de las franjas junto a la fachada */
 
 /* puertas del 4.70: centro, eje al que mira (x o z) y ancho del tabique que cierran */
 export const PTA={
-  B6:{x:1.6,z:-6,e:'z',a:3.2},B7:{x:1.6,z:6.5,e:'z',a:3.2},
+  B6:{x:1.6,z:-6,e:'z',a:3.2},B7:{x:1.6,z:7.6,e:'z',a:3.2},
   B5:{x:40.5,z:-11.95,e:'x',a:4.7},B3:{x:55.4,z:-11.15,e:'x',a:6.3},B1:{x:143.3,z:-11,e:'x',a:6.6},
   B8:{x:23.3,z:12.15,e:'x',a:4.3},B9:{x:55.4,z:11.3,e:'x',a:6},B10:{x:132.5,z:11.4,e:'x',a:5.8},
   B4:{x:50.85,z:-.7,e:'z',a:5.3},B2:{x:127.5,z:6.1,e:'z',a:7},
   A21:{x:36,z:-9.6,e:'z',a:1.8},A18:{x:36,z:10,e:'z',a:1.8}
 };
 /* esclusas y puertas del 8.70. Las que la app maneja van en ESCL; las otras son las del plano que solo se dibujan. */
-export const ESCL={A16:{x:33.8,z:-3.4,e:'x',a:2.4},A17:{x:36.9,z:-1.9,e:'x',a:2.2},A22:{x:37.2,z:2.4,e:'z',a:2.2},
-  A23:{x:33.8,z:4.1,e:'x',a:3.2},A13:{x:46.8,z:-5.9,e:'z',a:2.4},A10:{x:80.7,z:-5.9,e:'z',a:2.4}};
-export const LIBRES={A24:{x:47.3,z:5.8,e:'z',a:2.4},A20:{x:90,z:5.8,e:'z',a:2.4},A1:{x:129.8,z:-6.8,e:'z',a:2.4}};
+export const ESCL={A16:{x:33.8,z:-3.9,e:'x',a:2.2},A17:{x:37,z:-1.6,e:'z',a:2.2},A22:{x:37,z:2.4,e:'z',a:2.2},
+  A23:{x:33.8,z:4.1,e:'x',a:2.8},A13:{x:46.8,z:-5.9,e:'z',a:2.4},A10:{x:80.7,z:-5.9,e:'z',a:2.4}};
+export const LIBRES={A24:{x:47.3,z:5.8,e:'z',a:2.4},A20:{x:95,z:5.8,e:'z',a:2.4},A1:{x:129.8,z:-6.8,e:'z',a:2.4},
+  A12:{x:49.5,z:-4.75,e:'x',a:2.2},A28:{x:82,z:5.8,e:'z',a:2.4}};
+/* de emergencia: siempre cerradas */
+export const EMER8={A14:{x:33.8,z:-12.9,e:'x',a:1.8},A15:{x:33.8,z:-7.2,e:'x',a:1.8},A7:{x:88.6,z:-7.6,e:'x',a:1.8},A8:{x:88.6,z:-12.9,e:'x',a:1.8}};
+/* sala C7/B7: cada puerta de embarque da a un portal de vidrio que cruza el pasillo de la punta (plano del 4.70). PA va a la 19 y
+   PB a la 20. PS son las mamparas de los costados de los portales: cerradas mientras se aborda, para que nadie tome otra ruta. */
+export const PORTAL={x:5.1,A:[4.9,7.6],B:[-1.35,1.35]};
+export const PSALA={PA:{x:5.1,z:6.25,e:'x',a:2.6},PB:{x:5.1,z:0,e:'x',a:2.6}};
+export const PLADO={PS1:{x:1.6,z:-1.35,e:'z',a:3.2},PS2:{x:1.6,z:1.35,e:'z',a:3.2},PS3:{x:1.6,z:4.9,e:'z',a:3.2}};
 
 /* piso de cada tramo del 4.70, con los mismos nombres del grafo de la app */
 export const TRAMO={
-  T:[[0,3.2,-6,2.2]],P:[[0,3.2,2.2,6.5]],
+  T:[[0,3.2,-6,2.2]],P:[[0,3.2,2.2,7.6]],
   R0:[[0,3.2,-14.3,-6],[3.2,40.5,-14.3,-9.6]],R1:[[40.5,55.4,-14.3,-9.6],[48.2,53.5,-9.6,-.7]],
   R2:[[55.4,92,-14.3,-8],[92,124,-14.3,-5.3],[124,143.3,-14.3,-7.7],[124,131,-7.7,6.1]],R3:[[143.3,150,-14.3,-7.7]],
-  L0:[[0,3.2,6.5,14.3],[3.2,23.3,10,14.3]],L1:[[23.3,55.4,10,14.3],[48.2,53.5,-.7,10]],
+  L0:[[0,3.2,7.6,14.3],[3.2,23.3,10,14.3]],L1:[[23.3,55.4,10,14.3],[48.2,53.5,-.7,10]],
   L2:[[55.4,92,8.3,14.3],[92,124,7.1,14.3],[124,132.5,8.5,14.3],[124,131,6.1,8.5]],L3:[[132.5,150,8.5,14.3]],
   H:[[3.2,36,-9.6,10]]
 };
@@ -51,14 +59,14 @@ function pasillo(s,x0,x1){const out=[[x0,zEje(s,x0),0,0,1.3]],v=EJE[s].filter(p=
 export function puente(psn,ancho){const b=PUENTE[psn],h=ancho?-.1:-1.25,F=b.fijo,z=b.s*16.5,P=[];
   P.push([b.D[0],b.D[1],0,h,.25]);
   for(let i=F.length-1;i>=0;i--)P.push([F[i][0],F[i][1],0,i===F.length-1?h*.45:h*.2,.7]);
-  if(b.s){P.push([b.x,z,0,0,.7],[b.x,b.s*MED,0,0,.6])}else P.push([0,.7,0,0,.6]);
+  if(b.s){P.push([b.x,z,0,0,.7],[b.x,b.s*MED,0,0,.6])}else P.push([0,0,0,0,.6]);
   return P}
 
 /* desembarque: sigue los nodos y pasos que calculó la app. Devuelve los puntos y dónde queda la fachada. */
 export function rutaDes(psn,ancho,nodos,pasos){
   const P=puente(psn,ancho),nb=P.length;let cur;
   const b=PUENTE[psn];
-  if(b.s){cur={s:b.s<0?'R':'L',x:b.x};P.push([b.x,zEje(cur.s,b.x),0,0,1])}else{cur={s:'T',x:1.6};P.push([1.6,.7,0,0,.8])}
+  if(b.s){cur={s:b.s<0?'R':'L',x:b.x};P.push([b.x,zEje(cur.s,b.x),0,0,1])}else{cur={s:'T',x:1.6};P.push([1.6,0,0,0,.5])}
   const une=x=>{const q=pasillo(cur.s,cur.x,x);q.shift();P.push(...q);cur.x=x};
   for(const id of pasos){const d=PTA[id];if(!d)continue;
     if(id==='B6'||id==='B7'){const s=id==='B6'?'R':'L';
@@ -91,23 +99,28 @@ export function lugares(S){const L=[];
   for(let k=0;k<160;k++){const b=S.bl[k%S.bl.length],x=b.x0-1.4+az()*(b.x1-b.x0),dz=(az()-.5)*1.3;L.push([x,b.a+dz,x,az()*6.28,b.a,0])}
   L.sillas=nS;return L}
 
-/* camino desde el filtro del terminal hasta el pasillo interior de la sala. Es un supuesto: el plano no lo dice. */
+/* camino desde el filtro del terminal hasta el pasillo interior de la sala. Es un supuesto: el plano no lo dice. Las puertas que
+   se cruzan sí salen del plano del 8.70: por el pasillo de abajo (A22) se llega al hall de la escalera, y de ahí por A17 al
+   pasillo corto de A16 y A13; por el de arriba se entra a ese pasillo corto por A12. */
 const W=(x,z,w=1)=>[x,z,1,0,w];
 export function rutaSala(psn,tipo){
-  const nal=[W(150,11.6,1.6),W(99,11.6,1.4),W(99,4.2,1)],int=[W(150,-3.6,1.8),W(103,-3.6,1.4),W(97,-4.8,.7)];
+  const nal=[W(150,11.6,1.6),W(99,11.6,1.4),W(99,4.1,1)],arriba=[W(150,-3.6,1.8),W(103,-3.6,1.4),W(97,-4.8,.7)];
   if(psn==='27')return [W(150,-3.6,1.8),W(129.8,-3.6,1),W(129.8,-6.8,.7),W(129.8,-8,.4)];
-  if(psn==='15')return [...nal,W(90,4.2,.8),W(90,5.8,.7),W(90,7,.4)];
-  const lob=tipo==='nal'?[...nal,W(38.3,4.2,.8)]:[...int,W(38.3,-4.8,.7)];
-  if(psn==='17')return tipo==='nal'?[...lob,W(33.8,4.1,.8),W(31.5,4.1,.5),W(31.5,7,.4)]:[...lob,W(38.3,4.2,.7),W(47.3,4.2,.7),W(47.3,5.8,.7),W(47.3,7,.4)];
-  if(psn==='22')return [...lob,W(38.3,-1.9,.5),W(36.9,-1.9,.6),W(35.3,-2.6,.5),W(33.8,-3.4,.6),W(32.6,-3.4,.4)];
-  if(psn==='24')return tipo==='nal'?[...lob,W(38.3,-4.8,.6),W(46.8,-4.8,.7),W(46.8,-5.9,.7),W(46.8,-7.1,.4)]:[...int,W(80.7,-4.8,.7),W(80.7,-5.9,.7),W(80.7,-7.1,.4)];
+  if(psn==='15')return [...nal,W(95,4.1,.8),W(95,5.8,.7),W(95,7,.4)];
+  const abajo=tipo==='nal'?nal:[W(150,-3.6,1.8),W(98.6,-3.6,1.2),W(98.6,4.1,1)],hall=[...abajo,W(37,4.1,.7),W(37,2.4,.6)];
+  if(psn==='17')return tipo==='nal'?[...nal,W(33.8,4.1,.8),W(31.5,4.1,.5),W(31.5,7,.4)]:[...abajo,W(47.3,4.1,.7),W(47.3,5.8,.7),W(47.3,7,.4)];
+  const corto=tipo==='nal'?[...hall,W(37,-1.6,.6)]:[...arriba,W(49.5,-4.75,.6)];
+  if(psn==='22')return [...corto,W(37,tipo==='nal'?-3.9:-4.3,.6),W(33.8,-3.9,.6),W(32.6,-3.9,.4)];
+  if(psn==='24')return tipo==='nal'?[...corto,W(37,-4.6,.6),W(46.8,-4.6,.6),W(46.8,-5.9,.7),W(46.8,-7.1,.4)]:[...arriba,W(80.7,-4.8,.7),W(80.7,-5.9,.7),W(80.7,-7.1,.4)];
   /* 19 y 20: por A22 y la escalera eléctrica a la sala C7/B7 del 4.70 */
-  return [...lob,W(38.3,3.4,.4),W(37.2,3.4,.4),W(37.2,2.4,.6),W(37.2,.4,.4),W(32.6,.4,.3),[22.6,.4,0,0,.3],[20.4,.4,0,0,.4]];
+  return [...hall,W(37,.4,.4),W(32.6,.4,.3),[22.6,.4,0,0,.3],[20.4,.4,0,0,.4]];
 }
+/* puertas del 8.70 por las que pasa un recorrido */
+export const cruza=P=>{const D={...ESCL,...LIBRES};return Object.keys(D).filter(k=>P.some(q=>q[2]>.9&&Math.hypot(q[0]-D[k].x,q[1]-D[k].z)<.3))};
 /* del pasillo interior de la sala al avión: puerta de la fachada, nodo, rampa de ida y vuelta y puente */
 export function rutaAbordo(psn,ancho,bus,a){const b=PUENTE[psn],P=[];
-  if(psn==='20')P.push([5,.7,0,0,.4],[3.2,.7,0,0,.5],[1.6,.7,0,0,.6]);
-  else if(psn==='19')P.push([5,4.5,0,0,.4],[3.2,4.5,0,0,.5],[1.6,4.5,0,0,.6],[1.6,6.5,0,0,.8],[1.6,12.15,0,0,1],[5.8,12.15,0,0,.8]);
+  if(psn==='20')P.push([6.9,a,0,0,.4],[6.9,0,0,0,.4],[5.1,0,0,0,.5],[1.6,0,0,0,.6]);
+  else if(psn==='19')P.push([6.9,a,0,0,.4],[6.9,6.25,0,0,.4],[5.1,6.25,0,0,.5],[1.6,6.25,0,0,.6],[1.6,7.6,0,0,.8],[1.6,12.15,0,0,1],[5.8,12.15,0,0,.8]);
   else{const x=b.x,s=b.s,d=b.r,z=v=>s*v;
     P.push([x,a+s*.6,1,0,.3],[x,z(12),1,0,.35],[x,z(MED),1,0,.5],[x,z(17.6),1,0,.6],[x+d*2.2,z(17.6),1,0,.6],[x+d*(2.2+RAMPA),z(17.6),.5,0,.6],[x+d*(3.6+RAMPA),z(17.6),.5,0,.4],[x+d*(3.6+RAMPA),z(15.5),.5,0,.4],[x+d*(2.2+RAMPA),z(15.5),.5,0,.6],[x+d*2.2,z(15.5),0,0,.6])}
   const q=puente(psn,ancho).reverse();

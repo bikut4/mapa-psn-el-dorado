@@ -6,7 +6,7 @@ import {creaEscena} from './escena.js';
 import {EQUIPO} from './revision.js';
 import {Gente} from './gente.js';
 import {Flujos} from './flujo.js';
-import {Y47,DY,PTA,ESCL,PUENTE,SALA} from './geo.js';
+import {Y47,DY,PTA,ESCL,LIBRES,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['todo','Dos niveles'],['470','4.70'],['870','8.70'],['real','Edificio']];
 const CAMS=[['gen','Vista general'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma']];
@@ -92,15 +92,23 @@ function crea(caja,api){
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=R.abiertas.has(id);luz(id,ab);E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=R.esc.has(id),mal=R.escMal.includes(id);luz(id,ab,deVar(R.escPor[id]));E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?(deVar(R.escPor[id])||colores.ok):'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
     /* las que no maneja la app se abren cuando su sala está en uso */
-    const rv=F.revisiones(t),PR={22:['A17','A16'],24:['A13'],17:['A23'],P:['A22']};
+    const rv=F.revisiones(t),PR={22:'A16',24:'A13',17:'A23',P:'A22'},cerca=(r,d)=>{for(let q=0;q<4;q++)if(r.pos(q,t,o)&&o.f>.9&&Math.hypot(o.x-d.x,o.z-d.z)<2.6)return true;return false};
     /* en revisión, las puertas de la sala solo abren para el equipo */
-    for(const r of rv)if(r.fase(t)<2)for(const id of PR[r.k]){let cerca=false;for(let q=0;q<4;q++)if(r.pos(q,t,o)&&o.f>.9&&Math.hypot(o.x-ESCL[id].x,o.z-ESCL[id].z)<2.6)cerca=true;luz(id,cerca,colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
-    const act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),usa=(p,k)=>act.some(v=>v.a.psn===p&&(!k||v.a.tipo===k));
-    luz('A24',usa('17','int'));luz('A20',usa('15'));luz('A1',usa('27'));
+    const act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),usan=id=>act.find(v=>v.cruza.includes(id)&&t<v.entro);
+    /* puertas de paso del plano que la app no pide: abren mientras una sala se está llenando por ahí */
+    for(const id in LIBRES)luz(id,usan(id)||rv.some(r=>r.cruza.includes(id)&&cerca(r,LIBRES[id])));
+    for(const id of ['A17','A22'])if(!R.esc.has(id)&&!dn[id]){const v=usan(id);if(v){luz(id,true,colores[v.c]);E.ponRot(id,id,colores[v.c],'#fff')}else if(rv.some(r=>r.cruza.includes(id)&&cerca(r,ESCL[id])))luz(id,true,colores.warn)}
+    for(const r of rv)if(r.fase(t)<2){const id=PR[r.k];luz(id,cerca(r,ESCL[id]),colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
+    /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */
+    const pu=api.puntaSala(t),enRev=F.R.find(r=>r.k==='P'&&t>=r.t0&&t<r.listo),cE=colores[pu.tipo+'E'];
+    for(const [id,l] of [['PA','A'],['PB','B']]){const ab=pu.abre[l],n=(pu.tipo==='nal'?'C7':'B7')+l;luz(id,ab,cE);E.ponSala(id,enRev?'EN REVISIÓN':n,enRev?'#b45309':null);E.ponRot(id,n,ab?cE:'#ffffff',ab?'#fff':'#1f2937')}
+    const pasa=id=>F.enEscena(t).some(v=>v.tr&&v.tr.some(x=>x.ok&&x.t<=t&&x.pasos.includes(id)));
+    const ab=p=>R.rutas.some(x=>x.a.acc==='emb'&&x.ok&&!x.bus&&!x.espera&&x.a.psn===p),cB=ab('20'),cA=ab('19'),cruceT=pasa('pt'); /* un embarque en bus no cierra el paso */
+    luz('PS1',!cB&&pasa('B6'));luz('PS2',!cB&&cruceT);luz('PS3',!cA&&!cB&&cruceT);
     for(const k in E.zonas){const z=E.zonas[k];let c=null;if(k[0]==='S'){const v=act.find(v=>v.a.psn===k.slice(1));if(v)c=colores[v.c]}else c=deVar(R.color[k]);z.visible=!!c&&vista!=='real';if(c)z.material.color.set(c)}
-    for(const k in SALA){const L=act.filter(v=>k==='P'?['19','20'].includes(v.a.psn):v.a.psn===k),n=[...new Set(L.map(v=>api.sala(v.a)))],P=api.PSN[k],libre=k==='P'?'C7 / B7':[P.nal,P.int].filter(Boolean).join(' / '),txt=n.length?(n.length>1?n.map(x=>x.slice(0,3)).join(' '):n[0]):libre;
+    for(const k in SALA){const L=act.filter(v=>k==='P'?['19','20'].includes(v.a.psn):v.a.psn===k),n=[...new Set(L.map(v=>api.sala(v.a)))],P=api.PSN[k],libre=k==='P'?'Sala C7 / B7':[P.nal,P.int].filter(Boolean).join(' / '),txt=n.length?k==='P'?'Sala '+n[0].slice(0,2):(n.length>1?n.map(x=>x.slice(0,3)).join(' '):n[0]):libre;
       const rk=F.R.find(r=>r.k===k&&t>=r.t0&&t<Math.max(r.listo+2,r.t1));if(rk){const ya=t>=rk.listo;E.ponSala(k,ya?rk.pasa:'EN REVISIÓN',ya?null:'#b45309');E.ponRot('S'+k,ya?rk.pasa+' ✓ lista':'En revisión',ya?colores.ok:'#b45309','#fff',undefined,1)}
-      else E.ponSala(k,n.length?n[0]:libre);if(!rk)E.ponRot('S'+k,txt,n.length?colores[L[0].c]:'#ffffff',n.length?'#fff':'#475569',undefined,n.length?1.1:.72)}
+      else E.ponSala(k,k==='P'?(pu.tipo==='nal'?'C7A · C7B':'B7A · B7B'):n.length?n[0]:libre);if(!rk)E.ponRot('S'+k,txt,n.length?colores[L[0].c]:'#ffffff',n.length?'#fff':'#475569',undefined,n.length?1.1:.72)}
     /* avión en cada posición */
     for(const p in PUENTE){const v=api.avion(p,t);const x=v&&F.V.find(q=>q.i===v.i);E.ponAvion(p,x?{ancho:x.ancho,al:x.al}:null,v?v.entra:0);E.ponRot('P'+p,p,x?'#0f172a':'#ffffff',x?'#fff':'#64748b',x?x.nom:'libre');
       E.buses[p].visible=act.some(q=>q.a.bus&&q.a.psn===p)}
@@ -146,7 +154,7 @@ function crea(caja,api){
   cv.addEventListener('pointerup',e=>{if(!bajo||!bajo[3]||sigue||Math.hypot(e.clientX-bajo[0],e.clientY-bajo[1])>7||performance.now()-bajo[2]>500)return;const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
     /* rótulos y pasajeros se buscan por cercanía en la pantalla, que con el dedo es más fácil de acertar */
     const p=new T.Vector3();let mejor=null;
-    if(E.letras.visible)for(const k in E.rot){const s=E.rot[k];if(!s.visible||!PTA[k])continue;p.copy(s.position).project(cam);const dx=(p.x-pt.x)*r.width/2,dy=(p.y-pt.y)*r.height/2,d=Math.hypot(dx,dy);if(p.z<1&&Math.abs(dx)<30&&Math.abs(dy)<20&&(!mejor||d<mejor.d))mejor={d,k}}
+    if(E.letras.visible)for(const k in E.rot){const s=E.rot[k];if(!s.visible||!PTA[k]||s.userData.tapa)continue;p.copy(s.position).project(cam);const dx=(p.x-pt.x)*r.width/2+s.userData.dx,dy=(p.y-pt.y)*r.height/2+s.userData.dy,d=Math.hypot(dx,dy);if(p.z<1&&Math.abs(dx)<30&&Math.abs(dy)<20&&(!mejor||d<mejor.d))mejor={d,k}}
     if(mejor){toca(mejor.k);return}
     let g=null;const A=G.px;for(let n=0;n<G.n;n++){p.set(A[n*3],A[n*3+1]+1.1,A[n*3+2]).project(cam);const d=Math.hypot((p.x-pt.x)*r.width/2,(p.y-pt.y)*r.height/2);if(p.z<1&&d<20&&(!g||p.z<g.z-.0005||d<g.d&&p.z<g.z+.0005))g={d,z:p.z,q:G.quien[n]}}
     if(g&&g.q>=1e7){const j=Math.floor((g.q-1e7)/10);seguirRev(j);if(sigue)sigue.q=(g.q-1e7)%10;return}
@@ -163,6 +171,15 @@ function crea(caja,api){
   function mide(){const w=marco.clientWidth,h=marco.clientHeight;if(!w||!h||w===W&&h===H)return;const antes=alto();W=w;H=h;render.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sucio=true;if(antes!==alto()&&['gen','planta'].includes(camK))camara(camK,false)}
   new ResizeObserver(mide).observe(marco);let enPant=true;new IntersectionObserver(x=>{enPant=x[0].isIntersecting;sucio=true}).observe(marco);
 
+  /* ---- rótulos: si dos se montan en la pantalla, el segundo se corre; si no hay lugar cerca, se esconde ---- */
+  const pr3=new T.Vector3();
+  function acomoda(){const f=H/(2*Math.tan(cam.fov*Math.PI/360)),L=[],P=[];
+    const peso=k=>PSALA[k]?0:PTA[k]||ESCL[k]?1:k[0]==='P'?2:k[0]==='S'?3:4;
+    for(const k in E.rot){const s=E.rot[k];if(!s.visible)continue;pr3.copy(s.position).project(cam);if(pr3.z>1)continue;L.push({k,s,x:pr3.x*W/2,y:pr3.y*H/2,w:s.scale.x*f,h:s.scale.y*f,p:peso(k),z:pr3.z})}
+    L.sort((a,b)=>a.p-b.p||a.z-b.z);
+    for(const q of L){const {w,h}=q;let ok=null;for(const [i,j] of [[0,0],[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1],[0,2],[0,-2]]){const dx=i*(w*.75+4),dy=j*(h*.8+3),x=q.x+dx,y=q.y+dy;if(!P.some(r=>Math.abs(r.x-x)<(r.w+w)/2-1&&Math.abs(r.y-y)<(r.h+h)/2-1)){ok=[dx,dy,x,y];break}}
+      q.s.userData.tapa=!ok;const [dx,dy,x,y]=ok||[1e5,0,0,0];q.s.userData.dx=dx;q.s.userData.dy=dy;q.s.center.set(.5-dx/w,.5-dy/h);if(ok)P.push({x,y,w,h})}}
+
   /* ---- cuadro a cuadro: solo se dibuja si algo cambió ---- */
   let lentos=0;
   function cuadro(ms){requestAnimationFrame(cuadro);const dt=Math.min(.1,(ms-ult)/1000);ult=ms;if(!visible||!enPant||document.hidden||!caja.offsetParent)return;paso(dt);
@@ -175,7 +192,7 @@ function crea(caja,api){
     if(E.mueve(dt*(anda?Math.max(1,Math.min(6,vel/4)):1)))nuevo=true;
     if(!nuevo&&!sucio)return;sucio=false;
     const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else estado();
-    E.hora(t);gente();render.render(E.S,cam);pintaHud()}
+    E.hora(t);gente();if(E.letras.visible){cam.updateMatrixWorld();acomoda()}render.render(E.S,cam);pintaHud()}
   mide();ponVista(vista,true);camara('gen',false);cam.position.copy(vuelo.p1);ctl.target.copy(vuelo.m1);vuelo=null;G.listo=()=>{sucio=true};requestAnimationFrame(cuadro);
 
   return {sync(){const s=api.st().t;if(Math.floor(s)!==Math.floor(t)&&!anda)t=s;else if(anda&&Math.abs(s-t)>1)t=s;sucio=true;pasoU=-1;pintaHud(true)},tema(){leeColores();sucio=true;pasoU=-1},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,

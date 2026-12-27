@@ -1,7 +1,7 @@
 /* Pasajeros de cada vuelo en función de la hora. No guarda estado: a la misma hora, siempre la misma escena.
    Por eso se puede mover la barra de la hora hacia atrás y hacia adelante. */
 import {revision} from './revision.js';
-import {rutaDes,rutaSala,rutaAbordo,camino,en,SALA,lugares,ESCL} from './geo.js';
+import {rutaDes,rutaSala,rutaAbordo,camino,en,SALA,lugares,ESCL,cruza} from './geo.js';
 const VEL=72;               /* metros por minuto: paso normal con maleta */
 const LUG={};for(const k in SALA)LUG[k]=lugares(SALA[k]);
 export {LUG};
@@ -21,7 +21,7 @@ export class Flujos{
     if(llega&&a.bus){v.N=0;v.remoto=true;return v} /* llega remoto: no pasa por los pasillos del 4.70 */
     const pasos=[];for(let t=Math.floor(a.ini/5)*5;t<fin;t+=5)pasos.push(t);
     if(llega){
-      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false,aun:!r};const kk=r.pasos.join();return {t,ok:true,puertas:r.puertas,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
+      const mem={};v.tr=pasos.map(t=>{const r=api.rutear(t).rutas.find(x=>x.a.i===i);if(!r||!r.ok)return {t,ok:false,aun:!r};const kk=r.pasos.join();return {t,ok:true,puertas:r.puertas,pasos:r.pasos,c:mem[kk]=mem[kk]||this.des(a,ancho,r)}});
       const base=v.tr.find(x=>x.ok);v.base=base?base.c:this.des(a,ancho,{nodos:['R3'],pasos:[]});
       const walk=v.base.c.L/VEL,vent=Math.max(2,Math.min(N/14,a.dur-walk-1.5));v.T0=k=>a.ini+.6+vent*(k+azar(v.semilla,k)*.6)/N;
       /* si no hay camino, la gente espera en el puente hasta que lo haya */
@@ -31,7 +31,7 @@ export class Flujos{
         const sig=v.tr.slice(j).find(x=>x.ok),q=bloq++;v.pax.push({t0,c:(sig?sig.c:v.base).c,alto:Math.max(1,(sig?sig.c:v.base).tope-1-q*.55),sale:sig?sig.t+q*.05:Infinity})}
       v.espera=bloq;
     }else{
-      const p=a.psn,punta=p==='19'||p==='20',S=SALA[punta?'P':p];v.S=S;v.L=LUG[punta?'P':p];v.ing=camino(rutaSala(p,a.tipo));
+      const p=a.psn,punta=p==='19'||p==='20',S=SALA[punta?'P':p];v.S=S;v.L=LUG[punta?'P':p];v.ing=camino(rutaSala(p,a.tipo));v.cruza=cruza(v.ing.P);
       v.ab={};for(const b of S.bl)v.ab[b.a]=camino(rutaAbordo(p,ancho,a.bus,b.a));
       const D=a.dur,w=Object.values(v.ab)[0].L/VEL;
       /* entran a la sala en la primera parte y abordan en la última; el último entra al avión 2 min antes de salir */
@@ -46,7 +46,7 @@ export class Flujos{
       for(let k=0;k<N;k++){const l=v.L[k<v.L.sillas?(k+off)%v.L.sillas:Math.min(v.L.length-1,k)],ta=iA+(fA-iA)*(k+azar(v.semilla,k))/N,ab=v.ab[l[4]],g=ab.P[0];
         const u=v.ing.P[v.ing.P.length-1],d1=Math.hypot(l[0]-u[0],l[4]-u[1]),d2=Math.abs(l[1]-l[4]),d3=Math.abs(l[2]-l[0]);
         const e1=Math.hypot(l[0]-g[0],l[4]-g[1]);
-        const orden=azar(v.semilla+5,k);let tb=iniAb+(finAb-iniAb)*orden-(d3+d2+e1)/VEL;tb=Math.max(tb,ta+(v.ing.L+d1+d2+d3)/VEL+.3);
+        const orden=azar(v.semilla+5,k);v.entro=Math.max(v.entro||0,ta+v.ing.L/(VEL*.86)+.2);let tb=iniAb+(finAb-iniAb)*orden-(d3+d2+e1)/VEL;tb=Math.max(tb,ta+(v.ing.L+d1+d2+d3)/VEL+.3);
         v.pax.push({ta,tb:sinCam?Infinity:tb,l,ab,g,u,d1,d2,d3,e1,alto:alto-k*.45})}
     }
     return v}

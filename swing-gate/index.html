@@ -599,7 +599,7 @@ figcaption{font-size:14px;color:var(--mut);padding:4px 8px 2px}
 <section class="plan">
   <figure>
     <div class="zoom" role="group" aria-label="Tamaño del plano 4.70"><button type="button" data-z="" class="on">Ajustar a la pantalla</button><button type="button" data-z="big">Ampliar</button><button type="button" class="gira" data-gira="1">⟳ Ver vertical</button></div><div class="estado" id="est470"><div class="fila3"><b>Abrir</b><div class="chips" id="ptAb"></div></div><div class="fila3"><b>Cerrar</b><div class="chips" id="ptCe"></div></div></div><div class="alertas" id="al470" hidden role="status"></div><div class="lienzo"><svg id="plano" viewBox="0 20 1140 545" role="img" aria-label="Plano del nivel 4.70 con los recorridos de pasajeros"></svg></div>
-    <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 va al puente 20 por su puerta de la punta y al de la 19 por B7. El desembarque de la 20 pasa por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
+    <figcaption>Solo cruzan este nivel los desembarques y los embarques de la 19 y la 20 (sala C7/B7). Toca una puerta para forzarla; otra vez la deja en automático.<details class="info"><summary>ⓘ Cómo leer este plano</summary><p>Dibujado sobre la foto de tu plano del 4.70, girado para que la punta quede a la izquierda: arriba la cara 22–27, que lleva a migración; abajo la cara 19–11, que lleva a llegadas nacionales. B4 y B2 están en los pasos entre las dos caras. La sala C7/B7 tiene dos puertas de embarque: la A (C7A o B7A) va a la 19 por B7 y la B (C7B o B7B) al puente 20. Cada una abre con el embarque de su vuelo y las dos cambian de nombre a la vez, según la sala esté en nacional o internacional. El desembarque de la 20 pasa por B6: si es nacional, sigue por B5 y cruza por B4 o B2. Proporciones de la foto, sin escala exacta. Toca una puerta para cerrarla o abrirla a mano; vuelve a tocarla para dejarla en automático.</p></details></figcaption>
     <div class="pop" id="pop" hidden role="dialog" aria-labelledby="popTit">
       <button class="x" id="popX" type="button" aria-label="Cerrar">✕</button>
       <h3 id="popTit">PSN</h3>
@@ -831,7 +831,7 @@ th{font-size:13px;color:var(--mut);font-weight:500}
     <h2>Lo que salió de tus planos</h2>
     <ul class="hall">
       <li><b>Nivel 4.70: desembarque y sala C7/B7</b><small>Cada cara del muelle tiene su pasillo de desembarque. El de la cara 19–11 lleva a llegadas nacionales y el de la cara 22–27 a migración. En la punta está la sala C7/B7, que atiende la 19 y la 20.</small></li>
-      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde se une el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala va al puente 20 por su puerta de la punta y al de la 19 por B7; el desembarque de la 20 pasa por B6. Los vuelos con bus al empezar desembarcan en remoto y los que tienen bus al final embarcan en remoto: no usan estos pasillos.</small></li>
+      <li><b>Las puertas B1 a B10 son de control</b><small>Cortan los pasillos: B8, B9 y B10 en el pasillo nacional; B5, B3 y B1 en el de migración; B6 y B7 a cada lado de la punta, donde se une el puente 20. B4 y B2 están en los pasos entre las dos caras: abiertas, llevan a los pasajeros de un pasillo al otro, hacia migración o hacia llegadas nacionales. A18 y A21 comunican la sala C7/B7 con cada pasillo, pero son de emergencia. La sala tiene dos puertas de embarque, que abren con su vuelo: la B (C7B o B7B) va al puente 20 y la A (C7A o B7A) al de la 19, por B7; el desembarque de la 20 pasa por B6. Los vuelos con bus al empezar desembarcan en remoto y los que tienen bus al final embarcan en remoto: no usan estos pasillos.</small></li>
       <li><b>Cómo decide la página qué puertas abrir</b><small>Para cada vuelo busca el camino con menos puertas hasta su destino (llegadas nacionales o migración) o, si embarca por la sala C7/B7, hasta su puente. No deja pasar por un tramo que esté usando el otro tipo de pasajero a la misma hora. Hay dos tipos: nacionales e internacionales; los desembarques y embarques nacionales no se estorban, y los internacionales tampoco. Una puerta abierta o cerrada se queda así mientras la operación no obligue a cambiarla: solo se cierra si juntaría dos tipos de pasajero (o un pasillo con el destino del otro tipo), y los recorridos prefieren las puertas que ya están abiertas, para mover el menor número de puertas.</small></li>
       <li><b>Nivel 8.70: las otras salas</b><small>Los embarques que no son de la 19 ni de la 20 se hacen por su sala en 8.70. De sus esclusas están en el modelo A10, A13, A16, A17, A22 y A23, con las reglas que diste.</small></li>
       <li><b>Por confirmar</b><small>La ubicación de cada puerta se tomó de las fotos de los planos (±10 m). La puerta de la sala hacia el puente 20 no tiene número en el plano: el módulo la abre solo cuando la 20 embarca desde la sala. La 11, la 12 y la 13 quedan después de B10, fuera de la foto.</small></li>
@@ -1205,6 +1205,13 @@ const fin=a=>a.ini+a.dur;
 /* supuesto: el embarque empieza a la mitad del tiempo de sala; antes, los pasajeros esperan sentados y no usan los pasillos */
 const abordaIni=a=>a.ini+Math.min(a.dur*.5,Math.max(0,a.dur-8));
 const abordando=(a,t)=>t+5>abordaIni(a);
+/* puertas de embarque de la sala C7/B7: la A (C7A o B7A) da a la 19 y la B (C7B o B7B) a la 20. La sala tiene una sola configuración,
+   así que las dos cambian de nombre a la vez. Cada una abre solo con el embarque de su vuelo (decisión del usuario); si la 19 y
+   la 20 embarcan a la vez, quedan abiertas las dos. */
+function puntaSala(t){const R=rutear(t),k=Math.floor(t/5)*5,aborda={A:false,B:false};
+  for(const x of R.rutas)if(x.a.acc==='emb'&&SALA_PUNTA.includes(x.a.psn)&&x.ok&&!x.espera&&abordando(x.a,k))aborda[x.a.psn==='19'?'A':'B']=true;
+  let u=null;for(const a of st.acc)if(a.acc==='emb'&&SALA_PUNTA.includes(a.psn)&&(!u||(a.ini<=t?u.ini>t||a.ini>u.ini:u.ini>t&&a.ini<u.ini)))u=a;
+  const tipo=R.dueno.H||(u?u.tipo:'nal');return {tipo,abre:aborda}}
 const solapan=(a,b)=>a.ini<fin(b)&&b.ini<fin(a);
 const activa=a=>st.t>=a.ini&&st.t<fin(a);
 const en470=a=>a.acc==='des'?!a.bus:SALA_PUNTA.includes(a.psn);
@@ -1388,7 +1395,7 @@ function rutear0(t,ya=new Set()){
    A16 y A17 se abren juntas para la sala C8 o la B6 (confirmado) · A13 abre la C9 nacional · A13 y A10 juntas
    llevan la C9 a B5 internacional, así que A10 se cierra para nacional. */
 /* posiciones leídas de la foto del plano del 8.70 */
-const ESC=[{id:'A23',x:349,y:333},{id:'A22',x:384,y:313},{id:'A17',x:345,y:225},{id:'A16',x:350,y:262},{id:'A13',x:448,y:241},{id:'A10',x:657,y:250}];
+const ESC=[{id:'A23',x:349,y:333},{id:'A22',x:384,y:313},{id:'A17',x:388,y:284},{id:'A16',x:350,y:262},{id:'A13',x:448,y:241},{id:'A10',x:657,y:250}];
 function reglaEsc(a){
   const p=a.psn,k=a.tipo;
   if(p==='17')return k==='nal'?{ab:['A23'],ce:[]}:{ab:[],ce:['A23']};
@@ -1594,6 +1601,9 @@ function plano(R,rev){
       `<rect x="${d.x-18}" y="${d.y-11}" width="36" height="22" rx="5" fill="${ab?'var(--ok)':'var(--card)'}" stroke="${em?'var(--bad)':ab?'var(--ok)':'currentColor'}" stroke-width="1.6" ${man||em?'stroke-dasharray="3 2"':''} opacity="${em&&!ab?.7:1}"/>`+
       `<text class="rotx" x="${d.x}" y="${d.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${ab?'#fff':em?'var(--bad)':'currentColor'}">${d.id}</text>`+((st.danos||{})[d.id]?`<g><title>Dañada ${st.danos[d.id]==='c'?'cerrada':'abierta'}</title><circle cx="${d.x+17}" cy="${d.y-10}" r="8" fill="var(--bad)"/><path d="M${d.x+13.5} ${d.y-13.5}l7 7m0-7l-7 7" stroke="#fff" stroke-width="2"/></g>`:'')+`</g>`;
   }
+  /* puertas de embarque de la sala C7/B7 */
+  const pu=puntaSala(st.t);for(const [l,y] of [['A',338],['B',286]]){const ab=pu.abre[l],n=(pu.tipo==='nal'?'C7':'B7')+l,c=`var(--${pu.tipo}E)`;
+    h+=`<g aria-label="Puerta de embarque ${n}, ${ab?'abierta':'cerrada'}"${RG(214,y)}><title>Puerta de embarque ${n} · ${ab?'abierta':'cerrada'}</title><rect x="194" y="${y-10}" width="40" height="20" rx="4" fill="${ab?c:'var(--card)'}" stroke="${ab?c:'currentColor'}" stroke-width="1.6"/><text class="rotx" x="214" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${ab?'#fff':'currentColor'}">${n}</text></g>`}
   ponSVG('plano',h,[0,20,1140,545]);
   $('plano').setAttribute('aria-label',R.vis.length?`A las ${hhmm(st.t)}: `+R.rutas.map(x=>`${NOM[x.a.acc].toLowerCase()} ${NOM[x.a.tipo]} en la ${x.a.psn}`+(x.ok?`, puertas ${x.puertas.join(', ')||'ninguna'}`:', sin camino')).join('; '):`A las ${hhmm(st.t)} no hay vuelos en 4.70.`);
 }
@@ -1614,7 +1624,7 @@ function plano870(rev){
   h+=`<rect x="150" y="211" width="914" height="175" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".22" stroke-width="1.5"/>`;
   /* pasillos vidriados de la fachada */
   for(const [x,y,w,hh] of [[177,181,207,30],[436,181,186,30],[784,181,181,30],[318,386,208,26],[754,386,178,26]])h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="currentColor" opacity=".07"/>`;
-  h+=bloque(364,262,350,71,'núcleo · escaleras y ascensores',.09)+bloque(754,292,178,88,'comercio',.09);
+  h+=bloque(412,262,302,71,'núcleo · escaleras y ascensores',.09)+bloque(754,292,178,88,'comercio',.09);
   h+=`<text class="rotx" x="700" y="174" text-anchor="middle" font-size="12" fill="var(--int)">Cara 22–27 · salas</text><text class="rotx" x="560" y="430" text-anchor="middle" font-size="12" fill="var(--nal)">Cara 19–11 · salas</text>`;
   /* la punta: vacío sobre la sala C7/B7; la 19 y la 20 salen por el 4.70 */
   const p20=uso['20']||uso['19'];
@@ -1977,7 +1987,7 @@ function planoConj(R,rev){
   /* nivel 8.70 */
   h+=`<text x="14" y="${Y8(290)}" font-size="22" font-weight="700" fill="currentColor">8.70</text><text x="14" y="${Y8(290)+16}" font-size="11.5" fill="currentColor" opacity=".7">embarques</text>`;
   h+=`<rect x="150" y="${Y8(211)}" width="914" height="${175*.62}" rx="8" fill="var(--edif)" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5"/>`;
-  h+=`<rect x="364" y="${Y8(262)}" width="350" height="${71*.62}" rx="5" fill="currentColor" opacity=".06"/><rect x="152" y="${Y8(290)}" width="137" height="${94*.62}" rx="5" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`;
+  h+=`<rect x="412" y="${Y8(262)}" width="302" height="${71*.62}" rx="5" fill="currentColor" opacity=".06"/><rect x="152" y="${Y8(290)}" width="137" height="${94*.62}" rx="5" fill="none" stroke="currentColor" stroke-dasharray="4 4" opacity=".45"/>`;
   const uso8={},bus8={};for(const a of act)if(a.acc==='emb'&&!SALA_PUNTA.includes(a.psn)){if(a.bus)bus8[a.psn+a.tipo]=a;else uso8[a.psn]=a}
   for(const p in CEL8){const [cx,lado]=CEL8[p],t=PSN[p],sy=lado==='arriba'?Y8(232):Y8(355),dos=t.nal&&t.int,w=dos?96:['11','12','13'].includes(p)?29:62,a=uso8[p];
     const celda=(k,x0,cw)=>{const on=(a&&a.tipo===k)||!!bus8[p+k],mal=a&&a.tipo===k&&rev.malas.has(a.i);return `<rect x="${x0}" y="${sy-12}" width="${cw}" height="24" rx="6" fill="${on?`var(--${k}E)`:'var(--card)'}" stroke="${mal?'var(--bad)':on?`var(--${k}E)`:'currentColor'}" stroke-width="${on?2:1}" ${on?'':'stroke-opacity=".4"'}/><text x="${x0+cw/2}" y="${sy+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${on?'#fff':'currentColor'}" opacity="${on?1:.65}">${k==='nal'?t.nal:t.int}</text>`};
@@ -2374,7 +2384,7 @@ for(const z of document.querySelectorAll('.zoom')){const lz=z.nextElementSibling
  document.addEventListener('keydown',e=>{if(g.hidden)return;if(e.key==='Escape')cierra();if(e.key==='ArrowRight')q('guiaSig').click();if(e.key==='ArrowLeft')q('guiaAtras').click()});
  let visto=null;try{visto=localStorage.getItem('swingGuia')}catch(_){}if(visto!=='2')setTimeout(abre,500);}
 /* ---------- ventana 3D: el modelo vive en sg3d.js (se arma desde src3d/) y solo se carga al abrirla ---------- */
-{const api={st:()=>st,rutear,reglaEsc,abordaIni,cambios:cambiosSala,simulando:()=>!!SIMU,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
+{const api={st:()=>st,rutear,puntaSala,reglaEsc,abordaIni,cambios:cambiosSala,simulando:()=>!!SIMU,PSN,hhmm,esc,sala,ciclar:id=>{parar();ciclar(id)},
   firma:()=>st.acc.map(a=>a.psn+a.acc+a.tipo+a.ini+'/'+a.dur+(a.bus?'b':'')+(a.v||'')).join(';')+JSON.stringify(st.man)+JSON.stringify(st.danos||{}),
   rango(){if(!st.acc.length)return [0,1440];return [Math.min(...st.acc.map(a=>a.ini))-10,Math.max(...st.acc.map(fin))+10]},
   /* mueve la hora de la página; completo = repinta todo, si no, solo el reloj */

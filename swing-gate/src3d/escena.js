@@ -3,7 +3,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {hazAvion} from './avion.js';
-import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,TRAMO,SALA,PASO_BANCA} from './geo.js';
+import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PLADO,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
@@ -80,11 +80,15 @@ export function creaEscena(render){
     /* sala C7/B7: vidrio alrededor, con el paso a la punta */
     const vid=(x0,x1,z0,z1)=>{L.caja(M.vsala,x0,x1,.05,v-.05,z0,z1);L.caja(M.aluminio,x0,x1,0,.12,z0-.03,z1+.03);L.caja(M.aluminio,x0,x1,v-.15,v,z0-.03,z1+.03)};
     vid(3.2,35,-9.65,-9.55);vid(3.2,35,9.95,10.05);
-    for(const [a,b] of [[-9.6,-.6],[2,3.4],[5.6,10]])vid(3.15,3.25,a,b);
+    /* portales de las dos puertas de embarque: entran 1,9 m en la sala */
+    const [a0,a1]=PORTAL.A,[b0,b1]=PORTAL.B,xp=PORTAL.x;
+    for(const [a,b] of [[-9.6,b0],[b1,a0],[a1,10]])vid(3.15,3.25,a,b);
+    for(const z of [b0,b1,a0,a1])vid(3.2,xp,z-.05,z+.05);
+    for(const [a,b] of [PORTAL.A,PORTAL.B])L.caja(M.oscuro,3.2,xp+.12,2.42,2.5,a,b);
     for(let x=6;x<35;x+=3.2)for(const z of [-9.6,10])L.caja(M.aluminio,x-.04,x+.04,0,v,z-.05,z+.05);
     fachada(L,M,v,1);columnas(L,M,v);bancas(L,M,SALA.P);
     /* mostrador de la sala */
-    for(const z of [-1.3,2.9])L.caja(M.madera,5.6,6.4,0,1.05,z-.8,z+.8);
+    for(const z of [-2.9,3.1])L.caja(M.madera,5.4,6.1,0,1.05,z-.75,z+.75);
     escalera(L,31.6,22.6,.4,DY,0,1.1);escalera(L,31.6,22.6,1.7,DY,0,1.1,1);
     L.a(G47)}
 
@@ -99,16 +103,16 @@ export function creaEscena(render){
     const zz=(x0,x1,z,huecos=[])=>{let a=x0;for(const [h,w] of [...huecos].sort((m,n)=>m[0]-n[0])){vid(a,h-w/2,z-.05,z+.05);a=h+w/2}vid(a,x1,z-.05,z+.05)};
     const xx=(x,z0,z1,huecos=[])=>{let a=z0;for(const [h,w] of [...huecos].sort((m,n)=>m[0]-n[0])){vid(x-.05,x+.05,a,h-w/2);a=h+w/2}vid(x-.05,x+.05,a,z1)};
     /* barandas del vacío y de la escalera */
-    vid(0,22,-1.25,-1.15,1.1);vid(21.95,22.05,2.4,MED,1.1);vid(22,31.8,-.35,-.25,1.1);vid(22,31.8,2.4,2.5,1.1);vid(21.95,22.05,-1.2,2.4,1.1);
+    vid(0,22,-1.25,-1.15,1.1);vid(21.95,22.05,2.4,MED,1.1);vid(22,31.8,-.35,-.25,1.1);vid(22,33.8,2.35,2.45);vid(21.95,22.05,-1.2,2.4,1.1);
     /* sala C8/B6 */
-    zz(0,33.8,-1.6);xx(33.8,-MED,-1.6,[[ESCL.A16.z,2.4]]);
-    /* esclusa de A16/A17/A22 */
-    xx(36.9,-3.0,2.4,[[ESCL.A17.z,2.2]]);zz(33.8,36.9,-.75);zz(33.8,39.6,2.4,[[ESCL.A22.x,2.2]]);xx(33.8,-.75,2.4,[[.4,2.2]]);zz(36.9,39.6,-.8);
-    xx(33.8,2.4,6,[[ESCL.A23.z,3.2]]);
+    zz(0,39.7,-1.6,[[ESCL.A17.x,2.2]]);xx(33.8,-MED,-1.6,[[ESCL.A16.z,2.2],[EMER8.A15.z,1.8],[EMER8.A14.z,1.8]]);
+    /* hall de la escalera, entre A17 y A22 */
+    zz(33.8,39.7,2.4,[[ESCL.A22.x,2.2]]);
+    xx(33.8,2.4,5.8,[[ESCL.A23.z,2.8]]);
     /* C9/B5, B3 */
-    zz(33.8,88.6,-5.9,[[ESCL.A13.x,2.4],[ESCL.A10.x,2.4]]);xx(88.6,-MED,-5.9);zz(88.6,143,-6.8,[[LIBRES.A1.x,2.4]]);xx(143,-MED,-6.8);
+    zz(33.8,88.6,-5.9,[[ESCL.A13.x,2.4],[ESCL.A10.x,2.4]]);xx(88.6,-MED,-5.9,[[EMER8.A7.z,1.8],[EMER8.A8.z,1.8]]);zz(88.6,143,-6.8,[[LIBRES.A1.x,2.4]]);xx(143,-MED,-6.8);
     /* C6/B8, C5 */
-    zz(33.8,97,5.8,[[LIBRES.A24.x,2.4],[LIBRES.A20.x,2.4]]);xx(62,5.8,MED);xx(97,5.8,MED);
+    zz(33.8,97,5.8,[[LIBRES.A24.x,2.4],[LIBRES.A20.x,2.4],[LIBRES.A28.x,2.4]]);xx(62,5.8,MED);xx(97,5.8,MED);
     const solido=(x0,x1,z0,z1,m=M.muro,h=p)=>{L.caja(m,x0,x1,0,h-.02,z0,z1);L.losa(M.tapa,x0,x1,z0,z1,h)};
     solido(39.7,91.8,-3.6,2.4);
     solido(100.5,121,-.6,8.6,M.local);solido(123,144,-.6,8.6,M.local);
@@ -123,7 +127,7 @@ export function creaEscena(render){
     const hu=Object.values(PUENTE).filter(b=>n47||b.r);
     for(const s of [-1,1]){let a=0;for(const b of hu.filter(b=>b.s===s).sort((p,q)=>p.x-q.x)){pan(a,b.x-1.3,s);a=b.x+1.3;L.caja(M.aluminio,b.x-1.35,b.x+1.35,2.5,2.62,s*MED-.08,s*MED+.08)}pan(a,LARGO,s)}
     function pan(x0,x1,s){L.caja(M.vidrio,x0,x1,.1,v,s*MED-.03,s*MED+.03);for(let x=Math.ceil(x0/1.9)*1.9;x<x1;x+=1.9)L.caja(M.aluminio,x-.035,x+.035,0,v,s*MED-.06,s*MED+.06);for(const y of [.08,1.1,...(v>4?[1.95,2.8,3.65]:[2.1]),v-.06])L.caja(M.aluminio,x0,x1,y-.035,y+.035,s*MED-.05,s*MED+.05)}
-    const z=n47?[[-MED,-.5],[1.9,MED]]:[[-MED,MED]];for(const [a,b] of z){L.caja(M.vidrio,-.03,.03,.1,v,a,b);for(let q=a;q<=b;q+=1.9)L.caja(M.aluminio,-.06,.06,0,v,q-.035,q+.035);L.caja(M.aluminio,-.05,.05,1.07,1.13,a,b)}}
+    const z=n47?[[-MED,-1.3],[1.3,MED]]:[[-MED,MED]];for(const [a,b] of z){L.caja(M.vidrio,-.03,.03,.1,v,a,b);for(let q=a;q<=b;q+=1.9)L.caja(M.aluminio,-.06,.06,0,v,q-.035,q+.035);L.caja(M.aluminio,-.05,.05,1.07,1.13,a,b)}}
   /* franjas de madera con luces, de lado a lado, sobre cada par de columnas */
   function franjas(L,M,v){for(let x=8.9;x<LARGO;x+=8.9){L.losa(M.veta,x-.6,x+.6,-MED,MED,v-.015,1.2,true);for(let z=-MED+1.6;z<MED-1.6;z+=2.6)L.losa(M.lampara,x+.18,x+.42,z,z+1.25,v-.03,1,true)}}
   /* columnas gruesas de concreto con base blanca, cada 8,9 m, y los tensores en V que sostienen el vidrio */
@@ -152,7 +156,7 @@ export function creaEscena(render){
       for(const x of [x1,(x0+x1)/2])L.cil(M.aluminio,x,s*16.55,.16,0,x===x1?med-.18:Y47+(med-Y47)/2-.2,8)}
     L.a(GR)}
   {const L=new Lote();
-    for(const p in PUENTE){const b=PUENTE[p];const pts=[b.s?[b.x,Y47,b.s*(b.r?18.7:MED)]:[0,Y47,.7]];b.fijo.forEach((q,i)=>pts.push([q[0],Y47-(i===b.fijo.length-1?.5:.2),q[1]]));
+    for(const p in PUENTE){const b=PUENTE[p];const pts=[b.s?[b.x,Y47,b.s*(b.r?18.7:MED)]:[0,Y47,0]];b.fijo.forEach((q,i)=>pts.push([q[0],Y47-(i===b.fijo.length-1?.5:.2),q[1]]));
       for(let i=1;i<pts.length;i++){franja(L,M.alfombra,pts[i-1],pts[i],1.25,.35);costado(L,pts[i-1],pts[i],1.25,2.5);const q=pts[i];L.cil(M.aluminio,q[0],q[2],.28,0,q[1]-.3,10)}
       const E=pts[pts.length-1];L.cil(M.puente,E[0],E[2],1.9,E[1]-.35,E[1],20);
       /* escalera de servicio a la plataforma */
@@ -171,24 +175,25 @@ export function creaEscena(render){
 
   /* ---- puertas ---- */
   const puertas={};
-  function puerta(G,id,d,pequena){const g=new T.Group(),alto=2.6,w=Math.min(1.05,d.a/2-.15),libre=d.a/2-w;
+  function puerta(G,id,d,pequena,mudo){const g=new T.Group(),alto=G===G47?2.2:2.6,w=Math.min(1.05,d.a/2-.15),libre=d.a/2-w;
     const L=new Lote();for(const s of [-1,1]){if(libre>.2&&!pequena){L.caja(M.vsala,s*w,s*d.a/2,.05,alto,-.04,.04)}L.caja(M.aluminio,s*w-.06,s*w+.06,0,alto,-.08,.08)}
     L.caja(M.aluminio,-d.a/2,d.a/2,alto,alto+.1,-.08,.08);L.a(g);
     const tira=new T.Mesh(new T.BoxGeometry(w*2+.1,.12,.2),new T.MeshBasicMaterial({toneMapped:false,color:'#888'}));tira.position.y=alto+.16;g.add(tira);
     const hojas=[-1,1].map(s=>{const e=new T.Group();e.position.x=s*w;const h=new T.Mesh(new T.BoxGeometry(w-.03,alto-.1,.05),new T.MeshStandardMaterial({color:'#cfe6ee',transparent:true,opacity:.42,roughness:.08,depthWrite:false}));h.position.set(-s*(w-.03)/2,alto/2,0);h.renderOrder=2;
       const b=new T.Mesh(new T.BoxGeometry(.05,.9,.14),M.oscuro);b.position.set(-s*(w-.18),1.1,0);const m1=new T.Mesh(new T.BoxGeometry(w-.03,.12,.07),M.aluminio);m1.position.set(-s*(w-.03)/2,.08,0);e.add(h,b,m1);g.add(e);return {e,s,h}});
-    const tx=letrero(id,'#1b2430');const lt=new T.Mesh(new T.PlaneGeometry(1.1,.55),new T.MeshBasicMaterial({toneMapped:false,map:tx}));lt.position.set(0,alto+.55,.03);const lt2=lt.clone();lt2.rotation.y=Math.PI;lt2.position.z=-.03;g.add(lt,lt2);
+    if(!mudo){const h=G===G47?.44:.55,tx=letrero(id,'#1b2430');const lt=new T.Mesh(new T.PlaneGeometry(h*2,h),new T.MeshBasicMaterial({toneMapped:false,map:tx}));lt.position.set(0,alto+.27+h/2,.03);const lt2=lt.clone();lt2.rotation.y=Math.PI;lt2.position.z=-.03;g.add(lt,lt2)}
     g.position.set(d.x,0,d.z);if(d.e==='x')g.rotation.y=Math.PI/2;G.add(g);
     const caja=new T.Mesh(new T.BoxGeometry(d.a,3.4,1.4),new T.MeshBasicMaterial({toneMapped:false,visible:false}));caja.position.y=1.7;caja.userData.puerta=id;g.add(caja);
     puertas[id]={g,hojas,tira,caja,ab:0,quiere:0,G}}
-  for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);
+  for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);for(const id in EMER8)puerta(G87,id,EMER8[id],1);
+  for(const id in PSALA)puerta(G47,id,PSALA[id],1,1);for(const id in PLADO)puerta(G47,id,PLADO[id],0,1);
   function mueve(dt){let vivo=false;for(const id in puertas){const p=puertas[id];if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.02?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*1.6);vivo=true;for(const h of p.hojas)h.e.rotation.y=h.s*-1.45*p.ab}}return vivo}
 
   /* ---- letreros de sala: cambian de C a B según cómo esté la sala ---- */
   const tls={};const cSala=n=>n[0]==='B'?'#1457b8':'#e8710a';
   function letSala(k,G,x,y,z,ry,w=2.4,h=1.2){const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({toneMapped:false}));m.position.set(x,y,z);m.rotation.y=ry;G.add(m);const n=new T.Mesh(m.geometry,m.material);n.position.set(x-Math.sin(ry)*.03,y,z-Math.cos(ry)*.03);n.rotation.y=ry+Math.PI;G.add(n);/* se lee por los dos lados */(tls[k]=tls[k]||{l:[],t:null}).l.push(m)}
   for(const k in SALA)if(k!=='P'){const s=PUENTE[k].s;letSala(k,G87,SALA[k].g,3.25,s*11.6,s<0?0:Math.PI)}
-  letSala('P',G47,3.35,2.55,.7,Math.PI/2,2,.8);letSala('P',G47,20.5,2.6,.4,Math.PI/2,2,.8);
+  letSala('PA',G47,5.2,2.74,PSALA.PA.z,Math.PI/2,1.5,.5);letSala('PB',G47,5.2,2.74,PSALA.PB.z,Math.PI/2,1.5,.5);letSala('P',G47,20.5,2.6,.4,Math.PI/2,2,.8);
   function ponSala(k,txt,col){const q=tls[k];if(!q||q.t===txt)return;q.t=txt;const t=letrero(txt||'—',col||(txt?(txt.includes('/')?'#4b5563':cSala(txt)):'#4b5563'),'#fff',256,128);for(const m of q.l){m.material.map?.dispose();m.material.map=t;m.material.needsUpdate=true}}
   /* salidas del 4.70 */
   for(const [z,t,c,s] of [[-11,'Migración','#1457b8','Llegadas internacionales'],[11.4,'Llegadas nacionales','#e8710a','Salida y equipaje']]){const m=new T.Mesh(new T.PlaneGeometry(5.4,1.1),new T.MeshBasicMaterial({toneMapped:false,map:letrero(t,c,'#fff',640,130,s),side:T.DoubleSide}));m.position.set(149.6,2.5,z);m.rotation.y=-Math.PI/2;G47.add(m)}
@@ -198,7 +203,7 @@ export function creaEscena(render){
   function rotulo(k,x,z,f,h,tam=1){const s=new T.Sprite(new T.SpriteMaterial({toneMapped:false,sizeAttenuation:false,depthTest:false,transparent:true}));s.userData={k,f,h,x,z,tam};s.renderOrder=9;letras.add(s);rot[k]=s;return s}
   function ponRot(k,txt,fondo,color,sub,tam){const s=rot[k],kk=[txt,fondo,color,sub,tam].join('|');if(tam)s.userData.tam=tam;if(s.userData.kk===kk)return;s.userData.kk=kk;s.material.map?.dispose();const w=Math.max(150,txt.length*46+44,(sub||'').length*17+30),h=sub?120:84;
     s.material.map=lienzo(w,h,g=>{g.fillStyle=fondo;g.beginPath();g.roundRect(2,2,w-4,h-4,22);g.fill();g.lineWidth=4;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.font='800 56px system-ui,sans-serif';g.fillText(txt,w/2,sub?42:h/2+3);if(sub){g.font='600 28px system-ui,sans-serif';g.fillText(sub,w/2,92)}});s.material.needsUpdate=true;s.userData.w=w;s.userData.h2=h;s.scale.set(w*.00034*s.userData.tam,h*.00034*s.userData.tam,1)}
-  for(const id in PTA)rotulo(id,PTA[id].x,PTA[id].z,0,4.1);for(const id in ESCL)rotulo(id,ESCL[id].x,ESCL[id].z,1,3.9);
+  for(const id in PTA)rotulo(id,PTA[id].x,PTA[id].z,0,4.1);for(const id in ESCL)rotulo(id,ESCL[id].x,ESCL[id].z,1,3.9);for(const id in PSALA)rotulo(id,PSALA[id].x,PSALA[id].z,0,3.6,.9);
   for(const p in PUENTE){const b=PUENTE[p];rotulo('P'+p,b.D[0]-b.f[0]*3,b.D[1]-b.f[1]*3,0,7,1.15)}
   for(const k in SALA){const r=SALA[k].r;rotulo('S'+k,k==='P'?14:(r[0]+r[1])/2,k==='P'?-6:(r[2]+r[3])/2,SALA[k].f,k==='P'?2.6:2.6,1.1)}
   rotulo('mig',146,-11,0,3.8,.9);rotulo('lln',146,11.4,0,3.8,.9);ponRot('mig','Migración','#1457b8','#fff');ponRot('lln','Llegadas nal.','#b45309','#fff');

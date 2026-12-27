@@ -1,6 +1,6 @@
 /* Cambio de sala: cuando una sala pasa de nacional a internacional (o al revés), un inspector con seguridad y una guía con
    canino la recorren vacía antes de recibir al siguiente vuelo. Como los pasajeros, todo sale de la hora: no guarda estado. */
-import {rutaSala,camino,SALA,PASO_BANCA,Y47} from './geo.js';
+import {rutaSala,cruza,camino,SALA,PASO_BANCA,Y47} from './geo.js';
 const ANDA=70,REVISA=38,PERRO=46;           /* metros por minuto: por el pasillo, mirando la sala y con el canino entre las sillas */
 /* recorrido entre las filas de sillas: entra por un pasillito y vuelve por el siguiente */
 function filas(b,alReves){const n=Math.round((b.x1-b.x0)/PASO_BANCA),X=[];for(let i=0;i<n;i++)X.push(b.x0+(i+.5)*PASO_BANCA);if(alReves)X.reverse();const lejos=Math.abs(b.z0-b.a)>Math.abs(b.z1-b.a)?b.z0-.5:b.z1+.5,P=[];
@@ -31,7 +31,7 @@ export function revision(c){
   ins.hasta(ins.s2(n+pas.length),REVISA);const sg=gu.s2(n+dentro.length)-2.6,junta=Math.max(gu.t+(sg-gu.s)/ANDA,ins.t); /* la guía espera un paso atrás */
   gu.hasta(sg,ANDA);ins.espera(junta-ins.t+.55,25);const listo=ins.t;gu.espera(listo-gu.t-.1);
   gu.hasta(gu.c.L,ANDA);ins.hasta(ins.c.L,ANDA);
-  return {...c,S,gu,ins,listo,ini:ins.T[0][0],fin:Math.max(gu.t,ins.t),entra:[ex,ez,f],tarde:Math.max(0,listo-c.t1),
+  return {...c,cruza:cruza(acc),S,gu,ins,listo,ini:ins.T[0][0],fin:Math.max(gu.t,ins.t),entra:[ex,ez,f],tarde:Math.max(0,listo-c.t1),
     pos(q,t,o){return q===0?ins.en(t,o):q===1?ins.en(t,o,-1.5,.55):q===2?gu.en(t,o,0,.0):gu.en(t,o,1.35,-.12)},
     /* fase: 0 viene, 1 revisa, 2 lista */
     fase:t=>t<t0+.1?0:t<listo?1:2}}
