@@ -1,5 +1,11 @@
 # Historial
 
+## Swing gate en 3D: plataforma con señaleros y equipos, y edificio transparente
+- **Aviones del modelo 3D general**, con las medidas de cada tipo (A320, A330, 787, 737…) según tu programación.
+- **Operación en plataforma:** señalero con paletas y guías de ala a la llegada; conos, planta eléctrica, banda, carros de equipaje, camión de comidas y carrotanque mientras está parqueado; tractor con barra que lo empuja a la salida.
+- **Edificio terminado por fuera:** muro de servicio con portones, bandas blancas, vidrio, cubierta con lucernarios y equipos de aire, puentes cerrados y el resto de la terminal. En el piso, losas, líneas de guía, zona de seguridad y número de cada posición.
+- **Transparencia:** la barra «Sólido – Transparente» de la vista Edificio deja ver el recorrido por dentro, y el botón «Desde afuera» sigue a un pasajero o al inspector a través del edificio.
+
 ## Swing gate: ventana Esterilización, con un solo inspector
 - Ventana nueva **Esterilización**: solo los cambios de salas y pasillos entre nacional e internacional. Cada proceso trae sus cinco pasos con la hora (sale el último pasajero, se cierra, se revisa, se abre y entra el primero), si alcanza el tiempo o cuántos minutos se atrasa, y un botón para verlo en 3D. El modelo muestra únicamente al equipo y salta de un proceso al siguiente.
 - **Un solo inspector, acompañado de seguridad**, hace el recorrido y todos los cambios de puertas; ya no se abren solas. Los pasajeros esperan hasta que él habilita su camino. Lo puedes acompañar en el 3D.

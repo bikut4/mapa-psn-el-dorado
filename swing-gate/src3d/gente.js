@@ -17,7 +17,7 @@ mat3x4 pose(int p){return filas(int(hueso.x+.5),p)*peso.x+filas(int(hueso.y+.5),
 export class Gente{
   constructor(escena,max=1800,cerca=60){const D=window.SG3DG;this.max=max;this.cerca=cerca;this.S=escena;this.c=new T.Color();this.per={};this.todas=[];
     for(const g of D.g){const G=dec(g.G,Float32Array),nb=g.nb,x=new T.DataTexture(G,nb*3,G.length/(nb*12),T.RGBAFormat,T.FloatType);x.needsUpdate=true;
-      const p=this.per[g.id]={id:g.id,mano:g.mano,alto:g.alto},ind=g.id==='can'?4:g.id.length>2?6:0,n1=ind||Math.min(cerca,40);p.h=this.malla(g.h,x,g.t,n1);if(g.l)p.l=this.malla(g.l,x,null,ind||max>>1)}
+      const p=this.per[g.id]={id:g.id,mano:g.mano,alto:g.alto},ind=g.id==='can'?4:g.id==='sen'?36:g.id.length>2?6:0,n1=ind||Math.min(cerca,40);p.pal=g.pal;p.h=this.malla(g.h,x,g.t,g.id==='sen'?14:n1);if(g.l)p.l=this.malla(g.l,x,null,ind||max>>1)}
     this.pas=D.g.filter(g=>g.id.length===2).map(g=>g.id);
     const I=(g,m,n)=>{const x=new T.InstancedMesh(g,m,n);x.frustumCulled=false;x.count=0;x.instanceMatrix.setUsage(T.DynamicDrawUsage);x.setColorAt(0,new T.Color('#fff'));escena.add(x);this.todas.push(x);return x};
     const mt=(o={})=>new T.MeshStandardMaterial({roughness:.55,...o});
@@ -30,6 +30,7 @@ export class Gente{
     this.manija=I(mergeGeometries(q.map(g=>g.index?g.toNonIndexed():g)),mt({color:'#2b2f35',metalness:.4}),max>>1);q.length=0;
     caja(.29,.44,.15,0,0,0,.06,3);caja(.22,.2,.06,0,-.08,-.09,.03,2);this.morral=I(mergeGeometries(q),mt({roughness:.9}),max>>1);q.length=0;
     caja(.075,.15,.012,0,0,0,.006,1);this.cel=I(mergeGeometries(q),mt({color:'#101215',roughness:.2,emissive:'#5b7fa8',emissiveIntensity:.25}),max>>2);
+    const pl=new T.CylinderGeometry(.036,.024,.46,8);pl.translate(0,.2,0);this.paleta=I(pl,new T.MeshStandardMaterial({color:'#ff5a14',emissive:'#ff4a08',emissiveIntensity:1.1,roughness:.4}),40);
     const som=new T.CircleGeometry(.36,16);som.rotateX(-Math.PI/2);som.translate(0,.03,0);this.sombra=I(som,this.ms=new T.MeshBasicMaterial({transparent:true,opacity:.25,depthWrite:false,toneMapped:false}),max+12);this.sombra.renderOrder=1;
     this.quien=[];this.px=new Float32Array(max*3);this.fr=new T.Frustum();this.mm=new T.Matrix4();this.es=new T.Sphere(new T.Vector3(),1.1)}
   malla(m,tex,foto,max){const g=new T.InstancedBufferGeometry(),A=(n,a,k,nm)=>g.setAttribute(n,new T.BufferAttribute(a,k,nm)),P=dec(m.p,Int16Array),N=dec(m.nn,Int8Array),f=new Float32Array(P.length),w=dec(m.w,Uint8Array);for(let i=0;i<f.length;i++)f[i]=P[i]/8000;
@@ -52,8 +53,8 @@ export class Gente{
     let ar,ab;if(id==='m2'||id==='f2'){ar=TRAJE[r*89%5|0];ab=r4>.5?ar:TRAJE[r3*5|0]}else{ar=CAMISA[(r*89|0)%14];ab=PANT[(r*61|0)%7]}
     if(!natural)ar=color;this.L.push({id,x:o.x,y,z:o.z,g:o.g,e:.96+r*.07,a,b,mz,ar,ab,d:this.cam.position.distanceToSquared(this.es.center),col:color,nat:natural,mal,cm:MALETA[r2*47%6|0],mo:!mal&&r4>.3||mal&&r4>.85,sent:o.sent,mv:o.m,q:vu*1000+k})}
   /* personal: inspector, seguridad, guía y canino. pose: 0–11 camina, 24 de pie, 25 con la tableta */
-  ponE(id,o,{ar='#fff',ab='#fff',baja=0,col='#111827',q=-1}={}){if(!this.filtro(o.f))return;const y=Y47+o.h+o.f*(DY+this.off),can=id==='can';let a,b=0,mz=0;const u=((o.s/(can?.62:1.42))%1+1)%1*12;if(o.m){a=Math.floor(u);mz=u-a;b=(a+1)%12;if(can&&baja){a+=12;b+=12}}else a=o.pose||(can&&baja?25:24);
-    this.es.center.set(o.x,y+.9,o.z);this.L.push({id,x:o.x,y,z:o.z,g:o.g,e:1,a,b,mz,ar,ab,d:this.cam.position.distanceToSquared(this.es.center)*.2,col,nat:true,q,per:1})}
+  ponE(id,o,{ar='#fff',ab='#fff',baja=0,col='#111827',q=-1,pal=0}={}){if(!this.filtro(o.f))return;const y=Y47+o.h+o.f*(DY+this.off),can=id==='can';let a,b=0,mz=0;const u=((o.s/(can?.62:1.42))%1+1)%1*12;if(o.m){a=Math.floor(u);mz=u-a;b=(a+1)%12;if(can&&baja){a+=12;b+=12}}else{a=o.pose||(can&&baja?25:24);if(o.pose2){b=o.pose2;mz=o.mz}}
+    this.es.center.set(o.x,y+.9,o.z);this.L.push({id,x:o.x,y,z:o.z,g:o.g,e:1,a,b,mz,ar,ab,d:this.cam.position.distanceToSquared(this.es.center)*.2,col,nat:true,q,per:id!=='sen',pal})}
   termina(){const L=this.L,lim=26*26;/* los más cercanos llevan el cuerpo completo */
     const C=L.filter(p=>p.d<lim||p.per);if(C.length>this.cerca)C.sort((a,b)=>a.d-b.d);const top=Math.min(C.length,this.cerca);for(let i=0;i<top;i++)C[i].h=1;
     const c=this.c;for(const p of L){const P=this.per[p.id];let M=p.h||!P.l?P.h:P.l;if(M.count>=M.tope){M=P.l||M;if(M.count>=M.tope)continue}const i=M.count++,s=Math.sin(p.g),k=Math.cos(p.g),e=p.e;Gente.m(M.instanceMatrix.array,i,p.x,p.y,p.z,s,k,e);
@@ -62,7 +63,9 @@ export class Gente{
       const loc=(lx,lz)=>[p.x+k*lx*e+s*lz*e,p.z-s*lx*e+k*lz*e];
       if(p.mal){const [X,Z]=p.sent?loc(-.33,.42):p.mv?loc(-.3,-.72):loc(-.46,.02),an=p.mv&&!p.sent?.52:0,g=p.g+(p.sent?1.57:0);this.cosa(this.maleta,X,p.y,Z,g,p.cm,an);this.cosa(this.manija,X,p.y,Z,g,null,an)}
       if(p.mo&&!p.sent){const [X,Z]=loc(0,-.235);this.cosa(this.morral,X,p.y+P.alto*.715*e,Z,p.g,p.cm)}
-      const j=CEL[p.a];if(j!==undefined&&p.h&&P.mano.length){const A=P.mano[j],B=P.mano[j+1],[X,Z]=loc((A[0]+B[0])/2,(A[2]+B[2])/2+.06);this.cosa(this.cel,X,p.y+(A[1]+B[1])/2*e+.07,Z,p.g,p.per?'#e8eaed':'#101215',-.75,p.per?1.7:1)}
+      /* paletas del señalero: siguen la mano */
+      if(p.pal&&P.pal)for(const h of [0,1]){const A=P.pal[p.a*2+h],B=P.pal[p.b*2+h],z=p.mz,v=n=>[0,1,2].map(i=>A[n][i]*(1-z)+B[n][i]*z),w=v(0),d=v(1),[X,Z]=loc(w[0],w[2]),M=this.paleta,i=M.count;if(i>=40)break;const D=this.vd||(this.vd=[new T.Vector3(),new T.Vector3(0,1,0),new T.Quaternion(),new T.Vector3(1,1,1),new T.Matrix4(),new T.Vector3()]);D[0].set(k*d[0]+s*d[2],d[1],-s*d[0]+k*d[2]).normalize();D[2].setFromUnitVectors(D[1],D[0]);D[5].set(X,p.y+w[1]*e,Z);D[4].compose(D[5],D[2],D[3]);D[4].toArray(M.instanceMatrix.array,i*16);M.setColorAt(i,this.c.set('#ffffff'));M.count=i+1}
+      const j=CEL[p.a];if(j!==undefined&&p.h&&P.mano.length&&p.id!=='sen'){const A=P.mano[j],B=P.mano[j+1],[X,Z]=loc((A[0]+B[0])/2,(A[2]+B[2])/2+.06);this.cosa(this.cel,X,p.y+(A[1]+B[1])/2*e+.07,Z,p.g,p.per?'#e8eaed':'#101215',-.75,p.per?1.7:1)}
       if(p.q>=0&&this.n<this.max){const n=this.n++;this.px[n*3]=p.x;this.px[n*3+1]=p.y;this.px[n*3+2]=p.z;this.quien[n]=p.q}}
     for(const x of this.todas){x.visible=x.count>0;if(!x.count)continue;const u=(a,n)=>{a.clearUpdateRanges();a.addUpdateRange(0,n);a.needsUpdate=true};u(x.instanceMatrix,x.count*16);if(x.at)for(const a of x.at)u(a,x.count*3);else u(x.instanceColor,x.count*3)}}
 }

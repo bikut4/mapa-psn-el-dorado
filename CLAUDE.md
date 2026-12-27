@@ -221,10 +221,17 @@ o se dejan como están.
   aviones), `gente.js` (personas) y `main.js` (cámara, controles y textos). Se arma con `bash tools/build3d.sh`.
 - El 3D no calcula puertas ni recorridos: los pide a la página con el objeto `api` (bloque «ventana 3D» de `index.html`).
   Una puerta nueva o una regla nueva se cambia en la página; en `geo.js` solo va su lugar.
-- **Personas y canino**: `swing-gate/sg3d-gente.js` (**generado**, 3,8 MB, se carga junto con `sg3d.js`). Lo arma
+- **Personas y canino**: `swing-gate/sg3d-gente.js` (**generado**, 4,3 MB, se carga junto con `sg3d.js`). Lo arma
   `src3d/gente_arma.py` con datos libres CC0: MakeHuman (paquete npm `ara3d-data` 1.4.0, solo sus datos) y un perro de Quaternius
   (repositorio `mintdotgg/free-low-poly-models`). `gente.js` los dibuja repetidos; las poses las dobla la tarjeta gráfica (28
   poses: 0–11 camina, 12–23 con maleta, 24 de pie, 25 con celular, 26–27 sentado). `avion.js`: aviones y equipos de plataforma.
+- **Plataforma y edificio por fuera** (pedido del usuario: igual al modelo 3D general, «Simulación 3D» de `mapa-psn-el-dorado-ocupacion`):
+  `mundo.js` trae de allá las formas (`52b-sim-mundo.js`: `avion3d`, `EQ`; un solo material, el acabado va en cada punto) y `Equipos`
+  las repite; `plataforma.js` = señalero, guías de ala, equipos y tractor según la hora (`api.avion` da `llega`, `sale`, `emb`);
+  `suelo.js` = losas, líneas, muro de servicio, mástiles; `cascara.js` = fachada, cubierta, puentes cerrados y resto de T1.
+  `transparencia()` en `main.js`: con la cámara adentro todo es sólido; desde afuera manda la barra (`trans`), también para los
+  pisos del 8.70 (`E.ponPisos`). `sen` = señalero en `gente_arma.py` (poses 28–32, `pal` = manos para las paletas); se rehace solo
+  él con `gente_arma.py <assets> - ../sg3d-gente.js sen`.
 - **Esterilización** (ventana `est`, `pintaEst`): `procesos()` = `cambiosSala()` + `cambiosTramo()` (pasillos que cambian de tipo).
   **Un solo inspector, con seguridad, hace todos los cambios de puertas** (decisión del usuario; no poner inspectores por puerta):
   `src3d/equipo.js` ordena su día (tareas con desde / plazo, `J` = cambios de puerta con su hora real `h`, `R` = procesos) y

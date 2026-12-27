@@ -1,7 +1,8 @@
 """Arma swing-gate/sg3d-gente.js: personas y perro de la ventana 3D.
 Datos libres (CC0): MakeHuman, en el paquete de npm «ara3d-data» 1.4.0, y el perro de Quaternius (repositorio
 mintdotgg/free-low-poly-models). Las poses (caminar, llevar maleta, estar de pie y sentarse) se calculan aquí.
-Uso: python3 -I gente_arma.py <carpeta assets de ara3d-data> <perro.glb> ../sg3d-gente.js     (numpy, scipy, pillow, fast-simplification)"""
+Uso: python3 -I gente_arma.py <carpeta assets de ara3d-data> <perro.glb> ../sg3d-gente.js [ids]     (numpy, scipy, pillow, fast-simplification)
+Con [ids] (por ejemplo «sen») solo se rehacen esas personas y el resto del archivo queda igual; el perro puede ser «-»."""
 import gzip,struct,json,sys,io,base64
 import numpy as np
 from PIL import Image,ImageFilter
@@ -181,6 +182,7 @@ def brazo(q,s,adu=7):
     H=q['H'];d=H[IU['wrist'+s]]-H[IU['upperarm01'+s]];d=d/np.linalg.norm(d);k=1 if s=='.L' else -1;t=np.array([k*np.sin(np.radians(adu)),-1,.06]);t/=np.linalg.norm(t);v=np.cross(d,t);c=d@t;K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def pierna(q,s,abre=1.5):
     H=q['H'];d=H[IU['foot'+s]]-H[IU['upperleg01'+s]];a=np.degrees(np.arctan2(d[0],-d[1]));return R('z',-(a-(abre if s=='.L' else -abre)))
+SENAS=[((62,62),(98,98)),((78,78),(66,66)),((138,138),(52,52)),((20,160),(0,8)),((82,82),(4,4))]
 def poses(q):
     out=[];Z=lambda **k:k
     def base(L=None):
@@ -203,7 +205,18 @@ def poses(q):
         r['spine04']=R('x',-7);r['spine02']=R('x',5);return r
     r=sent(base(),6)
     for s in ('.L','.R'):r['upperarm01'+s]=R('x',-26)@brazo(q,s,6);r['lowerarm01'+s]=R('y',-14 if s=='.L' else 14)@R('x',-48)
-    out.append(pose(q,r));r=celu(base());sent(r,-5);out.append(pose(q,r));G=np.array(out);q['mano']=[(G[k][IU['wrist'+l]]@np.r_[q['H'][IU['wrist'+l]]*[1.06,.93,1],1]).round(3).tolist() for k in (12,24,25,27) for l in ('.R','.L')];return G
+    out.append(pose(q,r));r=celu(base());sent(r,-5);out.append(pose(q,r));
+    # señalero: avance (dos poses que se alternan), alto con las paletas cruzadas, brazo arriba y brazos abiertos
+    for ho,co in SENAS if q['id']=='sen' else ():
+        r=base();r['upperleg01.L']=R('z',4);r['upperleg01.R']=R('z',-4);r['foot.L']=R('y',8);r['foot.R']=R('y',-8)
+        for s,k,h,c in (('.L',1,ho[0],co[0]),('.R',-1,ho[1],co[1])):r['upperarm01'+s]=R('x',-8)@R('z',k*h)@brazo(q,s);r['lowerarm01'+s]=R('z',k*c)
+        out.append(pose(q,r))
+    G=np.array(out);q['mano']=[(G[k][IU['wrist'+l]]@np.r_[q['H'][IU['wrist'+l]]*[1.06,.93,1],1]).round(3).tolist() for k in (12,24,25,27) for l in ('.R','.L')];
+    # punta de la mano y dirección del antebrazo, para las paletas
+    if q['id']=='sen':
+        pt=lambda k,b,m:G[k][IU[b]]@np.r_[m,1]
+        q['pal']=[[pt(k,'wrist'+l,H).round(3).tolist(),((lambda v:v/np.linalg.norm(v))(pt(k,'wrist'+l,H)-pt(k,'lowerarm01'+l,q['H'][IU['lowerarm01'+l]]))).round(3).tolist()] for k in range(len(G)) for l in ('.R','.L') for H in [q['H'][IU['wrist'+l]]+.09*(lambda v:v/np.linalg.norm(v))(q['H'][IU['wrist'+l]]-q['H'][IU['lowerarm01'+l]])]]
+    return G
 # ---------- versión liviana, con el color en cada vértice ----------
 def liviana(q,n):
     uvp=np.clip((q['uv']*S).astype(int),0,S-1);c=q['tex'][uvp[:,1],uvp[:,0]];
@@ -290,12 +303,15 @@ LISTA=[(('m1','male',{'caucasian':.6,'asian':.4},0,.1,'male_casualsuit02','short
 (('f3','female',{'caucasian':1},0,0,'female_elegantsuit01','toigo_inverted_bob',(120,84,50),'shoes04','young_caucasian_female2'),dict(mide=1.68)),
 (('f4','female',{'african':.9},0,-.1,'female_casualsuit01','toigo_curled_under_bob',(22,17,15),'shoes04','young_african_female'),dict(mide=1.65)),
 (('ins','male',{'caucasian':.6,'asian':.4},0,.05,'male_casualsuit02','short02',(30,24,20),'shoes02','young_caucasian_male'),dict(mide=1.76,chaleco=1,fijo=1)),
-(('seg','male',{'caucasian':.6,'asian':.4},0,.0,'male_worksuit01','short04',(24,20,18),'shoes02','middleage_asian_male'),dict(mide=1.75,enterizo=1,gorra=1,fijo=1))]
+(('seg','male',{'caucasian':.6,'asian':.4},0,.0,'male_worksuit01','short04',(24,20,18),'shoes02','middleage_asian_male'),dict(mide=1.75,enterizo=1,gorra=1,fijo=1)),
+(('sen','male',{'caucasian':.5,'african':.3,'asian':.2},0,.05,'male_worksuit01','short04',(24,20,18),'shoes02','young_caucasian_male2'),dict(mide=1.74,enterizo=1,gorra=1,chaleco=1,fijo=1))]
 if __name__=='__main__':
-    D=dict(huesos=NB,poses=28,g=[])
+    SOLO=sys.argv[4].split(',') if len(sys.argv)>4 else None;D=json.loads(open(SAL).read().split('window.SG3DG=',1)[1].rstrip().rstrip(';')) if SOLO else dict(huesos=NB,poses=28,g=[])
+    if SOLO:D['g']=[g for g in D['g'] if g['id'] not in SOLO]
     for a,k in LISTA:
+        if SOLO and a[0] not in SOLO:continue
         q=persona(*a,**k);G=poses(q);lo=liviana(q,k.get('lod',620));print(q['id'],'alto',round(q['alto'],2),'v',len(q['P']),'t',len(q['F']),'liviana',len(lo['P']),len(lo['F']))
-        D['g'].append(dict(id=q['id'],alto=round(q['alto'],3),nb=NB,mano=q['mano'],h=malla(q),l=malla(lo,False),G=b64(G.astype('<f4')),t=imagen(q['L'],512,70)))
-    if PERRO!='-':
+        D['g'].append(dict(id=q['id'],alto=round(q['alto'],3),nb=NB,mano=q['mano'],**({'pal':q['pal']} if 'pal' in q else {}),h=malla(q),l=malla(lo,False),G=b64(G.astype('<f4')),t=imagen(q['L'],512,70)))
+    if PERRO!='-' and not SOLO:
         q,G=perro3d();D['g'].append(dict(id='can',alto=.63,nb=len(HP),mano=[],h=malla(q,False),G=b64(G.astype('<f4'))));print('perro',len(q['P']),len(q['F']))
     s='/* Personas y canino de la ventana 3D: archivo armado con swing-gate/src3d/gente_arma.py. Cuerpos, ropa y pelo de MakeHuman (CC0); perro a partir de un modelo de Quaternius (CC0). */\nwindow.SG3DG='+json.dumps(D,separators=(',',':'))+';';open(SAL,'w').write(s);print(len(s)/1e6,'MB')
