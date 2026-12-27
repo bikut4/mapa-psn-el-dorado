@@ -4,13 +4,14 @@
    cercano, y de camino hace las que le quedan cerca si no se atrasa. Todo se calcula una vez; luego solo se pregunta por la hora. */
 import {PTA,PSALA,ESCL,DY,camino,en} from './geo.js';
 import {revisaSala,revisaPasillo} from './revision.js';
+import {sitiosDe} from './sitios.js';
 const ANDA=78,ACCION=.12;                       /* metros por minuto y minutos que tarda en mover una puerta */
 /* por dónde caminan: puntos [x,z,nivel] y tramos. Entre niveles, por la escalera de la sala C7/B7 o por el terminal */
 const N={r0:[1.6,-12,0],r1:[50.85,-11.8,0],r2:[127.5,-11,0],r3:[149,-11,0],l0:[1.6,12.15,0],l1:[50.85,12.1,0],l2:[127.5,11.4,0],l3:[149,11.4,0],
   t0:[1.6,0,0],p0:[6.9,0,0],p1:[20.4,.4,0],
-  s0:[34.8,4.1,1],s1:[37,4.1,1],s2:[98.6,4.1,1],h:[37,.4,1],e0:[32.6,.4,1],n0:[34.8,-4,1],n1:[37,-4.5,1],n2:[98.6,-4.3,1],c3:[130.5,-3.8,1],e:[149,-3.6,1]};
+  s0:[34.8,4.1,1],s1:[37,4.1,1],s2:[94,4.1,1],h:[37,.4,1],e0:[32.6,.4,1],n0:[34.8,-4,1],n1:[37,-4.5,1],n2:[98.4,-4.8,1],v:[94,-1.7,1],w:[98.4,-1.7,1],c3:[130.5,-3.8,1],e:[149,-3.6,1]};
 const A=[['r0','r1'],['r1','r2'],['r2','r3'],['l0','l1'],['l1','l2'],['l2','l3'],['r0','t0'],['t0','l0'],['r1','l1'],['r2','l2'],['t0','p0'],['p0','p1'],['p1','e0'],['e0','h'],
-  ['s0','s1'],['s1','s2'],['s1','h'],['h','n1'],['n0','n1'],['n1','n2'],['s2','n2'],['n2','c3'],['c3','e'],['e','r3'],['e','l3']];
+  ['s0','s1'],['s1','s2'],['s1','h'],['h','n1'],['n0','n1'],['n1','n2'],['s2','v'],['v','w'],['w','n2'],['n2','c3'],['c3','e'],['e','r3'],['e','l3']];
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],(a[2]-b[2])*DY),largo=P=>{let s=0;for(let i=1;i<P.length;i++)s+=dist(P[i-1],P[i]);return s};
 const K=Object.keys(N),D={};for(const a of K){D[a]={};for(const b of K)D[a][b]=a===b?[0,a]:[1e9,null]}
 for(const [a,b] of A){const d=dist(N[a],N[b])+(N[a][2]!==N[b][2]&&(a==='e'||b==='e')?20:0);D[a][b]=[d,b];D[b][a]=[d,a]}
@@ -39,7 +40,7 @@ export class Equipo{
     for(const r of V){r.pt=[];for(const x of T){if(!r.c.puertas.includes(x.id))continue;if(!x.ab&&x.t>=r.c.t0-5.01&&x.t<=r.c.t1+.01){r.pre.push(x);if(x.lo0!==undefined)x.lo=Math.min(x.lo,Math.max(x.lo0,r.c.t0));x.hi=Math.min(x.hi,Math.max(x.lo,r.hi-.5));r.pt.push(x);x.pr=1}else if(x.ab&&x.t>=r.c.t0&&x.t<=r.c.t1+5){x.pre.push(r);r.hi=Math.min(r.hi,x.hi-r.dur-.3);r.pt.push(x);x.pr=1}}}
     const ult={};for(const x of [...T].sort((a,b)=>a.t-b.t||a.ab-b.ab)){if(ult[x.id])x.pre.push(ult[x.id]);ult[x.id]=x}
     let P=[...T,...V],tau=-60,en_=lugar(147,-3.7,1,-Math.PI/2);this.S.push({t0:-1e9,t1:-60,c:camino([[148,-3.6,1,0,0],[147,-3.7,1,0,0]]),q:1});
-    const meta=x=>{if(x.p)return PUESTO[x.id];if(x.B)return x.B;const m=revisaPasillo(x.c,0,false).cabos.map(q=>lugar(q[0],q[1],0,0));const a=ruta(en_,m[0]).l,b=ruta(en_,m[1]).l;x.inv=b<a;return m[x.inv?1:0]};
+    const meta=x=>{if(x.p)return PUESTO[x.id];if(x.B)return x.B;const m=revisaPasillo(x.c,0,false).cabos.map(q=>lugar(q[0],q[1],x.c.bloque?1:0,0));const a=ruta(en_,m[0]).l,b=ruta(en_,m[1]).l;x.inv=b<a;return m[x.inv?1:0]};
     while(P.length){
       let C=P.filter(x=>x.pre.every(y=>y.h!==undefined));if(!C.length)C=P;
       for(const x of C){x.m=meta(x);x.v=x.m===en_?{l:0}:ruta(en_,x.m);x.d=x.v.l/ANDA}
@@ -51,11 +52,11 @@ export class Equipo{
       const g=tau+x.d;if(x.v.P&&x.v.l>.05)this.S.push({t0:tau,t1:g,c:camino(x.v.P.map(q=>[q[0],q[1],q[2],0,0])),B:x.m,x});
       const s=Math.max(g,x.lo);x.sale=tau;
       if(x.p){this.S.push({t0:g,t1:s+ACCION,B:x.m,x,desde:s});x.h=s+ACCION;x.j.h=s+ACCION/2;(this.E[x.id]=this.E[x.id]||[]).push({h:x.j.h,ab:x.ab});tau=x.h;en_=x.m}
-      else{const r=x.c.nodos?revisaPasillo(x.c,s,x.inv):revisaSala(x.c,s);this.S.push({t0:g,t1:s,B:x.m,x});this.S.push({t0:s,t1:s+r.dur,r,x});x.h=s+r.dur;x.rev=r;tau=x.h;en_=x.c.nodos?lugar(r.sale[0],r.sale[1],0,0):x.m}
+      else{const r=x.c.nodos?revisaPasillo(x.c,s,x.inv):revisaSala(x.c,s);this.S.push({t0:g,t1:s,B:x.m,x});this.S.push({t0:s,t1:s+r.dur,r,x});x.h=s+r.dur;x.rev=r;tau=x.h;en_=x.c.nodos?lugar(r.sale[0],r.sale[1],x.c.bloque?1:0,0):x.m}
       P=P.filter(y=>y!==x)}
     for(const id in this.E)this.E[id].sort((a,b)=>a.h-b.h);
     for(const r of V){const c=r.c,cie=r.pt.filter(x=>!x.ab),abr=r.pt.filter(x=>x.ab),ini=r.rev.ini,listo=ini+r.dur,todo=Math.max(listo,...abr.map(x=>x.h));
-      this.R.push({...c,ini,listo,dur:r.dur,desde:Math.min(r.sale,...cie.map(x=>x.sale)),hasta:todo,cierra:cie.map(x=>({id:x.id,h:x.h})).sort((a,b)=>a.h-b.h),abre:abr.map(x=>({id:x.id,h:x.h})).sort((a,b)=>a.h-b.h),
+      this.R.push({...c,sitios:sitiosDe(c).map(s=>s.n),ini,listo,dur:r.dur,desde:Math.min(r.sale,...cie.map(x=>x.sale)),hasta:todo,cierra:cie.map(x=>({id:x.id,h:x.h})).sort((a,b)=>a.h-b.h),abre:abr.map(x=>({id:x.id,h:x.h})).sort((a,b)=>a.h-b.h),
         tarde:Math.max(0,todo-c.t1),fase:t=>t<ini?0:t<listo?1:t<todo?2:3})}
     this.R.sort((a,b)=>a.t0-b.t0)}
   abierta(id,t){let a=0;for(const j of this.E[id]||[]){if(j.h>t)break;a=j.ab}return !!a}

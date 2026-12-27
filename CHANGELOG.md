@@ -1,5 +1,13 @@
 # Historial
 
+## Swing gate en 3D: el bloque central por dentro, y también en las revisiones de esterilización
+- **Baños completos**: cubículos, orinales, lavamanos, espejos, secadores y cambiador. En el 8.70, según tu plano, el bloque más cercano a la punta es solo del lado internacional y el siguiente solo del nacional; antes estaba mal.
+- **Tiendas**: once locales con el tamaño del plano y los nombres del directorio de eldorado.aero para los muelles B y C, con estantes, vitrinas, cajas y barras de café.
+- **Cuartos**: aseo, técnicos, bodegas, oficinas, depósito, escaleras y hall de ascensor. Se puede entrar a todos; sus puertas son solo para el personal.
+- **Puertas del plano que faltaban** en el 8.70: A2, A3, A4, A5, A9, A27 y A29.
+- **Esterilización**: cada sala se revisa con sus baños y cada pasillo con los baños y cuartos que tiene al lado. Las tiendas, los baños y las bodegas del 8.70 se revisan en una ronda antes del primer vuelo. Cada proceso muestra la lista de lugares, y al caminar como inspector hay que entrar a cada uno.
+- Con los baños, revisar una sala pasa de unos 5 a entre 6 y 8 minutos.
+
 ## Swing gate en 3D: ruta en el piso, turno del inspector, baños y pasajeros con los que se habla
 - **El inspector pasa libremente por todas las puertas** al caminar, también las de los puentes, las de servicio y las de emergencia: se abren a su paso y se cierran detrás. Solo lo detiene una puerta marcada como dañada.
 - **Ruta en el piso** al caminar: flechas hasta tu sala, tu avión, migración o llegadas nacionales. Como pasajero eliges un vuelo de la programación; si hay una puerta cerrada en tu camino, dice cuál.

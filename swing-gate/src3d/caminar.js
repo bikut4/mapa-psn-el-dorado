@@ -2,11 +2,11 @@
    Suelos = pisos, escaleras, rampas y puentes, cada uno con su altura en cada punto. Paredes = las cajas y columnas que
    `escena.js` va anotando al armar los dos niveles (E.muros), más las puertas cerradas. Todo en metros del mundo. */
 import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PSALA,PPU,TRAMO,SALA} from './geo.js';
-import {SERV} from './interior.js';
+import {SERV,LUGARES} from './interior.js';
 const Y8=Y47+DY,R=.27,PASO=.5; /* medio cuerpo y escalón más alto que se sube */
 const ZONA={R3:'Pasillo a migración, final',R2:'Pasillo a migración',R1:'Pasillo 22–27, centro',R0:'Pasillo 22–27, punta',T:'Punta, puente 20',P:'Punta, puente 19',L0:'Pasillo 19–11, punta',L1:'Pasillo 19–11, centro',L2:'Pasillo a llegadas nacionales',L3:'Pasillo a llegadas nacionales, final',H:'Sala C7/B7'};
 const NOMS={'22':'Sala C8/B6','24':'Sala C9/B5','27':'Sala B3','17':'Sala C6/B8','15':'Sala C5',P:'Sala C7/B7'};
-const TODAS={...PTA,...PSALA,...ESCL,...LIBRES,...EMER8,...SERV,...PPU},ALTA=id=>!!(ESCL[id]||LIBRES[id]||EMER8[id]||PPU[id]&&PPU[id].f);
+const TODAS={...PTA,...PSALA,...ESCL,...LIBRES,...EMER8,...SERV,...PPU},ALTA=id=>!!(ESCL[id]||LIBRES[id]||EMER8[id]||PPU[id]&&PPU[id].f||SERV[id]&&SERV[id].f);
 const LP=Object.keys(TODAS);
 const rect=(x0,x1,z0,z1,y,n)=>({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),n,en(x,z){return x>=this.x0&&x<=this.x1&&z>=this.z0&&z<=this.z1?y:null}});
 /* franja entre dos puntos [x, y, z], con medio ancho w y un poco más larga que el tramo */
@@ -52,10 +52,8 @@ export class Caminar{
   /* nombre del lugar y a qué pasillo o sala corresponde */
   lugar(o){if(o.n!=='4'&&o.n!=='8')return {n:o.n||'',k:null};const den=r=>o.x>=r[0]&&o.x<=r[1]&&o.z>=r[2]&&o.z<=r[3];
     if(o.n==='4'){for(const k of ['H','T','P','R0','R1','R2','R3','L0','L1','L2','L3'])if(TRAMO[k].some(den))return {n:ZONA[k],k,s:k==='H'?'P':null};return {n:BA(o)||'Nivel 4.70',k:null}}
-    for(const k in SALA)if(k!=='P'&&den(SALA[k].r))return {n:NOMS[k],k:null,s:k};return {n:BA(o)||(o.x>99&&o.x<144.5&&o.z>-.7&&o.z<8.7?'Comercio':o.z<-3.6?'Circulación internacional del 8.70':o.z>2.4?'Circulación nacional del 8.70':'Circulación del 8.70'),k:null}}
+    for(const k in SALA)if(k!=='P'&&den(SALA[k].r))return {n:NOMS[k],k:null,s:k};return {n:BA(o)||(o.z<-3.6?'Circulación internacional del 8.70':o.z>2.4?'Circulación nacional del 8.70':'Circulación del 8.70'),k:null}}
 }
-const EB=[['4',39.6,44,-9.6,-2.3,'Baños de la sala C7/B7'],['4',39.6,44.4,4.4,10,'Baños de la sala C7/B7'],['4',45.8,48.2,2.8,5.4,'Baño accesible'],['4',134.6,143.6,-7.7,1.3,'Baños del pasillo a migración'],['4',132.5,134.6,-7.7,-4.3,'Baño accesible'],['4',75.5,84.4,-8,8.3,'Hall de escaleras (servicio)'],['4',88.2,92,-6.2,2,'Hall de ascensor (servicio)'],
-  ['8',45.1,60.8,-3.6,2.4,'Baños'],['8',65.4,82.2,-3.6,2.4,'Baños'],['8',62.3,65.4,-3.6,2.4,'Baño accesible'],['8',42.3,45.1,-3.6,2.4,'Hall de ascensor']];
-const BA=o=>EB.find(b=>b[0]===o.n&&o.x>b[1]&&o.x<b[2]&&o.z>b[3]&&o.z<b[4])?.[5];
-export const nomPuerta=id=>PPU[id]?`la puerta del puente ${PPU[id].p}`+(PUENTE[PPU[id].p].r?PPU[id].f?' (embarque)':' (desembarque)':''):SERV[id]?'la puerta de servicio':id;
+const BA=o=>LUGARES.find(b=>b[0]===o.n&&o.x>b[1]&&o.x<b[2]&&o.z>b[3]&&o.z<b[4])?.[5];
+export const nomPuerta=id=>PPU[id]?`la puerta del puente ${PPU[id].p}`+(PUENTE[PPU[id].p].r?PPU[id].f?' (embarque)':' (desembarque)':''):SERV[id]?SERV[id].n[0]==='A'?SERV[id].n:'la puerta de servicio':id;
 export {TODAS,ALTA};

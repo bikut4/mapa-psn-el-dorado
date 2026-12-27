@@ -61,8 +61,8 @@ export function creaAndar(c){const {marco,E,G,F,cam,api}=c,M=new Caminar(E),R=ne
       if(r.hecha)hecha(r.hecha);else if(r.pronto)dice(`${v} ${nomP(id)} antes de tiempo: el plan la pide desde las ${hh(r.pronto.lo)}.`,1);else dice(`${v} ${nomP(id)}, pero el plan no pide ese cambio ahora.`,1);if(pasan)dice(avi.textContent+' Todavía hay pasajeros pasando.',1)}
     firma='';hud(true);c.ensucia()}
   const mayus=x=>x[0].toUpperCase()+x.slice(1);
-  function hecha(q){const tarde=q.h-q.hi,s=tur.pend()[0];dice(`✓ ${q.rev?`${q.rev.nodos?'Pasillo revisado':'Sala '+q.rev.pasa+' revisada'}`:`${q.ab?'Abriste':'Cerraste'} ${nomP(q.id)}`}${tarde>1?`, ${Math.ceil(tarde)} min tarde`:' a tiempo'}.${s?' Sigue: '+tarea(s)+'.':''}`,tarde>1,1500);firma=''}
-  const tarea=q=>q.rev?(q.rev.nodos?'revisar el pasillo':'revisar la sala '+q.rev.pasa):`${q.ab?'abrir':'cerrar'} ${nomP(q.id)}`;
+  function hecha(q){const tarde=q.h-q.hi,s=tur.pend()[0];dice(`✓ ${q.rev?`${q.rev.bloque?'Bloque central revisado':q.rev.nodos?'Pasillo revisado':'Sala '+q.rev.pasa+' revisada'}`:`${q.ab?'Abriste':'Cerraste'} ${nomP(q.id)}`}${tarde>1?`, ${Math.ceil(tarde)} min tarde`:' a tiempo'}.${s?' Sigue: '+tarea(s)+'.':''}`,tarde>1,1500);firma=''}
+  const tarea=q=>q.rev?(q.rev.bloque?`revisar el ${q.rev.que}`:q.rev.nodos?'revisar el pasillo':'revisar la sala '+q.rev.pasa):`${q.ab?'abrir':'cerrar'} ${nomP(q.id)}`;
   const accion=a=>{if(a==='sale')c.fuera();if(a==='cambia')pideRol();if(a==='ojos'){ojos=!ojos;boton()}if(a==='corre'){corre=!corre;boton()}if(a==='puerta')mueveP();if(a==='habla')habla();if(a==='bano'){bano=!bano;firma='';boton();hud(true)}if(a==='salta'&&bSal.t){c.salta(bSal.t);if(tur)tur.t=bSal.t;firma='';hud(true)}c.ensucia()};
   barra.onclick=man.onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a)accion(a)};
 
@@ -143,7 +143,7 @@ export function creaAndar(c){const {marco,E,G,F,cam,api}=c,M=new Caminar(E),R=ne
   M.libre=abre;
   const pasa=id=>rol==='ins'?(api.st().danos||{})[id]==='c'?Infinity:esta(id)?0:EMER8[id]||SERV[id]?60:3:esta(id)?0:Infinity;
   function adonde(){const t=c.t(),v=viaV();
-    if(tur){const q=tur.pend()[0];if(!q)return null;if(q.rev){const i=q.v.findIndex(x=>!x),p=q.P[i<0?0:i];return {P:[[p[0],p[2]?Y8:Y47,p[1]]],n:'Revisa aquí',cl:'r'+q.rev.id+i}}return {P:[[q.m.x,q.m.f?Y8:Y47,q.m.z]],n:'',cl:'p'+q.id+q.h}}
+    if(tur){const q=tur.pend()[0];if(!q)return null;if(q.rev){const i=q.v.findIndex(x=>!x),p=q.P[i<0?0:i];return {P:[[p[0],p[2]?Y8:Y47,p[1]]],n:p[3]?'Revisa: '+p[3]:'Revisa aquí',cl:'r'+q.rev.id+i}}return {P:[[q.m.x,q.m.f?Y8:Y47,q.m.z]],n:'',cl:'p'+q.id+q.h}}
     if(!v)return null;if(v.llega){const x=[...v.tr].reverse().find(x=>x.ok&&x.t<=t+.01)||v.tr.find(x=>x.ok);return {P:[[147.5,Y47,v.a.tipo==='int'?-11:11.4]],n:v.a.tipo==='int'?'Migración':'Llegadas nacionales',g:x?x.c.c.P:v.base.c.P,cl:'l'}}
     const S=v.S;if(t<v.iniAb){const b=S.bl[S.bl.length-1];return {P:[[(b.x0+b.x1)/2,S.f?Y8:Y47,b.a]],n:'Sala '+api.sala(v.a),g:v.ing.P,cl:'s',sala:1}}
     const f=E.tele[v.a.psn],q=f.k>=.9&&f.B&&!v.a.bus;return {P:[[f.E[0],f.E[1],f.E[2]]],mas:q?[f.B[0],f.B[1],f.B[2]]:null,n:v.a.bus?'Bus de la '+v.a.psn:'Avión de la '+v.a.psn,g:Object.values(v.ab)[0].P,cl:'a'}}
