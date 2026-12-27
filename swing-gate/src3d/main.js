@@ -11,7 +11,8 @@ import {Equipos,matMundo} from './mundo.js';
 import {Plataforma} from './plataforma.js';
 import {tipoDe} from './avion.js';
 import {creaAndar} from './andar.js';
-import {LARGO,Y47,DY,PTA,ESCL,LIBRES,PSALA,PUENTE,SALA} from './geo.js';
+import {SERV} from './interior.js';
+import {LARGO,Y47,DY,PTA,ESCL,LIBRES,EMER8,PPU,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
 const CAMS=[['gen','Vista general'],['planta','Desde arriba'],['punta','Punta: puentes 19, 20 y 22'],['migra','Pasillo a migración'],['nal','Pasillo nacional'],['salaP','Dentro de la sala C7/B7'],['s22','Dentro de la sala C8/B6'],['s24','Dentro de la sala C9/B5'],['s27','Dentro de la sala B3'],['s17','Dentro de la sala C6/B8'],['s15','Dentro de la sala C5'],['esc','Esclusas A16, A17, A22 y A23'],['plat','Plataforma: 19 y 20'],['plat2','Plataforma: 22, 24 y 27'],['plat3','Plataforma: 17 y 15']];
@@ -82,14 +83,16 @@ function crea(caja,api){
     sigue={i,k,p:null};vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;botOjo();sucio=true;pintaHud(true)}
   /* caminar: entra y sale una persona que maneja el usuario (andar.js) */
   let velA=null,llena=false; /* con el dedo se camina en pantalla completa: en la página, el botón del menú tapa los controles */
-  const AN=creaAndar({marco,cv,E,G,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
+  /* puertas de los puentes: se abren con el vuelo (supuesto: las maneja el personal de la aerolínea, no el inspector) */
+  const puente=id=>{const {p,f}=PPU[id];return F.V.some(v=>v&&v.a.psn===p&&!v.remoto&&(v.llega?!f&&t>=v.a.ini+.5&&t<v.fin+2&&(()=>{const x=v.tr[Math.max(0,Math.min(v.tr.length-1,Math.floor((t-v.tr[0].t)/5)))];return x.ok&&!(x.hab>t)})():(f||!PUENTE[p].r)&&!v.sinCam&&t>=v.iniAb-.2&&t<v.fin+.3))};
+  const AN=creaAndar({marco,cv,E,G,F,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
     entra(ya){if(ya)return;dejar(true);llena=AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},
     sale(){ctl.enabled=true;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
-    plan:id=>F.eq.abierta(id,t),
-    toca(){const h=F.eq.hace(t);return h?h.id?`${h.ab?'abrir':'cerrar'} ${nomPu(h.id)}`:`revisar ${h.proc.nodos?'el pasillo':'la sala '+h.proc.pasa}`:''},
+    plan:id=>F.eq.abierta(id,t),puente,color:k=>colores[k],salta(x){t=x;api.ponT(t,false);sucio=true;pasoU=-1;const ra=$('.v3ra');ra.value=t},
+    /* ¿hay pasajeros cruzando esa puerta? */
+    pasan(id){const d=PTA[id]||ESCL[id]||PSALA[id],f=ESCL[id]?1:0;return !!d&&F.enEscena(t).some(v=>{for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&o.m&&Math.abs(o.f-f)<.1&&Math.hypot(o.x-d.x,o.z-d.z)<3)return true;return false})},
     /* qué pasajeros usan ese lugar a esta hora: 'nal', 'int' o nada */
     uso(l){if(l.s==='P'){const v=F.enEscena(t).find(v=>!v.llega&&t<v.fin&&['19','20'].includes(v.a.psn));return v?api.puntaSala(t).tipo:null}if(l.s){const v=F.enEscena(t).find(v=>!v.llega&&t<v.fin&&v.a.psn===l.s);return v?v.a.tipo:null}const m=l.k&&/--(nal|int)/.exec(api.rutear(t).color[l.k]||'');return m?m[1]:null}});
-  const nomPu=id=>id==='PA'||id==='PB'?(api.puntaSala(t).tipo==='nal'?'C7':'B7')+id[1]:id;
   $('.v3cam2').onclick=()=>AN.pide();
   const pie=()=>AN.on||!!sigue&&ojo!==2;
   function dejar(callada){if(AN.sale()&&!callada){ponVista(modo==='est'?'todo':'real',true);camara('gen',true);pintaHud(true);return}if(!sigue)return;sigue=null;ctl.enabled=true;$('.v3seg').hidden=true;pin.visible=false;if(!callada){ponVista(modo==='est'?'todo':'real',true);camara('gen',true)}pintaHud(true)}
@@ -115,13 +118,14 @@ function crea(caja,api){
 
   /* ---- puertas, tramos y salas según la app ---- */
   function estado(){const R=api.rutear(t),st=api.st(),dn=st.danos||{},paso=Math.floor(t/5)*5;
-    const luz=(id,ab,col)=>{const p=E.puertas[id];if(id in AN.mias)ab=AN.mias[id];p.quiere=ab?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
+    const luz=(id,ab,col)=>{const p=E.puertas[id];if(id in AN.mias)ab=AN.mias[id];p.quiere=ab||AN.abre(id)?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
     const OP=F.eq,rv=F.revisiones(t),act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),est=modo==='est';
     /* solo el inspector cambia las puertas; una cerrada se abre un momento cuando él pasa con su equipo */
-    const pasan=[];for(let q=0;q<4;q++)if(OP.pos(q,t,o)&&o.m)pasan.push([o.x,o.z,o.f]);
+    const pasan=[];if(!(AN.on&&AN.rol==='ins'))for(let q=0;q<4;q++)if(OP.pos(q,t,o)&&o.m)pasan.push([o.x,o.z,o.f]);
     const dano=id=>dn[id]==='c'||dn[id]==='a',ver=(id,d,f)=>OP.abierta(id,t)||!dano(id)&&pasan.some(p=>Math.abs(p[2]-f)<.1&&Math.hypot(p[0]-d.x,p[1]-d.z)<1.5);
     for(const id in PTA){const em=id==='A18'||id==='A21',ab=OP.abierta(id,t);luz(id,ver(id,PTA[id],0));E.ponRot(id,id+(dn[id]?' ✕':st.man[id]?' ✋':''),dn[id]?colores.bad:ab?colores.ok:'#ffffff',dn[id]||ab?'#fff':em?'#b91c1c':'#1f2937')}
     for(const id in ESCL){const ab=OP.abierta(id,t),mal=R.escMal.includes(id),us=act.find(v=>v.cruza.includes(id)),c=deVar(R.escPor[id])||(us?colores[us.c]:colores.ok);luz(id,ver(id,ESCL[id],1),c);E.ponRot(id,id+(dn[id]?' ✕':''),mal||dn[id]?colores.bad:ab?c:'#ffffff',ab||mal||dn[id]?'#fff':'#1f2937')}
+    for(const id in PPU)luz(id,puente(id),colores.ok);for(const id in SERV)luz(id,false);for(const id in EMER8)E.puertas[id].quiere=AN.mias[id]?1:0;
     for(const id in LIBRES)luz(id,true); /* puertas de paso que la app no maneja */
     for(const r of rv)if(!r.nodos&&r.fase(t)<2){const id=api.PRSALA[r.k];luz(id,ver(id,ESCL[id],1),colores.warn);E.ponRot(id,id,colores.warn,'#fff')}
     /* sala C7/B7: puertas de embarque A (19) y B (20), con el nombre según la configuración, y costados de los portales */
@@ -147,7 +151,7 @@ function crea(caja,api){
   let sucioS=true;
   function gente(){const rvs=F.revisiones(t),lim=vista==='470'?.55:vista==='870'?.45:-1;G.empieza(off,vista==='470'?f=>f<lim:vista==='870'?f=>f>lim:()=>true,cam);
     plataforma();AN.dibuja();let g=null;for(let q=0;q<4;q++)if(!(AN.on&&AN.rol==='ins')&&F.eq.pos(q,t,o)&&!(ojo===1&&sigue&&sigue.eq&&(sigue.q||0)===q)){G.ponE(EQUIPO[q][0],o,{...EQUIPO[q][1],baja:q===3&&rvs.some(r=>r.fase(t)===1),q:1e7+q});if(q===2)g=[o.x,o.z,o.f,o.g];if(q===3&&g)E.ponCorrea(0,g,[o.x,o.z,o.f,o.g],off)}
-    if(modo!=='est')for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&!(ojo===1&&sigue&&sigue.i===v.i&&sigue.k===k))G.pon(o,v.semilla,k,col,v.i,natural)}E.correas(1);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
+    if(modo!=='est')for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,AN.hora(v,k,t),o)&&!(ojo===1&&sigue&&sigue.i===v.i&&sigue.k===k)){AN.trata(v,k,o);G.pon(o,v.semilla,k,col,v.i,natural)}}E.correas(1);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
 
   /* ---- textos ---- */
   function pintaHud(ya){if(!F.eq)F.arma();$('.v3h').textContent=api.hhmm(Math.floor(t));const ra=$('.v3ra');if(document.activeElement!==ra||anda)ra.value=t;const n=performance.now();if(!ya&&n-hud<400)return;hud=n;

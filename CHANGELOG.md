@@ -1,5 +1,12 @@
 # Historial
 
+## Swing gate en 3D: ruta en el piso, turno del inspector, baños y pasajeros con los que se habla
+- **Ruta en el piso** al caminar: flechas hasta tu sala, tu avión, migración o llegadas nacionales. Como pasajero eliges un vuelo de la programación; si hay una puerta cerrada en tu camino, dice cuál.
+- **Turno del inspector**: los cambios que siguen, en el orden del plan y con su hora límite. Cada puerta lleva su número y las flechas llevan a la primera. Las puertas y los pasajeros esperan a que tú hagas el cambio, y te dice si fue a tiempo o cuántos minutos tarde. Un botón adelanta la hora hasta el siguiente cambio.
+- **Puertas en los puentes de abordaje**, en los dos niveles según los planos. Abren con cada vuelo.
+- **Bloque interno** según los planos: baños (también los accesibles), ascensores, escaleras, cuartos y locales. Botón «Baño» con la ruta al más cercano.
+- **Pasajeros**: puedes hablarles, pedirles que esperen o que sigan, y algunos preguntan. Se apartan si te acercas, van en grupos, cambian de paso, se detienen a mirar el celular, dan vueltas por la sala y van al baño.
+
 ## Swing gate en 3D: caminar por la terminal
 - Botón **🚶 Caminar**: eres una persona y te mueves por dentro del muelle, en los dos niveles, por la escalera, las rampas y los puentes, hasta la puerta del avión si hay uno. Las paredes, las sillas y las puertas cerradas te detienen.
 - **Pasajero nacional o internacional**: solo pasas por las puertas abiertas a esa hora, y te avisa si entras a un pasillo o sala que en ese momento es del otro tipo de vuelo.

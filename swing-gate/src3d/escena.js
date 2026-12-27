@@ -5,7 +5,8 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {hazAvion} from './avion.js';
 import {creaCascara} from './cascara.js';
 import {creaSuelo} from './suelo.js';
-import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,TRAMO,SALA,PASO_BANCA} from './geo.js';
+import {interior47,interior87,SERV} from './interior.js';
+import {LARGO,MED,Y47,DY,PUENTE,RAMPA,PTA,ESCL,LIBRES,EMER8,PORTAL,PSALA,PPU,TRAMO,SALA,PASO_BANCA} from './geo.js';
 
 const lienzo=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const rep=t=>{t.wrapS=t.wrapT=T.RepeatWrapping;return t};
@@ -55,7 +56,7 @@ export function creaEscena(render){
     vidrio:new T.MeshStandardMaterial({color:'#b9d8e6',transparent:true,opacity:.17,roughness:.06,metalness:.1,depthWrite:false,side:T.DoubleSide}),
     vsala:new T.MeshStandardMaterial({color:'#d7eaf2',transparent:true,opacity:.26,roughness:.08,depthWrite:false,side:T.DoubleSide}),
     concreto:std('#ffffff',{map:tx.concreto,roughness:.95}),raya:std('#e8c21b',{roughness:.8}),puente:std('#d5dade',{metalness:.25,roughness:.5}),alfombra:std('#46525e',{roughness:.95}),
-    local:std('#5a5048',{emissive:'#ffd9a0',emissiveIntensity:.22}),goma:std('#1c1f23',{roughness:.9}),avion:std('#f4f6f8',{roughness:.3,metalness:.1}),motor:std('#c9ced3',{metalness:.6,roughness:.3}),bus:std('#f2f4f6',{roughness:.35})};
+    local:std('#5a5048',{emissive:'#ffd9a0',emissiveIntensity:.22}),goma:std('#1c1f23',{roughness:.9}),espejo:std('#c9dbe4',{metalness:.95,roughness:.06}),pa:std('#b4483c',{roughness:.5}),pb:std('#d9b45a',{roughness:.5}),pc:std('#3f6f8c',{roughness:.5}),avion:std('#f4f6f8',{roughness:.3,metalness:.1}),motor:std('#c9ced3',{metalness:.6,roughness:.3}),bus:std('#f2f4f6',{roughness:.35})};
   const sol=new T.DirectionalLight('#fff4e2',2);sol.position.set(40,90,60);S.add(sol,sol.target);sol.target.position.set(75,0,0);
   const hemi=new T.HemisphereLight('#dfeefb','#8d8a85',1.1);S.add(hemi);
   const G0=new T.Group(),G47=new T.Group(),G87=new T.Group(),GR=new T.Group(),letras=new T.Group();S.add(G0,G47,G87,GR,letras);G47.position.y=Y47;G87.position.y=Y47+DY;
@@ -68,10 +69,7 @@ export function creaEscena(render){
   const muros=[],conMuros=y=>Object.assign(new Lote(),{muros,y});
   {const L=conMuros(Y47),v=H4;
     L.caja(M.losa,0,LARGO,-.5,-.02,-MED,MED);L.losa(M.piso,0,LARGO,-MED,MED,0);L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
-    const solido=(x0,x1,z0,z1)=>{L.caja(M.muro,x0,x1,0,v-.04,z0,z1);L.losa(M.tapa,x0,x1,z0,z1,v-.02)};
-    solido(36.1,48.2,-9.6,-1.8);solido(36.1,48.2,3.2,10);solido(39.2,48.2,-1.8,3.2); /* servicios */
-    solido(53.5,92,-8,8.3);                                                            /* núcleo y ductos */
-    solido(131,150,-7.7,8.5);
+    interior47(L,M,v,letrero,G47); /* baños, ascensores, cuartos y ductos */
     /* hall con escaleras, entre las dos bandas */
     for(const [x0,z0,x1,z1] of [[92,-5.3,124,-5.3],[92,7.1,124,7.1],[124,-5.3,124,7.1]])L.caja(M.vsala,x0-.05,x1+.05,0,v,z0-.05,z1+.05);
     L.losa(M.alfombra,92.2,123.8,-5.1,6.9,.02);escalera(L,97,117,4.8,0,-3.2,1.3);
@@ -113,10 +111,7 @@ export function creaEscena(render){
     zz(33.8,88.6,-5.9,[[ESCL.A13.x,2.4],[ESCL.A10.x,2.4]]);xx(88.6,-MED,-5.9,[[EMER8.A7.z,1.8],[EMER8.A8.z,1.8]]);zz(88.6,143,-6.8,[[LIBRES.A1.x,2.4]]);xx(143,-MED,-6.8);
     /* C6/B8, C5 */
     zz(33.8,97,5.8,[[LIBRES.A24.x,2.4],[LIBRES.A20.x,2.4],[LIBRES.A28.x,2.4]]);xx(62,5.8,MED);xx(97,5.8,MED);
-    const solido=(x0,x1,z0,z1,m=M.muro,h=p)=>{L.caja(m,x0,x1,0,h-.02,z0,z1);L.losa(M.tapa,x0,x1,z0,z1,h)};
-    solido(39.7,91.8,-3.6,2.4);
-    solido(100.5,121,-.6,8.6,M.local);solido(123,144,-.6,8.6,M.local);
-    for(const [x0,x1] of [[101,120.5],[123.5,143.5]])for(const z of [-.66,8.66]){L.caja(M.aluminio,x0,x1,2.4,2.9,z-.04,z+.04)}
+    interior87(L,M,p,letrero,G87); /* baños, ascensores, escaleras y locales */
     fachada(L,M,v,0);columnas(L,M,v);
     for(const k in SALA)if(k!=='P'){bancas(L,M,SALA[k]);const S=SALA[k],s=PUENTE[k].s;for(const d of [-1.9,1.9]){L.caja(M.madera,S.g+d-.6,S.g+d+.6,0,1.04,s*11.6-.3,s*11.6+.3);L.caja(M.muro,S.g+d-.66,S.g+d+.66,1.04,1.1,s*11.6-.36,s*11.6+.36);L.caja(M.oscuro,S.g+d-.22,S.g+d+.22,1.12,1.42,s*11.6-.02,s*11.6+.02)};L.caja(M.oscuro,S.g-1.2,S.g+1.2,2.55,2.62,s*11.6-.05,s*11.6+.05)}
     L.a(G87)}
@@ -187,6 +182,7 @@ export function creaEscena(render){
     puertas[id]={g,hojas,tira,caja,ab:0,quiere:0,G}}
   for(const id in PTA)puerta(G47,id,PTA[id]);for(const id in ESCL)puerta(G87,id,ESCL[id],1);for(const id in LIBRES)puerta(G87,id,LIBRES[id],1);for(const id in EMER8)puerta(G87,id,EMER8[id],1);
   for(const id in PSALA)puerta(G47,id,PSALA[id],1,1);
+  for(const id in SERV)puerta(G47,id,SERV[id],1,1);for(const id in PPU)puerta(PPU[id].f?G87:G47,id,PPU[id],1,1);
   function mueve(dt){let vivo=false;for(const id in puertas){const p=puertas[id];if(p.ab!==p.quiere){const d=p.quiere-p.ab;p.ab=Math.abs(d)<.02?p.quiere:p.ab+Math.sign(d)*Math.min(Math.abs(d),dt*1.6);vivo=true;for(const h of p.hojas)h.e.rotation.y=h.s*-1.45*p.ab}}return vivo}
 
   /* ---- letreros de sala: cambian de C a B según cómo esté la sala ---- */

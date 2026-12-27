@@ -38,6 +38,10 @@ export const EMER8={A14:{x:33.8,z:-12.9,e:'x',a:1.8},A15:{x:33.8,z:-7.2,e:'x',a:
 export const PORTAL={x:5.1,A:[4.9,7.6],B:[-1.35,1.35]};
 export const PSALA={PA:{x:5.1,z:6.25,e:'x',a:2.6},PB:{x:5.1,z:0,e:'x',a:2.6}};
 
+/* puertas de los puentes de abordaje, en la fachada (planos del 4.70 y del 8.70): D = la del pasillo del 4.70, por donde se
+   desembarca, y E = la de la sala del 8.70, por donde se aborda. La 19 y la 20 tienen una sola, en el 4.70. */
+export const PPU={};for(const p in PUENTE){const b=PUENTE[p];PPU['D'+p]=b.s?{x:b.x,z:b.s*MED,e:'z',a:2.6,f:0,p}:{x:0,z:0,e:'x',a:2.6,f:0,p};if(b.r)PPU['E'+p]={x:b.x,z:b.s*MED,e:'z',a:2.6,f:1,p}}
+
 /* piso de cada tramo del 4.70, con los mismos nombres del grafo de la app */
 export const TRAMO={
   T:[[0,3.2,-6,2.2]],P:[[0,3.2,2.2,7.6]],
@@ -45,7 +49,7 @@ export const TRAMO={
   R2:[[55.4,92,-14.3,-8],[92,124,-14.3,-5.3],[124,143.3,-14.3,-7.7],[124,131,-7.7,6.1]],R3:[[143.3,150,-14.3,-7.7]],
   L0:[[0,3.2,7.6,14.3],[3.2,23.3,10,14.3]],L1:[[23.3,55.4,10,14.3],[48.2,53.5,-.7,10]],
   L2:[[55.4,92,8.3,14.3],[92,124,7.1,14.3],[124,132.5,8.5,14.3],[124,131,6.1,8.5]],L3:[[132.5,150,8.5,14.3]],
-  H:[[3.2,36,-9.6,10]]
+  H:[[3.2,39.6,-9.6,10]]
 };
 /* línea por la que se camina en cada pasillo */
 const EJE={R:[[0,-12],[38,-12],[56,-11.2],[89,-11.2],[93,-12.4],[122,-12.4],[126,-11],[150,-11]],

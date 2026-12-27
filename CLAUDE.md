@@ -233,9 +233,16 @@ o se dejan como están.
   pisos del 8.70 (`E.ponPisos`). `sen` = señalero en `gente_arma.py` (poses 28–32, `pal` = manos para las paletas); se rehace solo
   él con `gente_arma.py <assets> - ../sg3d-gente.js sen`.
 - **Caminar** (pedido del usuario): `caminar.js` = por dónde se pisa (lista `S` de suelos con altura) y con qué se choca (`E.muros`,
-  que `escena.js` anota solo al armar los niveles, más las puertas cerradas); `andar.js` = controles, cámara, textos y puertas de
-  práctica (`mias`: no tocan el plan y se olvidan al salir). Si cambias rampas, puentes o escaleras en `escena.js`, cambia también `S`.
-  Siendo inspector se esconde el equipo simulado: solo hay un inspector. En pantallas táctiles entra en pantalla completa.
+  que `escena.js` anota solo al armar los niveles, más las puertas cerradas); `andar.js` = controles, cámara, textos, recorrido del
+  pasajero y conversación; `ruta.js` = camino más corto (red de puntos cada 0,5 m) y flechas del piso; `turno.js` = tareas del
+  inspector: pone en «nunca» la hora de lo que falta en `F.eq`, así los pasajeros esperan, y al salir rearma el plan (`F.k=''`). Lo que
+  se hace caminando es práctica. Si cambias rampas, puentes o escaleras en `escena.js`, cambia también `S`. Siendo inspector se esconde
+  el equipo simulado: solo hay un inspector. En pantallas táctiles entra en pantalla completa.
+- **Bloque interno** (`interior.js`): baños, ascensores, escaleras, cuartos y locales leídos de los dos planos. `BANOS` = a dónde lleva el
+  botón Baño, `SERV` = puertas de servicio. `PPU` en `geo.js` = puertas de los puentes (D = 4.70, E = 8.70); abren con el vuelo (`puente()`
+  en `main.js`, supuesto: las maneja la aerolínea, no el inspector).
+- **Variedad de los pasajeros** (`flujo.js`): grupos (`junto`), paso y lado que varían, pausas (`pau`) y paseos por la sala o al baño
+  (`ps`). Todo sale de la semilla de cada persona: a la misma hora, siempre la misma escena.
 - **Esterilización** (ventana `est`, `pintaEst`): `procesos()` = `cambiosSala()` + `cambiosTramo()` (pasillos que cambian de tipo).
   **Un solo inspector, con seguridad, hace todos los cambios de puertas** (decisión del usuario; no poner inspectores por puerta):
   `src3d/equipo.js` ordena su día (tareas con desde / plazo, `J` = cambios de puerta con su hora real `h`, `R` = procesos) y
