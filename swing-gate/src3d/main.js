@@ -10,6 +10,7 @@ import {PUESTO} from './equipo.js';
 import {Equipos,matMundo} from './mundo.js';
 import {Plataforma} from './plataforma.js';
 import {tipoDe} from './avion.js';
+import {creaAndar} from './andar.js';
 import {LARGO,Y47,DY,PTA,ESCL,LIBRES,PSALA,PUENTE,SALA} from './geo.js';
 
 const VISTAS=[['real','Edificio'],['todo','Dos niveles'],['470','4.70'],['870','8.70']];
@@ -21,7 +22,7 @@ function crea(caja,api){
   caja.innerHTML=`<div class="v3m" tabindex="-1"><canvas aria-label="Modelo 3D del swing gate con los pasajeros a la hora elegida"></canvas>
    <div class="v3t"><div class="seg v3vis" role="group" aria-label="Qué se ve">${VISTAS.map(([k,t])=>`<button type="button" data-k="${k}">${t}</button>`).join('')}</div>
     <select class="v3cam" aria-label="Cámara">${CAMS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}<option value="libre" hidden>Cámara libre</option></select>
-    <button type="button" class="v3b v3full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button></div>
+    <button type="button" class="v3b v3cam2">🚶 Caminar</button><button type="button" class="v3b v3full" aria-label="Pantalla completa" title="Pantalla completa">⛶</button></div>
    <div class="v3al" hidden role="status"></div>
    <div class="v3seg" hidden><span></span><button type="button" class="v3b" data-a="ojo">👁 Sus ojos</button><button type="button" class="v3b" data-a="fuera">🏢 Desde afuera</button><button type="button" class="v3b" data-a="otro">Otro pasajero</button><button type="button" class="v3b" data-a="sale">✕ Salir</button></div>
    <div class="v3p"><label class="v3tr" hidden><span>Sólido</span><input type="range" min="0" max="100" step="1" aria-label="Transparencia del edificio"><span>Transparente</span></label><div class="v3ley">${[['nalD','Desemb. nal'],['nalE','Emb. nal'],['intD','Desemb. int'],['intE','Emb. int']].map(([k,n])=>`<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}</div><div class="v3f" aria-label="Vuelos a esta hora"></div>
@@ -70,16 +71,28 @@ function crea(caja,api){
   $('.v3vis').onclick=e=>{const b=e.target.closest('button');if(b){dejar();ponVista(b.dataset.k)}};
   $('.v3cam').onchange=e=>camara(e.target.value,true);
   ctl.addEventListener('start',()=>{vuelo=null;if(!sigue){camK='libre';$('.v3cam').value='libre'}});ctl.addEventListener('change',()=>{sucio=true});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&sigue)dejar()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&(sigue||AN.on))dejar()});
 
   /* ---- acompañar a un pasajero ---- */
   const o={};
   /* acompañar al inspector: en un proceso o en todo su recorrido */
-  function seguirEq(q=0){sigue={eq:1,i:'eq',q,p:null};vuelo=null;ojo=0;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;botOjo();sucio=true;pintaHud(true)}
+  function seguirEq(q=0){AN.sale();sigue={eq:1,i:'eq',q,p:null};vuelo=null;ojo=0;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;botOjo();sucio=true;pintaHud(true)}
   function seguirRev(j){const r=F.R[j];if(!r)return;if(t<r.desde||t>=r.hasta){t=r.desde;api.ponT(t,true)}seguirEq()}
-  function seguir(i,k){const v=F.V.find(x=>x.i===i);if(!v||!v.N)return;if(k===undefined){k=-1;const mejor=[];for(let j=0;j<v.N;j++)if(F.pos(v,j,t,o))mejor.push([o.m?0:1,o.s||0,j]);if(!mejor.length)return;mejor.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);k=mejor[Math.floor(Math.random()*Math.min(mejor.length,25))][2]}
+  function seguir(i,k){const v=F.V.find(x=>x.i===i);if(!v||!v.N)return;AN.sale();if(k===undefined){k=-1;const mejor=[];for(let j=0;j<v.N;j++)if(F.pos(v,j,t,o))mejor.push([o.m?0:1,o.s||0,j]);if(!mejor.length)return;mejor.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);k=mejor[Math.floor(Math.random()*Math.min(mejor.length,25))][2]}
     sigue={i,k,p:null};vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';if(vel>5)ponVel(5);if(!anda)ponAnda(true);$('.v3seg').hidden=false;botOjo();sucio=true;pintaHud(true)}
-  function dejar(callada){if(!sigue)return;sigue=null;ctl.enabled=true;$('.v3seg').hidden=true;pin.visible=false;if(!callada){ponVista(modo==='est'?'todo':'real',true);camara('gen',true)}pintaHud(true)}
+  /* caminar: entra y sale una persona que maneja el usuario (andar.js) */
+  let velA=null,llena=false; /* con el dedo se camina en pantalla completa: en la página, el botón del menú tapa los controles */
+  const AN=creaAndar({marco,cv,E,G,cam,api,antes:$('.v3p'),t:()=>t,ensucia(){sucio=true},puertas(){pasoU=-1},fuera(){dejar()},
+    entra(ya){if(ya)return;dejar(true);llena=AN.tactil&&!full();if(llena)$('.v3full').click();vuelo=null;ponVista('real',true);ctl.enabled=false;$('.v3cam').value='libre';velA=vel;ponVel(1);if(!anda)ponAnda(true);sucio=true;pasoU=-1},
+    sale(){ctl.enabled=true;if(llena&&full())$('.v3full').click();llena=false;if(velA)ponVel(velA);velA=null;sucio=true;pasoU=-1},
+    plan:id=>F.eq.abierta(id,t),
+    toca(){const h=F.eq.hace(t);return h?h.id?`${h.ab?'abrir':'cerrar'} ${nomPu(h.id)}`:`revisar ${h.proc.nodos?'el pasillo':'la sala '+h.proc.pasa}`:''},
+    /* qué pasajeros usan ese lugar a esta hora: 'nal', 'int' o nada */
+    uso(l){if(l.s==='P'){const v=F.enEscena(t).find(v=>!v.llega&&t<v.fin&&['19','20'].includes(v.a.psn));return v?api.puntaSala(t).tipo:null}if(l.s){const v=F.enEscena(t).find(v=>!v.llega&&t<v.fin&&v.a.psn===l.s);return v?v.a.tipo:null}const m=l.k&&/--(nal|int)/.exec(api.rutear(t).color[l.k]||'');return m?m[1]:null}});
+  const nomPu=id=>id==='PA'||id==='PB'?(api.puntaSala(t).tipo==='nal'?'C7':'B7')+id[1]:id;
+  $('.v3cam2').onclick=()=>AN.pide();
+  const pie=()=>AN.on||!!sigue&&ojo!==2;
+  function dejar(callada){if(AN.sale()&&!callada){ponVista(modo==='est'?'todo':'real',true);camara('gen',true);pintaHud(true);return}if(!sigue)return;sigue=null;ctl.enabled=true;$('.v3seg').hidden=true;pin.visible=false;if(!callada){ponVista(modo==='est'?'todo':'real',true);camara('gen',true)}pintaHud(true)}
   $('.v3seg').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(a==='sale')dejar();if(a==='otro'){if(sigue.eq){sigue.q=((sigue.q||0)+1)%4;sigue.p=null;sucio=true;pintaHud(true)}else seguir(sigue.i)}if(a==='ojo'||a==='fuera'){const n=a==='ojo'?1:2;ojo=ojo===n?0:n;sigue.p=null;botOjo();sucio=true}};
   function botOjo(){$('.v3seg [data-a=ojo]').textContent=ojo===1?'🧍 Desde atrás':'👁 Sus ojos';$('.v3seg [data-a=fuera]').textContent=ojo===2?'🧍 Desde adentro':'🏢 Desde afuera'}
   /* señal sobre la persona que se acompaña desde afuera */
@@ -102,7 +115,7 @@ function crea(caja,api){
 
   /* ---- puertas, tramos y salas según la app ---- */
   function estado(){const R=api.rutear(t),st=api.st(),dn=st.danos||{},paso=Math.floor(t/5)*5;
-    const luz=(id,ab,col)=>{const p=E.puertas[id];p.quiere=ab?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
+    const luz=(id,ab,col)=>{const p=E.puertas[id];if(id in AN.mias)ab=AN.mias[id];p.quiere=ab?1:0;p.tira.material.color.set(dn[id]?colores.warn:ab?(col||colores.ok):'#c0392b')};
     const OP=F.eq,rv=F.revisiones(t),act=F.enEscena(t).filter(v=>!v.llega&&t<v.fin),est=modo==='est';
     /* solo el inspector cambia las puertas; una cerrada se abre un momento cuando él pasa con su equipo */
     const pasan=[];for(let q=0;q<4;q++)if(OP.pos(q,t,o)&&o.m)pasan.push([o.x,o.z,o.f]);
@@ -128,12 +141,12 @@ function crea(caja,api){
   /* ---- gente ---- */
   let natural=true,dentroE=false;
   /* adentro del edificio todo es sólido; desde afuera manda la transparencia elegida */
-  function transparencia(){const p=cam.position,d=p.y<Y47+DY+4.3&&p.y>Y47-1&&p.x>-1&&p.x<LARGO+4&&Math.abs(p.z)<19.2;dentroE=d;E.CA.C.visible=vista==='real'&&!(d&&!(sigue&&ojo===2));const oc=vista!=='real'||d&&!(sigue&&ojo===2)||!!sigue&&ojo!==2;if(ctrl.hidden!==oc)ctrl.hidden=oc;const k=vista!=='real'?0:sigue&&ojo===2?Math.max(.85,trans/100):trans/100;E.CA.ponTrans(vista==='real'&&(d||sigue&&ojo!==2)?1:k);E.ponPisos(vista==='real'&&!d&&!(sigue&&ojo!==2)?k:0);natural=vista==='real'&&(d||k<.3||sigue&&ojo!==2);for(const k in E.rot)if(vista==='real'&&k[0]==='P'&&!PSALA[k])E.rot[k].material.opacity=1;E.letras.visible=vista!=='real'||!d&&!sigue}
+  function transparencia(){const p=cam.position,d=p.y<Y47+DY+4.3&&p.y>Y47-1&&p.x>-1&&p.x<LARGO+4&&Math.abs(p.z)<19.2;dentroE=d;E.CA.C.visible=vista==='real'&&!(d&&!(sigue&&ojo===2));const oc=vista!=='real'||d&&!(sigue&&ojo===2)||pie();if(ctrl.hidden!==oc)ctrl.hidden=oc;const k=vista!=='real'?0:sigue&&ojo===2?Math.max(.85,trans/100):trans/100;E.CA.ponTrans(vista==='real'&&(d||pie())?1:k);E.ponPisos(vista==='real'&&!d&&!pie()?k:0);natural=vista==='real'&&(d||k<.3||pie());for(const k in E.rot)if(vista==='real'&&k[0]==='P'&&!PSALA[k])E.rot[k].material.opacity=1;E.letras.visible=vista!=='real'||!d&&!sigue&&!AN.on}
   let somT=-1,somN=0;
   function sombras(){if(!render.shadowMap.enabled)return;somN++;if(Math.abs(t-somT)<1e-4&&!sucioS)return;if(dentroE&&somN%30)return;if(movil&&anda&&somN%3)return;somT=t;sucioS=false;render.shadowMap.needsUpdate=true}
   let sucioS=true;
   function gente(){const rvs=F.revisiones(t),lim=vista==='470'?.55:vista==='870'?.45:-1;G.empieza(off,vista==='470'?f=>f<lim:vista==='870'?f=>f>lim:()=>true,cam);
-    plataforma();let g=null;for(let q=0;q<4;q++)if(F.eq.pos(q,t,o)&&!(ojo===1&&sigue&&sigue.eq&&(sigue.q||0)===q)){G.ponE(EQUIPO[q][0],o,{...EQUIPO[q][1],baja:q===3&&rvs.some(r=>r.fase(t)===1),q:1e7+q});if(q===2)g=[o.x,o.z,o.f,o.g];if(q===3&&g)E.ponCorrea(0,g,[o.x,o.z,o.f,o.g],off)}
+    plataforma();AN.dibuja();let g=null;for(let q=0;q<4;q++)if(!(AN.on&&AN.rol==='ins')&&F.eq.pos(q,t,o)&&!(ojo===1&&sigue&&sigue.eq&&(sigue.q||0)===q)){G.ponE(EQUIPO[q][0],o,{...EQUIPO[q][1],baja:q===3&&rvs.some(r=>r.fase(t)===1),q:1e7+q});if(q===2)g=[o.x,o.z,o.f,o.g];if(q===3&&g)E.ponCorrea(0,g,[o.x,o.z,o.f,o.g],off)}
     if(modo!=='est')for(const v of F.enEscena(t)){const col=colores[v.c];for(let k=0;k<v.N;k++)if(F.pos(v,k,t,o)&&!(ojo===1&&sigue&&sigue.i===v.i&&sigue.k===k))G.pon(o,v.semilla,k,col,v.i,natural)}E.correas(1);G.ms.opacity=vista==='real'?.6:.25;G.termina()}
 
   /* ---- textos ---- */
@@ -171,7 +184,7 @@ function crea(caja,api){
   /* ---- tocar una puerta o un pasajero ---- */
   const ray=new T.Raycaster(),pt=new T.Vector2();let bajo=null;
   cv.addEventListener('pointerdown',e=>{bajo=[e.clientX,e.clientY,performance.now(),e.isPrimary]});
-  cv.addEventListener('pointerup',e=>{if(!bajo||!bajo[3]||sigue||Math.hypot(e.clientX-bajo[0],e.clientY-bajo[1])>7||performance.now()-bajo[2]>500)return;const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
+  cv.addEventListener('pointerup',e=>{if(!bajo||!bajo[3]||sigue||AN.on||Math.hypot(e.clientX-bajo[0],e.clientY-bajo[1])>7||performance.now()-bajo[2]>500)return;const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);
     /* rótulos y pasajeros se buscan por cercanía en la pantalla, que con el dedo es más fácil de acertar */
     const p=new T.Vector3();let mejor=null;
     if(E.letras.visible)for(const k in E.rot){const s=E.rot[k];if(!s.visible||!PTA[k]||s.userData.tapa)continue;p.copy(s.position).project(cam);const dx=(p.x-pt.x)*r.width/2+s.userData.dx,dy=(p.y-pt.y)*r.height/2+s.userData.dy,d=Math.hypot(dx,dy);if(p.z<1&&Math.abs(dx)<30&&Math.abs(dy)<20&&(!mejor||d<mejor.d))mejor={d,k}}
@@ -210,7 +223,7 @@ function crea(caja,api){
 if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(n>t){t=n;pasoU=-1;if(sigue)sigue.p=null}}nuevo=true}
     if(F.arma()){pasoU=-1;nuevo=true}
     if(vuelo){vuelo.k=Math.min(1,vuelo.k+dt/.9);const k=vuelo.k*vuelo.k*(3-2*vuelo.k);cam.position.lerpVectors(vuelo.p0,vuelo.p1,k);ctl.target.lerpVectors(vuelo.m0,vuelo.m1,k);cam.lookAt(ctl.target);if(vuelo.k>=1)vuelo=null;nuevo=true}
-    if(sigue)camSigue(dt);else if(!vuelo)ctl.update();
+    if(AN.on)AN.paso(dt);else if(sigue)camSigue(dt);else if(!vuelo)ctl.update();
     if(E.mueve(dt*(anda?Math.max(1,Math.min(6,vel/4)):1)))nuevo=true;
     if(!nuevo&&!sucio)return;sucio=false;
     const p=Math.floor(t/5)*5;if(p!==pasoU||anda){if(p!==pasoU)api.ponT(t,false);if(p!==pasoU||performance.now()-(estado.u||0)>250){estado.u=performance.now();estado()}}else estado();
@@ -221,6 +234,6 @@ if(modo==='est'&&anda){const n=F.eq.salta(t);if(n===null)ponAnda(false);else if(
     /* proceso n del día: lo muestra desde que el equipo va llegando */
     proceso(k){F.arma();const j=F.R.findIndex(r=>r.id===k);if(j<0)return;t=F.R[j].desde;api.ponT(t,true);seguirRev(j)},
     orden(){F.arma();return F.eq},ver(v){visible=v;if(!v&&anda)ponAnda(false);sucio=true;if(v)setTimeout(mide,30)},play(){ponAnda(!anda)},anda:()=>anda,
-    /* para las pruebas */ prueba:{EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
+    /* para las pruebas */ prueba:{AN,EQ,PL,set trans(x){trans=x;sucio=true},set ojo(x){ojo=x;if(sigue)sigue.p=null;sucio=true},SALA,api,PUESTO,F,E,G,cam,ctl,render,camara,ponVista,seguir,seguirEq,seguirRev,paso,ponT(x){t=x;sucio=true;pasoU=-1},get t(){return t},o}}
 }
 window.SG3D={crea};

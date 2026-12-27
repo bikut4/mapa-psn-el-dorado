@@ -1,5 +1,11 @@
 # Historial
 
+## Swing gate en 3D: caminar por la terminal
+- Botón **🚶 Caminar**: eres una persona y te mueves por dentro del muelle, en los dos niveles, por la escalera, las rampas y los puentes, hasta la puerta del avión si hay uno. Las paredes, las sillas y las puertas cerradas te detienen.
+- **Pasajero nacional o internacional**: solo pasas por las puertas abiertas a esa hora, y te avisa si entras a un pasillo o sala que en ese momento es del otro tipo de vuelo.
+- **Inspector**: abres y cierras la puerta que tengas cerca, acompañado de seguridad, y te dice si el plan la pide así. Es una práctica: no cambia el plan del día y se olvida al salir.
+- Se maneja con una palanca y deslizando el dedo, o con teclado y ratón. Se puede ver desde atrás o con sus ojos.
+
 ## Swing gate en 3D: plataforma con señaleros y equipos, y edificio transparente
 - **Aviones del modelo 3D general**, con las medidas de cada tipo (A320, A330, 787, 737…) según tu programación.
 - **Operación en plataforma:** señalero con paletas y guías de ala a la llegada; conos, planta eléctrica, banda, carros de equipaje, camión de comidas y carrotanque mientras está parqueado; tractor con barra que lo empuja a la salida.

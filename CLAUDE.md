@@ -232,6 +232,10 @@ o se dejan como están.
   `transparencia()` en `main.js`: con la cámara adentro todo es sólido; desde afuera manda la barra (`trans`), también para los
   pisos del 8.70 (`E.ponPisos`). `sen` = señalero en `gente_arma.py` (poses 28–32, `pal` = manos para las paletas); se rehace solo
   él con `gente_arma.py <assets> - ../sg3d-gente.js sen`.
+- **Caminar** (pedido del usuario): `caminar.js` = por dónde se pisa (lista `S` de suelos con altura) y con qué se choca (`E.muros`,
+  que `escena.js` anota solo al armar los niveles, más las puertas cerradas); `andar.js` = controles, cámara, textos y puertas de
+  práctica (`mias`: no tocan el plan y se olvidan al salir). Si cambias rampas, puentes o escaleras en `escena.js`, cambia también `S`.
+  Siendo inspector se esconde el equipo simulado: solo hay un inspector. En pantallas táctiles entra en pantalla completa.
 - **Esterilización** (ventana `est`, `pintaEst`): `procesos()` = `cambiosSala()` + `cambiosTramo()` (pasillos que cambian de tipo).
   **Un solo inspector, con seguridad, hace todos los cambios de puertas** (decisión del usuario; no poner inspectores por puerta):
   `src3d/equipo.js` ordena su día (tareas con desde / plazo, `J` = cambios de puerta con su hora real `h`, `R` = procesos) y

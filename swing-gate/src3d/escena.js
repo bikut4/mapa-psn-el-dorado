@@ -40,10 +40,10 @@ export function letrero(txt,fondo,color='#fff',w=256,h=128,sub){return lienzo(w,
 /* junta piezas del mismo material en una sola malla */
 class Lote{constructor(){this.m=new Map()}
   pon(mat,geo){if(geo.index)geo=geo.toNonIndexed();for(const k of Object.keys(geo.attributes))if(!['position','normal','uv'].includes(k))geo.deleteAttribute(k);if(!this.m.has(mat))this.m.set(mat,[]);this.m.get(mat).push(geo)}
-  caja(mat,x0,x1,y0,y1,z0,z1){const g=new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);this.pon(mat,g)}
+  caja(mat,x0,x1,y0,y1,z0,z1){if(this.muros&&y1>.32&&y0<1.7)this.muros.push([Math.min(x0,x1),Math.max(x0,x1),Math.min(z0,z1),Math.max(z0,z1),y0+this.y,y1+this.y]);const g=new T.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0));g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);this.pon(mat,g)}
   losa(mat,x0,x1,z0,z1,y,esc=3.6,abajo){const g=new T.BufferGeometry(),n=abajo?-1:1,p=[[x0,z0],[x0,z1],[x1,z1],[x0,z0],[x1,z1],[x1,z0]];if(abajo)p.reverse();
     g.setAttribute('position',new T.Float32BufferAttribute(p.flatMap(q=>[q[0],y,q[1]]),3));g.setAttribute('normal',new T.Float32BufferAttribute(p.flatMap(()=>[0,n,0]),3));g.setAttribute('uv',new T.Float32BufferAttribute(p.flatMap(q=>[q[0]/esc,q[1]/esc]),2));this.pon(mat,g)}
-  cil(mat,x,z,r,y0,y1,n=14){const g=new T.CylinderGeometry(r,r,y1-y0,n);g.translate(x,(y0+y1)/2,z);this.pon(mat,g)}
+  cil(mat,x,z,r,y0,y1,n=14){if(this.muros)this.muros.push([x-r,x+r,z-r,z+r,y0+this.y,y1+this.y]);const g=new T.CylinderGeometry(r,r,y1-y0,n);g.translate(x,(y0+y1)/2,z);this.pon(mat,g)}
   a(grupo){for(const [mat,l] of this.m){const m=new T.Mesh(mergeGeometries(l),mat);m.matrixAutoUpdate=false;if(mat.transparent)m.renderOrder=2;grupo.add(m)}return grupo}}
 
 export function creaEscena(render){
@@ -64,7 +64,9 @@ export function creaEscena(render){
 
   /* ---- 4.70 ---- */
   const H4=3.1;
-  {const L=new Lote(),v=H4;
+  /* lo que estorba al caminar (caminar.js) */
+  const muros=[],conMuros=y=>Object.assign(new Lote(),{muros,y});
+  {const L=conMuros(Y47),v=H4;
     L.caja(M.losa,0,LARGO,-.5,-.02,-MED,MED);L.losa(M.piso,0,LARGO,-MED,MED,0);L.losa(M.cielo,0,LARGO,-MED,MED,v,4.8,true);franjas(L,M,v);
     const solido=(x0,x1,z0,z1)=>{L.caja(M.muro,x0,x1,0,v-.04,z0,z1);L.losa(M.tapa,x0,x1,z0,z1,v-.02)};
     solido(36.1,48.2,-9.6,-1.8);solido(36.1,48.2,3.2,10);solido(39.2,48.2,-1.8,3.2); /* servicios */
@@ -92,7 +94,7 @@ export function creaEscena(render){
 
   /* ---- 8.70 ---- */
   const H8=4.4,M8={...M};for(const k of ['losa','piso','muro','tapa','local','alfombra','tapete'])M8[k]=M[k].clone();
-  {const M=M8,L=new Lote(),v=H8,p=3;
+  {const M=M8,L=conMuros(Y47+DY),v=H8,p=3;
     const losas=[[22,LARGO,-MED,MED],[0,22,-MED,-1.2]]; /* la punta tiene un vacío sobre la sala C7/B7 */
     for(const [a,b,c,d] of losas){if(a===22){L.caja(M.losa,31.8,b,-.5,-.02,c,d);L.losa(M.piso,31.8,b,c,d,0);for(const q of [[c,-.3],[2.4,d]]){L.caja(M.losa,22,31.8,-.5,-.02,q[0],q[1]);L.losa(M.piso,22,31.8,q[0],q[1],0)}}
       else{L.caja(M.losa,a,b,-.5,-.02,c,d);L.losa(M.piso,a,b,c,d,0)}}
@@ -148,7 +150,7 @@ export function creaEscena(render){
       for(const q of [1,h]){const c=new T.BoxGeometry(.05,.05,Math.hypot(l,B[1]-A[1]));c.rotateX(-Math.atan2(B[1]-A[1],l));c.rotateY(Math.atan2(dx,dz));c.translate((a[0]+b[0])/2,(a[1]+b[1])/2+q,(a[2]+b[2])/2);L.pon(M.aluminio,c)}}}
   function rampas(off){for(const m of [...GR.children]){m.geometry.dispose();GR.remove(m)}const L=new Lote(),alto=Y47+DY+off,med=Y47+(DY+off)/2;
     for(const p in PUENTE){const b=PUENTE[p];if(!b.r)continue;const d=b.r,s=b.s,x0=b.x+d*2.2,x1=x0+d*RAMPA,x2=x1+d*2;
-      for(const [y] of [[Y47],[alto]]){L.caja(M.alfombra,b.x-2.1,b.x+2.1,y-.2,y+.01,s*MED,s*18.7);L.caja(M.vidrio,b.x-2.1,b.x-2.05,y,y+2.6,s*MED,s*18.7);if(y!==Y47)L.caja(M.vidrio,b.x-2.1,b.x+2.1,y,y+2.6,s*18.65,s*18.7);for(const q of [[-2.1,18.7],[2.1,18.7]])L.caja(M.aluminio,b.x+q[0]-.06,b.x+q[0]+.06,y,y+2.6,s*q[1]-.06,s*q[1]+.06)}
+      for(const [y] of [[Y47],[alto]]){L.caja(M.alfombra,b.x-2.1,b.x+2.1,y-.2,y+.01,s*MED,s*18.7);L.caja(M.vidrio,b.x-d*2.1,b.x-d*2.05,y,y+2.6,s*MED,s*18.7);if(y!==Y47)L.caja(M.vidrio,b.x-2.1,b.x+2.1,y,y+2.6,s*18.65,s*18.7);for(const q of [[-2.1,18.7],[2.1,18.7]])L.caja(M.aluminio,b.x+q[0]-.06,b.x+q[0]+.06,y,y+2.6,s*q[1]-.06,s*q[1]+.06)}
       for(const [z,ya,yb] of [[17.6,alto,med],[15.5,Y47,med]]){const A=[x0-d*.1,ya,s*z],B=[x1,yb,s*z];franja(L,M.alfombra,A,B,.98,.18);costado(L,A,B,.98,2.3)}
       L.caja(M.alfombra,x1,x2,med-.18,med,s*14.5,s*18.6);L.caja(M.vidrio,x2-.05,x2,med,med+2.3,s*14.5,s*18.6);
       for(const x of [x1,(x0+x1)/2])L.cil(M.aluminio,x,s*16.55,.16,0,x===x1?med-.18:Y47+(med-Y47)/2-.2,8)}
@@ -163,8 +165,8 @@ export function creaEscena(render){
       const t=new T.Group(),K=new Lote();K.caja(M.puente,-1.35,1.35,-.3,0,0,1);K.caja(M.vidrio,-1.35,-1.3,0,2.3,0,1);K.caja(M.vidrio,1.3,1.35,0,2.3,0,1);for(const z of [0,.33,.66,1])for(const x of [-1.32,1.32])K.caja(M.aluminio,x-.05,x+.05,0,2.35,z-.012,z+.012);K.a(t);
       const cab=new T.Mesh(new T.CylinderGeometry(1.9,1.9,.3,18),M.puente),pata=new T.Mesh(new T.CylinderGeometry(.22,.3,1,8),M.aluminio),rue=new T.Object3D();GP.add(t,cab,pata,rue);tele[p]={t,cab,pata,rue,E,k:-1}}
     L.a(GP)}
-  function ponTele(p,k,ancho){const q=tele[p],b=PUENTE[p],key=k+(ancho?10:0);if(q.k===key)return;q.k=key;const h=Y47+(ancho?-.1:-1.25),E=q.E,f=.35+.65*k,B=[E[0]+(b.D[0]-E[0])*f,E[1]+(h-E[1])*k,E[2]+(b.D[1]-E[2])*f],dx=B[0]-E[0],dz=B[2]-E[2],l=Math.hypot(dx,dz);
-    q.t.position.set(...E);q.t.rotation.set(-Math.atan2(B[1]-E[1],l),Math.atan2(dx,dz),0,'YXZ');q.t.scale.z=Math.hypot(l,B[1]-E[1]);const lz=[b.f[1],-b.f[0]];q.cab.position.set(B[0]+lz[0]*2.62,B[1]-.17,B[2]+lz[1]*2.62);CA.ponTunel(p,E,B,b.f);q.cab.rotation.y=Math.atan2(dx,dz);
+  function ponTele(p,k,ancho){const q=tele[p],b=PUENTE[p],key=k+(ancho?10:0);if(q.key===key)return;q.key=key;const h=Y47+(ancho?-.1:-1.25),E=q.E,f=.35+.65*k,B=[E[0]+(b.D[0]-E[0])*f,E[1]+(h-E[1])*k,E[2]+(b.D[1]-E[2])*f],dx=B[0]-E[0],dz=B[2]-E[2],l=Math.hypot(dx,dz);
+    q.B=B;q.k=k;q.t.position.set(...E);q.t.rotation.set(-Math.atan2(B[1]-E[1],l),Math.atan2(dx,dz),0,'YXZ');q.t.scale.z=Math.hypot(l,B[1]-E[1]);const lz=[b.f[1],-b.f[0]];q.cab.position.set(B[0]+lz[0]*2.62,B[1]-.17,B[2]+lz[1]*2.62);CA.ponTunel(p,E,B,b.f);q.cab.rotation.y=Math.atan2(dx,dz);
     const m=[E[0]+dx*.72,E[2]+dz*.72],y=E[1]+(B[1]-E[1])*.72;q.pata.position.set(m[0],y/2,m[1]);q.pata.scale.y=y-.4;q.rue.position.set(m[0],.45,m[1]);q.rue.rotation.y=Math.atan2(dx,dz)}
 
   /* ---- colores por tramo y sala ---- */
@@ -226,5 +228,5 @@ export function creaEscena(render){
   function hora(t){const h=((t/60)%24+24)%24,d=T.MathUtils.smoothstep(h,5.4,6.6)*(1-T.MathUtils.smoothstep(h,17.5,18.7)),c=4*d*(1-d);S.background.copy(cN).lerp(cD,d).lerp(cT,c*.5);S.fog.color.copy(S.background);cie.material.uniforms.h.value.copy(S.background);cie.material.uniforms.c.value.copy(zN).lerp(zD,d);sol.intensity=.2+1.9*d;hemi.intensity=.55+.35*d;S.environmentIntensity=.4+.2*d;M.cielo.emissiveIntensity=1.25-.45*d;sol.position.set(75+Math.cos((h-6)/12*Math.PI)*110,40+80*d,62);CA.noche(1-d);SU.foco.color.set(d>.6?'#8d9296':'#fff6df')}
   /* interior del 8.70: k = cuánto se deja ver el 4.70 a través */
   let kp=-1;function ponPisos(k){if(k===kp)return;kp=k;const op={piso:.1,losa:.04,muro:.22,tapa:.1,local:.2,alfombra:.3,tapete:.35};for(const n in op){const m=M8[n],t=k>.01;if(m.transparent!==t){m.transparent=t;m.needsUpdate=true}m.opacity=1-k*(1-op[n]);m.depthWrite=!t}}
-  return {S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,sol,hora,M,H4,H8}
+  return {S,G0,G47,G87,GR,GP,letras,zonas,puertas,mueve,ponSala,ponRot,rot,ponAvion,ponCorrea,correas,rampas,CA,ponPisos,sol,muros,tele,hora,M,H4,H8}
 }
