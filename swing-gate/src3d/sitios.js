@@ -18,4 +18,5 @@ export const BLOQUE={int:[...I,T('Green Fire Jewelry',101.7,2.6,-2.6),T('Precolo
 const lazo=s=>{const v=s.ida.slice(0,-1).reverse();return [...s.ida.map((p,i)=>[p[0],p[1],s.f,0,i?1:0,i===s.ida.length-1?1:0]),...v.map((p,i)=>[p[0],p[1],s.f,0,i<v.length-1?1:0,0])]};
 /* un sitio tras otro: puntos [x,z,nivel,0,angosto,parada] */
 export const lazos=L=>L.flatMap(lazo);
-export const sitiosDe=c=>c.bloque?BLOQUE[c.bloque]:c.nodos?c.nodos.flatMap(n=>PASILLO[n]||[]):SALAS[c.k]||[];
+/* la ronda que sigue a una sala (`tras`) no repite los baños: ya se revisaron con la sala */
+export const sitiosDe=c=>c.bloque?BLOQUE[c.bloque].filter(s=>!c.tras||!/^Baño/.test(s.n)):c.nodos?c.nodos.flatMap(n=>PASILLO[n]||[]):SALAS[c.k]||[];

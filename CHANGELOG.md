@@ -1,5 +1,9 @@
 # Historial
 
+## Swing gate en 3D: la ronda de tiendas se repite con cada esterilización
+- Cada vez que se esteriliza una sala del 8.70 (17, 22 o 24), el inspector repite la ronda por las tiendas y bodegas de ese lado. Antes se hacía una sola vez, antes del primer vuelo.
+- Primero se revisa la sala con sus baños, para que quede lista, y después las tiendas. Si la ronda fuera a atrasar una puerta, una sala o un pasillo, se deja para después.
+
 ## Swing gate en 3D: el bloque central por dentro, y también en las revisiones de esterilización
 - **Baños completos**: cubículos, orinales, lavamanos, espejos, secadores y cambiador. En el 8.70, según tu plano, el bloque más cercano a la punta es solo del lado internacional y el siguiente solo del nacional; antes estaba mal.
 - **Tiendas**: once locales con el tamaño del plano y los nombres del directorio de eldorado.aero para los muelles B y C, con estantes, vitrinas, cajas y barras de café.

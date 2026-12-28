@@ -244,7 +244,11 @@ o se dejan como están.
   supuesto. `PPU` en `geo.js` = puertas de los puentes (D = 4.70, E = 8.70); abren con el vuelo (`puente()` en `main.js`): las abre la
   aerolínea (confirmado). El inspector pasa libremente por **todas** las puertas (`abre()` en `andar.js`, `M.libre`).
 - **Sitios que se revisan** (`sitios.js`, pedido del usuario): baños, cuartos y tiendas de cada sala (`SALAS`), pasillo (`PASILLO`) y de la ronda
-  del bloque central antes del primer vuelo (`BLOQUE`, `rondaBloque()` en la página, procesos con `bloque` y `nodos:[]`). Si mueves una pared,
+  del bloque central antes del primer vuelo (`BLOQUE`, `rondaBloque()` en la página, procesos con `bloque` y `nodos:[]`).
+  La ronda **se repite con cada esterilización** de una sala del 8.70 (decisión del usuario): `tras` = la sala que va primero; sin los
+  baños, que van con la sala, y cede el turno en `equipo.js` si atrasaría a otra tarea.
+- **Copia en «Interior de la terminal»**: `src/terminal/3d/` de `mapa-psn-el-dorado-ocupacion` parte de este `src3d/`. Un cambio de reglas en
+  `equipo.js`, `sitios.js`, `revision.js` o en `procesos()` de la página se repite allá (`bash tools/terminal3d.sh` antes de `build.py`). Si mueves una pared,
   revisa que el recorrido no la atraviese.
 - **Variedad de los pasajeros** (`flujo.js`): grupos (`junto`), paso y lado que varían, pausas (`pau`) y paseos por la sala o al baño
   (`ps`). Todo sale de la semilla de cada persona: a la misma hora, siempre la misma escena.

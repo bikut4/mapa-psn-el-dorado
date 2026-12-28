@@ -36,6 +36,7 @@ export class Equipo{
   /* mov: cambios de puerta {id,ab,t,lo,hi} · proc: procesos {id,k|nodos,t0,t1,puertas} · ini: puertas abiertas al empezar el día */
   constructor(mov,proc,ini){this.S=[];this.E={};this.R=[];this.J=mov;for(const id of ini)this.E[id]=[{h:-1e9,ab:1}];
     const T=mov.map(j=>({...j,j,p:1,pre:[]})),V=proc.map(c=>{const m=c.nodos?revisaPasillo(c,0,false):revisaSala(c,0),r={r:1,c,dur:m.dur,lo:c.t0+.1,hi:c.t1-m.dur-.3,pre:[]};if(!c.nodos)r.B=lugar(...m.puerta,1);return r});
+    for(const r of V)if(r.c.tras){const s=V.find(y=>y.c.id===r.c.tras);if(s)r.pre.push(s)}
     /* cerrar, revisar, abrir: en ese orden dentro de cada proceso, y cada puerta en el orden de sus cambios */
     for(const r of V){r.pt=[];for(const x of T){if(!r.c.puertas.includes(x.id))continue;if(!x.ab&&x.t>=r.c.t0-5.01&&x.t<=r.c.t1+.01){r.pre.push(x);if(x.lo0!==undefined)x.lo=Math.min(x.lo,Math.max(x.lo0,r.c.t0));x.hi=Math.min(x.hi,Math.max(x.lo,r.hi-.5));r.pt.push(x);x.pr=1}else if(x.ab&&x.t>=r.c.t0&&x.t<=r.c.t1+5){x.pre.push(r);r.hi=Math.min(r.hi,x.hi-r.dur-.3);r.pt.push(x);x.pr=1}}}
     const ult={};for(const x of [...T].sort((a,b)=>a.t-b.t||a.ab-b.ab)){if(ult[x.id])x.pre.push(ult[x.id]);ult[x.id]=x}
@@ -44,6 +45,9 @@ export class Equipo{
     while(P.length){
       let C=P.filter(x=>x.pre.every(y=>y.h!==undefined));if(!C.length)C=P;
       for(const x of C){x.m=meta(x);x.v=x.m===en_?{l:0}:ruta(en_,x.m);x.d=x.v.l/ANDA}
+      /* la ronda de tiendas no detiene a los pasajeros: si por hacerla se atrasa una puerta, una sala o un pasillo, va después */
+      const ini_=x=>Math.max(tau+x.d,x.lo),cede=x=>{const f=ini_(x)+x.dur;return C.some(y=>!(y.r&&y.c.tras)&&y.lo<f&&Math.max(f+ruta(x.m,y.m).l/ANDA,y.lo)>y.hi&&ini_(y)<=y.hi+3)};
+      const Z=C.filter(x=>!(x.r&&x.c.tras&&cede(x)));if(Z.length)C=Z;
       const antes=Math.min(...C.map(x=>x.lo-x.d));if(antes>tau)tau=antes;
       const L=C.filter(x=>x.lo-x.d<=tau+1e-6),u=L.reduce((a,b)=>b.hi<a.hi?b:a);let x=u;const L3=tau+u.d>u.hi?L.filter(y=>y.hi<=u.hi+3):0;
       /* si ya no alcanza, primero lo más cercano de lo que urge */
