@@ -14,6 +14,7 @@ const CEL={25:4,27:6};
 const GLSL=`uniform highp sampler2D uG;attribute vec3 hueso;attribute vec3 peso;attribute float parte;attribute vec3 iPose;attribute vec3 iAr;attribute vec3 iAb;varying vec3 vTinte;
 mat3x4 filas(int b,int p){return mat3x4(texelFetch(uG,ivec2(b*3,p),0),texelFetch(uG,ivec2(b*3+1,p),0),texelFetch(uG,ivec2(b*3+2,p),0));}
 mat3x4 pose(int p){return filas(int(hueso.x+.5),p)*peso.x+filas(int(hueso.y+.5),p)*peso.y+filas(int(hueso.z+.5),p)*peso.z;}`;
+const TAC=matchMedia('(pointer:coarse)').matches;
 export class Gente{
   constructor(escena,max=1800,cerca=60){const D=window.SG3DG;this.max=max;this.cerca=cerca;this.S=escena;this.c=new T.Color();this.per={};this.todas=[];
     for(const g of D.g){const G=dec(g.G,Float32Array),nb=g.nb,x=new T.DataTexture(G,nb*3,G.length/(nb*12),T.RGBAFormat,T.FloatType);x.needsUpdate=true;
@@ -24,7 +25,7 @@ export class Gente{
     /* maleta de cabina: cuerpo redondeado con canales, ruedas y manija; el origen queda en las ruedas */
     const q=[],caja=(w,h,d,x,y,z,r=.03,s=2)=>{const g=new RoundedBoxGeometry(w,h,d,s,Math.min(r,w/2.01,h/2.01,d/2.01));g.translate(x,y,z);q.push(g)};
     caja(.36,.54,.22,0,.35,0,.05,3);for(const x of [-.11,-.037,.037,.11])caja(.026,.46,.236,x,.35,0,.012,1);
-    this.maleta=I(mergeGeometries(q),mt({roughness:.42}),max>>1);q.length=0;
+    this.maleta=I(mergeGeometries(q),mt({roughness:.42}),max>>1);{const g=new T.BoxGeometry(.36,.54,.22);g.translate(0,.35,0);this.maletaL=I(g,mt({roughness:.42}),max>>1)}q.length=0;
     for(const x of [-.13,.13])for(const z of [-.07,.07]){const g=new T.CylinderGeometry(.035,.035,.03,8).toNonIndexed();g.rotateZ(Math.PI/2);g.translate(x,.035,z);q.push(g)}
     for(const x of [-.09,.09])caja(.016,.4,.016,x,.82,-.08,.004,1);caja(.21,.03,.03,0,1.02,-.08,.012,1);
     this.manija=I(mergeGeometries(q.map(g=>g.index?g.toNonIndexed():g)),mt({color:'#2b2f35',metalness:.4}),max>>1);q.length=0;
@@ -55,14 +56,14 @@ export class Gente{
   /* personal: inspector, seguridad, guía y canino. pose: 0–11 camina, 24 de pie, 25 con la tableta */
   ponE(id,o,{ar='#fff',ab='#fff',baja=0,col='#111827',q=-1,pal=0}={}){if(!this.filtro(o.f))return;const y=Y47+o.h+o.f*(DY+this.off),can=id==='can';let a,b=0,mz=0;const u=((o.s/(can?.62:1.42))%1+1)%1*12;if(o.m){a=Math.floor(u);mz=u-a;b=(a+1)%12;if(can&&baja){a+=12;b+=12}}else{a=o.pose||(can&&baja?25:24);if(o.pose2){b=o.pose2;mz=o.mz}}
     this.es.center.set(o.x,y+.9,o.z);this.L.push({id,x:o.x,y,z:o.z,g:o.g,e:1,a,b,mz,ar,ab,d:this.cam.position.distanceToSquared(this.es.center)*.2,col,nat:true,q,per:id!=='sen',pal})}
-  termina(){const L=this.L,lim=26*26;/* los más cercanos llevan el cuerpo completo */
-    const C=L.filter(p=>p.d<lim||p.per);if(C.length>this.cerca)C.sort((a,b)=>a.d-b.d);const top=Math.min(C.length,this.cerca);for(let i=0;i<top;i++)C[i].h=1;
+  termina(){const L=this.L,lim=TAC?19*19:26*26;/* los más cercanos llevan el cuerpo completo */
+    const C=L.filter(p=>p.d<lim);if(C.length>this.cerca)C.sort((a,b)=>a.d-b.d);const top=Math.min(C.length,this.cerca);for(let i=0;i<top;i++)C[i].h=1;
     const c=this.c;for(const p of L){const P=this.per[p.id];let M=p.h||!P.l?P.h:P.l;if(M.count>=M.tope){M=P.l||M;if(M.count>=M.tope)continue}const i=M.count++,s=Math.sin(p.g),k=Math.cos(p.g),e=p.e;Gente.m(M.instanceMatrix.array,i,p.x,p.y,p.z,s,k,e);
       const [x,ar,ab]=M.at;x.array[i*3]=p.a;x.array[i*3+1]=p.b;x.array[i*3+2]=p.mz;c.set(p.ar);ar.array[i*3]=c.r;ar.array[i*3+1]=c.g;ar.array[i*3+2]=c.b;c.set(p.ab);ab.array[i*3]=c.r;ab.array[i*3+1]=c.g;ab.array[i*3+2]=c.b;
       this.cosa(this.sombra,p.x,p.y,p.z,0,p.nat?p.col:'#000000',0,p.id==='can'?.8:1);
       const loc=(lx,lz)=>[p.x+k*lx*e+s*lz*e,p.z-s*lx*e+k*lz*e];
-      if(p.mal){const [X,Z]=p.sent?loc(-.33,.42):p.mv?loc(-.3,-.72):loc(-.46,.02),an=p.mv&&!p.sent?.52:0,g=p.g+(p.sent?1.57:0);this.cosa(this.maleta,X,p.y,Z,g,p.cm,an);this.cosa(this.manija,X,p.y,Z,g,null,an)}
-      if(p.mo&&!p.sent){const [X,Z]=loc(0,-.235);this.cosa(this.morral,X,p.y+P.alto*.715*e,Z,p.g,p.cm)}
+      const ll=p.d>4900;/* a más de 70 m, sin manijas ni morrales */if(p.mal){const [X,Z]=p.sent?loc(-.33,.42):p.mv?loc(-.3,-.72):loc(-.46,.02),an=p.mv&&!p.sent?.52:0,g=p.g+(p.sent?1.57:0);this.cosa(ll?this.maletaL:this.maleta,X,p.y,Z,g,p.cm,an);ll||this.cosa(this.manija,X,p.y,Z,g,null,an)}
+      if(p.mo&&!p.sent&&!ll){const [X,Z]=loc(0,-.235);this.cosa(this.morral,X,p.y+P.alto*.715*e,Z,p.g,p.cm)}
       /* paletas del señalero: siguen la mano */
       if(p.pal&&P.pal)for(const h of [0,1]){const A=P.pal[p.a*2+h],B=P.pal[p.b*2+h],z=p.mz,v=n=>[0,1,2].map(i=>A[n][i]*(1-z)+B[n][i]*z),w=v(0),d=v(1),[X,Z]=loc(w[0],w[2]),M=this.paleta,i=M.count;if(i>=40)break;const D=this.vd||(this.vd=[new T.Vector3(),new T.Vector3(0,1,0),new T.Quaternion(),new T.Vector3(1,1,1),new T.Matrix4(),new T.Vector3()]);D[0].set(k*d[0]+s*d[2],d[1],-s*d[0]+k*d[2]).normalize();D[2].setFromUnitVectors(D[1],D[0]);D[5].set(X,p.y+w[1]*e,Z);D[4].compose(D[5],D[2],D[3]);D[4].toArray(M.instanceMatrix.array,i*16);M.setColorAt(i,this.c.set('#ffffff'));M.count=i+1}
       const j=CEL[p.a];if(j!==undefined&&p.h&&P.mano.length&&p.id!=='sen'){const A=P.mano[j],B=P.mano[j+1],[X,Z]=loc((A[0]+B[0])/2,(A[2]+B[2])/2+.06);this.cosa(this.cel,X,p.y+(A[1]+B[1])/2*e+.07,Z,p.g,p.per?'#e8eaed':'#101215',-.75,p.per?1.7:1)}

@@ -8,9 +8,9 @@ const ZONA={R3:'Pasillo a migración, final',R2:'Pasillo a migración',R1:'Pasil
 const NOMS={'22':'Sala C8/B6','24':'Sala C9/B5','27':'Sala B3','17':'Sala C6/B8','15':'Sala C5',P:'Sala C7/B7'};
 const TODAS={...PTA,...PSALA,...ESCL,...LIBRES,...EMER8,...SERV,...PPU},ALTA=id=>!!(ESCL[id]||LIBRES[id]||EMER8[id]||PPU[id]&&PPU[id].f||SERV[id]&&SERV[id].f);
 const LP=Object.keys(TODAS);
-const rect=(x0,x1,z0,z1,y,n)=>({x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),n,en(x,z){return x>=this.x0&&x<=this.x1&&z>=this.z0&&z<=this.z1?y:null}});
+const rect=(x0,x1,z0,z1,y,n)=>({map:[y,[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]],x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),n,en(x,z){return x>=this.x0&&x<=this.x1&&z>=this.z0&&z<=this.z1?y:null}});
 /* franja entre dos puntos [x, y, z], con medio ancho w y un poco más larga que el tramo */
-const franja=(A,B,w,n,mas=.2)=>{const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,dz)||1;return {n,en(x,z){const a=x-A[0],b=z-A[2],s=(a*dx+b*dz)/l;if(s<-mas||s>l+mas||Math.abs(a*dz-b*dx)/l>w)return null;return A[1]+(B[1]-A[1])*Math.max(0,Math.min(1,s/l))}}};
+const franja=(A,B,w,n,mas=.2)=>{const dx=B[0]-A[0],dz=B[2]-A[2],l=Math.hypot(dx,dz)||1,wx=-dz/l*w,wz=dx/l*w;return {n,map:[A[1],[[A[0]+wx,A[2]+wz],[B[0]+wx,B[2]+wz],[B[0]-wx,B[2]-wz],[A[0]-wx,A[2]-wz]],B[1]],en(x,z){const a=x-A[0],b=z-A[2],s=(a*dx+b*dz)/l;if(s<-mas||s>l+mas||Math.abs(a*dz-b*dx)/l>w)return null;return A[1]+(B[1]-A[1])*Math.max(0,Math.min(1,s/l))}}};
 const disco=(x0,y,z0,r,n)=>({n,en(x,z){return Math.hypot(x-x0,z-z0)<r?y:null}});
 
 /* dónde se puede empezar: nombre, x, y, z, rumbo */
@@ -30,7 +30,9 @@ export class Caminar{
       for(let i=1;i<P.length;i++)S.push(franja(P[i-1],P[i],.95,n,.3),disco(P[i][0],P[i][1],P[i][2],i===P.length-1?1.6:1,n));
       if(!d)continue;const r='Rampa de la '+p,md=(Y47+Y8)/2,x0=b.x+d*2.2,x1=x0+d*RAMPA,x2=x1+d*2;
       for(const y of [Y47,Y8])S.push(rect(b.x-(d>0?1.8:2.2),b.x+(d>0?2.2:1.8),s*(MED-.1),s*18.4,y,y===Y47?n:r));S.push(rect(b.x-1,b.x+1,s*18.3,s*18.9,Y47,n));
-      for(const [z,y] of [[17.6,Y8],[15.5,Y47]])S.push(franja([x0,y,s*z],[x1,md,s*z],.72,r,.2));S.push(rect(x1-d*.1,x1+d*1.7,s*14.8,s*18.3,md,r))}}
+      for(const [z,y] of [[17.6,Y8],[15.5,Y47]])S.push(franja([x0,y,s*z],[x1,md,s*z],.72,r,.2));S.push(rect(x1-d*.1,x1+d*1.7,s*14.8,s*18.3,md,r))}
+    /* al minimapa: los pisos del swing gate */
+    const PI=E.pisosM=E.pisosM||[];for(const {map:q} of S)if(q){const x=q[1].map(p=>p[0]),z=q[1].map(p=>p[1]);PI.push({y:q[0],P:q[1],x0:Math.min(...x),x1:Math.max(...x),z0:Math.min(...z),z1:Math.max(...z),...(q[2]!==undefined&&Math.abs(q[2]-q[0])>.6?{r:1,a:Math.min(q[0],q[2]),b:Math.max(q[0],q[2])}:{})})}}
   /* suelo más alto al que se llega con un escalón (así se sube a la escalera en vez de meterse debajo); null si ahí no hay por dónde pisar */
   suelo(x,z,y,sinTunel){let m=null,n;for(const s of this.S){const h=s.en(x,z);if(h!==null&&Math.abs(h-y)<=PASO&&(m===null||h>m+.001)){m=h;n=s.n}}
     /* túnel hasta la puerta del avión, cuando hay uno parqueado */
