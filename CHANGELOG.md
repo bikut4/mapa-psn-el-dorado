@@ -1,5 +1,9 @@
 # Historial
 
+## Swing gate en 3D: minimapa al caminar
+- Arriba a la derecha hay un mapa pequeño que gira contigo: muestra los muros de verdad, hacia dónde miras, la línea hasta tu destino, las salas, los puentes y los baños.
+- Al tocarlo (o con la tecla M) se abre el nivel completo, 4.70 u 8.70, con las puertas por su nombre y el punto donde estás.
+
 ## Swing gate en 3D: la ronda de tiendas se repite con cada esterilización
 - Cada vez que se esteriliza una sala del 8.70 (17, 22 o 24), el inspector repite la ronda por las tiendas y bodegas de ese lado. Antes se hacía una sola vez, antes del primer vuelo.
 - Primero se revisa la sala con sus baños, para que quede lista, y después las tiendas. Si la ronda fuera a atrasar una puerta, una sala o un pasillo, se deja para después.

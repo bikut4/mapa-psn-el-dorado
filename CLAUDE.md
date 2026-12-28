@@ -238,6 +238,8 @@ o se dejan como están.
   inspector: pone en «nunca» la hora de lo que falta en `F.eq`, así los pasajeros esperan, y al salir rearma el plan (`F.k=''`). Lo que
   se hace caminando es práctica. Si cambias rampas, puentes o escaleras en `escena.js`, cambia también `S`. Siendo inspector se esconde
   el equipo simulado: solo hay un inspector. En pantallas táctiles entra en pantalla completa.
+- **Minimapa al caminar**: `mapa.js` (copia **idéntica** en `src/terminal/3d/` de `mapa-psn-el-dorado-ocupacion`; trae su propio CSS) dibuja
+  `E.muros` y los suelos `E.pisosM` (los anota `caminar.js`); lo propio de este edificio (rótulos, niveles, baños) va en `mapa_datos.js`.
 - **Bloque central** (`interior.js`): baños, ascensores, escaleras, cuartos y tiendas amoblados, leídos de los dos planos. `BANOS` = a dónde
   lleva el botón Baño, `SERV` = puertas de personal (`f` = 1 en el 8.70), `TIENDAS`, `LUGARES` = nombre de cada sitio al caminar. En el 8.70,
   baños 45–62 = internacional y 65–82 = nacional. Nombres de tiendas: directorio de eldorado.aero, muelles B y C; el local de cada una es
